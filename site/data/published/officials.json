@@ -1,0 +1,29 @@
+{
+  "collection": "officials",
+  "schemaVersion": "1.0.0",
+  "snapshotId": "snap_3b694c76194c",
+  "generatedAt": "2026-12-08T09:00:00.000Z",
+  "dataClass": "fixture",
+  "records": [
+    {
+      "id": "off_fx_minister_a",
+      "schemaVersion": "1.0.0",
+      "namespace": "real_world",
+      "dataClass": "fixture",
+      "createdAt": "2026-12-08T08:00:00Z",
+      "updatedAt": "2026-12-08T08:00:00Z",
+      "reviewStatus": "synthetic_fixture",
+      "author": {
+        "id": "fixture-author",
+        "type": "human"
+      },
+      "provenanceSourceIds": [],
+      "name": "Minister A (synthetic)",
+      "publicRole": "Minister of Water Infrastructure",
+      "institution": "Ministry of Water Infrastructure (synthetic)",
+      "jurisdictionId": "ent_aldoria",
+      "termStart": "2024-06-01",
+      "termEnd": null
+    }
+  ]
+}

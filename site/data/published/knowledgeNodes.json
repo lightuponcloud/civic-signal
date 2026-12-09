@@ -1,0 +1,199 @@
+{
+  "collection": "knowledgeNodes",
+  "schemaVersion": "1.0.0",
+  "snapshotId": "snap_3b694c76194c",
+  "generatedAt": "2026-12-08T09:00:00.000Z",
+  "dataClass": "fixture",
+  "records": [
+    {
+      "id": "kn_fx_analogy_fishery",
+      "schemaVersion": "1.0.0",
+      "namespace": "real_world",
+      "dataClass": "fixture",
+      "createdAt": "2026-12-08T08:00:00Z",
+      "updatedAt": "2026-12-08T08:00:00Z",
+      "reviewStatus": "synthetic_fixture",
+      "author": {
+        "id": "fixture-author",
+        "type": "human"
+      },
+      "provenanceSourceIds": [],
+      "label": "A shared fishery with weak monitoring may resemble a repeated Prisoner's Dilemma",
+      "kind": "analogy",
+      "basis": "editorial",
+      "summary": "An editorial analogy used in the Strategic Patterns fixtures; not a finding.",
+      "claimIds": [],
+      "simulationRunRef": null,
+      "suggestedReading": null,
+      "confidence": "low",
+      "reviewer": null
+    },
+    {
+      "id": "kn_fx_caveat_alt",
+      "schemaVersion": "1.0.0",
+      "namespace": "real_world",
+      "dataClass": "fixture",
+      "createdAt": "2026-12-08T08:00:00Z",
+      "updatedAt": "2026-12-08T08:00:00Z",
+      "reviewStatus": "synthetic_fixture",
+      "author": {
+        "id": "fixture-author",
+        "type": "human"
+      },
+      "provenanceSourceIds": [],
+      "label": "Quota disputes can also reflect disagreement about stock estimates or coordination problems",
+      "kind": "caveat",
+      "basis": "editorial",
+      "summary": "Other lenses (coordination, free riding) and measurement disputes may explain the same observations.",
+      "claimIds": [],
+      "simulationRunRef": null,
+      "suggestedReading": null,
+      "confidence": "medium",
+      "reviewer": null
+    },
+    {
+      "id": "kn_fx_caveat_sim",
+      "schemaVersion": "1.0.0",
+      "namespace": "real_world",
+      "dataClass": "fixture",
+      "createdAt": "2026-12-08T08:00:00Z",
+      "updatedAt": "2026-12-08T08:00:00Z",
+      "reviewStatus": "synthetic_fixture",
+      "author": {
+        "id": "fixture-author",
+        "type": "human"
+      },
+      "provenanceSourceIds": [],
+      "label": "Simulation runs are teaching illustrations only",
+      "kind": "caveat",
+      "basis": "simulated",
+      "summary": "A game outcome does not predict real behavior, establish a mechanism, or validate any assessment or forecast.",
+      "claimIds": [],
+      "simulationRunRef": null,
+      "suggestedReading": null,
+      "confidence": "medium",
+      "reviewer": null
+    },
+    {
+      "id": "kn_fx_event_overfish",
+      "schemaVersion": "1.0.0",
+      "namespace": "real_world",
+      "dataClass": "fixture",
+      "createdAt": "2026-12-08T08:00:00Z",
+      "updatedAt": "2026-12-08T08:00:00Z",
+      "reviewStatus": "synthetic_fixture",
+      "author": {
+        "id": "fixture-author",
+        "type": "human"
+      },
+      "provenanceSourceIds": [],
+      "label": "Combined catches above the sustainable total (synthetic fishery)",
+      "kind": "observed_event",
+      "basis": "empirical",
+      "summary": "In the synthetic fishery both states reported catches above quota in 2024 and stock biomass fell.",
+      "claimIds": [
+        "cl_fx_fish_exceed",
+        "cl_fx_fish_decline"
+      ],
+      "simulationRunRef": null,
+      "suggestedReading": null,
+      "confidence": "medium",
+      "reviewer": null
+    },
+    {
+      "id": "kn_fx_evidence_fish",
+      "schemaVersion": "1.0.0",
+      "namespace": "real_world",
+      "dataClass": "fixture",
+      "createdAt": "2026-12-08T08:00:00Z",
+      "updatedAt": "2026-12-08T08:00:00Z",
+      "reviewStatus": "synthetic_fixture",
+      "author": {
+        "id": "fixture-author",
+        "type": "human"
+      },
+      "provenanceSourceIds": [],
+      "label": "Commission report on incentives and projected catches",
+      "kind": "evidence",
+      "basis": "empirical",
+      "summary": "The Commission report states projected long-run catches and short-term gains.",
+      "claimIds": [
+        "cl_fx_fish_both_better",
+        "cl_fx_fish_gain"
+      ],
+      "simulationRunRef": null,
+      "suggestedReading": null,
+      "confidence": "medium",
+      "reviewer": null
+    },
+    {
+      "id": "kn_fx_mech_future",
+      "schemaVersion": "1.0.0",
+      "namespace": "real_world",
+      "dataClass": "fixture",
+      "createdAt": "2026-12-08T08:00:00Z",
+      "updatedAt": "2026-12-08T08:00:00Z",
+      "reviewStatus": "synthetic_fixture",
+      "author": {
+        "id": "fixture-author",
+        "type": "human"
+      },
+      "provenanceSourceIds": [],
+      "label": "Repeated interaction raises the future cost of defecting",
+      "kind": "mechanism",
+      "basis": "theoretical",
+      "summary": "When the same actors meet again, a gain from defecting now can be offset by lost cooperation later.",
+      "claimIds": [],
+      "simulationRunRef": null,
+      "suggestedReading": null,
+      "confidence": "medium",
+      "reviewer": null
+    },
+    {
+      "id": "kn_fx_run_coop",
+      "schemaVersion": "1.0.0",
+      "namespace": "real_world",
+      "dataClass": "fixture",
+      "createdAt": "2026-12-08T08:00:00Z",
+      "updatedAt": "2026-12-08T08:00:00Z",
+      "reviewStatus": "synthetic_fixture",
+      "author": {
+        "id": "fixture-author",
+        "type": "human"
+      },
+      "provenanceSourceIds": [],
+      "label": "Sustained mutual cooperation in a Game Lab run",
+      "kind": "game_achievement",
+      "basis": "simulated",
+      "summary": "A teaching run in which two reciprocating strategies cooperated for most rounds. A simulation result, not an observation.",
+      "claimIds": [],
+      "simulationRunRef": "run_example_tft_vs_tft",
+      "suggestedReading": null,
+      "confidence": "low",
+      "reviewer": null
+    },
+    {
+      "id": "kn_fx_theory_rpd",
+      "schemaVersion": "1.0.0",
+      "namespace": "real_world",
+      "dataClass": "fixture",
+      "createdAt": "2026-12-08T08:00:00Z",
+      "updatedAt": "2026-12-08T08:00:00Z",
+      "reviewStatus": "synthetic_fixture",
+      "author": {
+        "id": "fixture-author",
+        "type": "human"
+      },
+      "provenanceSourceIds": [],
+      "label": "Repeated Prisoner's Dilemma and the shadow of the future",
+      "kind": "theory",
+      "basis": "theoretical",
+      "summary": "A standard game-theory account of why cooperation can persist among repeat players.",
+      "claimIds": [],
+      "simulationRunRef": null,
+      "suggestedReading": "Axelrod, R. (1984), The Evolution of Cooperation. Citation not verified by project reviewers.",
+      "confidence": "medium",
+      "reviewer": null
+    }
+  ]
+}

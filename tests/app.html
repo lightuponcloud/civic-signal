@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Civic Signal app smoke and accessibility tests</title>
+  <style>body{font:14px/1.5 system-ui,sans-serif;margin:1rem}.ok{color:#060}.fail{color:#a00}iframe{width:1100px;height:700px;border:1px solid #888}</style>
+</head>
+<body>
+  <h1>App smoke and accessibility tests</h1>
+  <p>Loads every route of the real site in an iframe and runs axe-core (vendored in <code>tests/vendor</code>, MPL-2.0) against the rendered DOM, in a real browser, including colour-contrast. No Node.js involved.</p>
+  <pre id="summary">running...</pre>
+  <ul id="list"></ul>
+  <iframe id="f" title="site under test"></iframe>
+  <script src="vendor/axe.min.js"></script>
+  <script type="module">
+    const routes = ['/', '/accountability', '/agreements', '/patterns', '/forecasts', '/knowledge', '/game-lab', '/sources', '/method'];
+    const base = new URL('../site/index.html', location.href).href;
+    const frame = document.getElementById('f');
+    const results = [];
+    const record = (name, ok, detail = '') => results.push({ name, ok, detail });
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    async function load(route) {
+      return new Promise((resolve) => {
+        frame.onload = async () => {
+          const w = frame.contentWindow;
+          for (let i = 0; i < 100; i++) { if (w.__ROUTE_DONE__ === route) break; await wait(50); }
+          resolve(w);
+        };
+        frame.src = `${base}#${route}`;
+        if (frame.contentWindow && frame.contentWindow.location.hash !== `#${route}`) { /* same-document hash navigation handled below */ }
+      });
+    }
+
+    for (const route of routes) {
+      // Force a fresh document per route so module state and router start clean.
+      frame.src = 'about:blank';
+      await wait(50);
+      const w = await load(route);
+      const doc = w.document;
+      const errs = [];
+      record(`${route}: router finished`, w.__ROUTE_DONE__ === route);
+      const main = doc.getElementById('app');
+      record(`${route}: renders content, no error state`, main.querySelector('h1') !== null && !main.querySelector('.state-error'), main.textContent.slice(0, 120));
+      record(`${route}: exactly one h1`, doc.querySelectorAll('h1').length === 1);
+      record(`${route}: nav marks the current page`, doc.querySelectorAll('#site-nav [aria-current="page"]').length === 1);
+      record(`${route}: no external resources requested`, [...doc.querySelectorAll('[src],[href]')].every((e) => { const v = e.getAttribute('src') ?? e.getAttribute('href'); return !/^(https?:)?\/\//.test(v) || e.tagName === 'A'; }));
+      if (route !== '/game-lab' && route !== '/method') record(`${route}: shows snapshot strip with data mode`, /Snapshot snap_/.test(main.textContent) && /not live monitoring/.test(main.textContent));
+      if (route === '/game-lab') {
+        record('/game-lab: labelled simulation only', /SIMULATION ONLY/.test(main.textContent) && /not evidence/.test(main.textContent));
+        record('/game-lab: payoff matrix and round table present', main.querySelectorAll('table').length >= 2);
+        const run = doc.getElementById('g-run');
+        const T = doc.getElementById('g-T');
+        T.value = '1'; T.dispatchEvent(new w.Event('input', { bubbles: true }));
+        record('/game-lab: invalid payoff ordering disables the run button and explains why', run.disabled === true && /Not a Prisoner/.test(doc.getElementById('g-problems').textContent));
+        T.value = '5'; T.dispatchEvent(new w.Event('input', { bubbles: true }));
+        record('/game-lab: restoring a valid ordering re-enables it', run.disabled === false);
+      }
+      if (route === '/agreements') {
+        const sel = doc.getElementById('f-topic');
+        sel.value = 'trade'; sel.dispatchEvent(new w.Event('change', { bubbles: true }));
+        record('/agreements: filtering by topic narrows results', doc.querySelectorAll('article[id^="agr_"]').length === 1 && /coverage|synthetic|fixture/i.test(main.textContent));
+        sel.value = ''; sel.dispatchEvent(new w.Event('change', { bubbles: true }));
+        record('/agreements: clearing the filter restores all agreements', doc.querySelectorAll('article[id^="agr_"]').length === 6);
+        record('/agreements: shows an explicit coverage-incomplete state', /Coverage incomplete/.test(main.textContent));
+      }
+      if (route === '/forecasts') {
+        record('/forecasts: stale signal is shown as stale', /stale/.test(doc.getElementById('ws_fx_release_notice')?.dataset.status ?? ''));
+        record('/forecasts: overdue forecast is unresolved, not scored', /UNRESOLVED/.test(main.textContent));
+      }
+      if (route === '/patterns') record('/patterns: shows abstention and a fit indicator that is not a probability', /Abstaining/.test(main.textContent) && /not a probability/.test(main.textContent));
+      if (route === '/accountability') record('/accountability: comparison wording is scoped and disclaims intent', /does not show/.test(main.textContent) && /says nothing about intent/.test(main.textContent));
+
+      await new Promise((resolve, reject) => { const s = doc.createElement('script'); s.src = new URL('vendor/axe.min.js', location.href).href; s.onload = resolve; s.onerror = () => reject(new Error('axe failed to load')); doc.head.append(s); });
+      const r = await w.axe.run(doc, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } });
+      const bad = r.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(', ')}`);
+      record(`${route}: axe-core finds no violations (${r.passes.length} rules passed)`, bad.length === 0, bad.join(' | '));
+    }
+
+    const failed = results.filter((r) => !r.ok);
+    const ul = document.getElementById('list');
+    for (const r of results) { const li = document.createElement('li'); li.className = r.ok ? 'ok' : 'fail'; li.textContent = `${r.ok ? 'PASS' : 'FAIL'} ${r.name}${r.ok ? '' : ' -- ' + r.detail}`; ul.append(li); }
+    const summary = `RESULT total=${results.length} passed=${results.length - failed.length} failed=${failed.length}`;
+    document.getElementById('summary').textContent = summary;
+    document.title = summary;
+  </script>
+</body>
+</html>

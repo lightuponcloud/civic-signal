@@ -1,0 +1,19 @@
+{
+  "$comment": "Civic Signal configuration. Nothing here contains secrets. Credentials are referenced by environment-variable NAME in the provider registry and live only in the trusted runner's secret store.",
+  "staleAfterDays": 14,
+  "verificationMaxAgeDays": 180,
+  "snapshotDate": "2026-12-08",
+  "jurisdictions": [],
+  "schedule": { "cron": "17 4 * * 1", "note": "Weekly, Monday 04:17 UTC. Only enabled, verified providers are collected; with none enabled the job is a no-op." },
+  "modelProvider": { "id": "null-provider", "note": "No model provider is configured. Model output, when added, runs only in the trusted runner and is queued for human review." },
+  "conflictDataset": { "datasetId": "fx-conflict-a", "window": { "start": "1970-01-01", "end": "2025-12-31" } },
+  "coveredTopics": ["peace_armistice", "non_aggression", "borders", "confidence_building", "diplomacy", "trade", "water_resources", "dispute_resolution"],
+  "gapChecks": [
+    { "entityA": "ent_aldoria", "entityB": "ent_brevan", "topic": "borders" },
+    { "entityA": "ent_aldoria", "entityB": "ent_brevan", "topic": "non_aggression" },
+    { "entityA": "ent_brevan", "entityB": "ent_cestria", "topic": "peace_armistice" },
+    { "entityA": "ent_aldoria", "entityB": "ent_cestria", "topic": "water_resources", "conflictDataset": { "datasetId": "fx-conflict-b", "window": { "start": "2010-01-01", "end": "2025-12-31" } } },
+    { "entityA": "ent_aldoria", "entityB": "ent_cestria", "topic": "arms_control", "conflictDataset": { "datasetId": "fx-conflict-b", "window": { "start": "2010-01-01", "end": "2025-12-31" } } },
+    { "entityA": "ent_brevan", "entityB": "ent_northveld", "topic": "confidence_building" }
+  ]
+}

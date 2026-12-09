@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Least privilege. No secrets are used or exposed here, so untrusted pull-request code never sees any.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4   # pin to a commit SHA before relying on this workflow
+        with:
+          persist-credentials: false
+      - name: Browser tests (headless Chrome, no Node.js)
+        run: bash tools/run-tests.sh
+        env:
+          CHROME: /usr/bin/google-chrome
+      - name: Snapshot must not contain unreviewed or secret-like content
+        run: |
+          if grep -RIlE 'sk-[A-Za-z0-9]{16,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}' site config data docs tools --exclude-dir=vendor; then
+            echo "credential-like string found" >&2; exit 1
+          fi

@@ -1,0 +1,118 @@
+import { describe, it, expect } from './harness.js';
+import { DEFAULT_PAYOFFS, STRATEGIES, checkPayoffs, defaultScenario, playMatch, summarizeRun, explainRun, tournament, makeRng } from '../site/js/game/engine.js';
+import { GameRun, GameScenario, SIM_NAMESPACE, SIM_DISCLAIMER } from '../site/js/game/schema.js';
+import { validate } from '../site/js/schemas/s.js';
+
+const T = '2026-01-01T00:00:00Z';
+const play = (o) => playMatch(defaultScenario(o), { now: T });
+
+describe('Game Lab payoffs', () => {
+  it('uses the standard T>R>P>S defaults and reports the ordering', () => {
+    expect(DEFAULT_PAYOFFS).toEqual({ T: 5, R: 3, P: 1, S: 0 });
+    expect(checkPayoffs(DEFAULT_PAYOFFS).ok).toBe(true);
+    expect(checkPayoffs(DEFAULT_PAYOFFS).warnings).toHaveLength(0);
+  });
+  it('rejects orderings that are not a Prisoner\'s Dilemma', () => {
+    expect(checkPayoffs({ T: 3, R: 3, P: 1, S: 0 }).ok).toBe(false);
+    expect(checkPayoffs({ T: 5, R: 1, P: 3, S: 0 }).ok).toBe(false);
+    expect(checkPayoffs({ T: 5, R: 3, P: 1, S: 1 }).ok).toBe(false);
+    expect(() => play({ payoffs: { T: 1, R: 2, P: 3, S: 4 } })).toThrow(/Prisoner/);
+  });
+  it('warns when 2R > T+S fails', () => {
+    const r = checkPayoffs({ T: 10, R: 3, P: 1, S: 0 });
+    expect(r.ok).toBe(true);
+    expect(r.warnings.length).toBe(1);
+  });
+});
+
+describe('Game Lab round behavior', () => {
+  it('pays T/S for a defector against a cooperator in one round', () => {
+    const run = play({ strategyA: 'always_defect', strategyB: 'always_cooperate', rounds: 1 });
+    expect(run.rounds[0].payoffA).toBe(5);
+    expect(run.rounds[0].payoffB).toBe(0);
+  });
+  it('pays R,R for mutual cooperation and P,P for mutual defection', () => {
+    expect(play({ strategyA: 'always_cooperate', strategyB: 'always_cooperate', rounds: 10 }).totals).toEqual({ A: 30, B: 30 });
+    expect(play({ strategyA: 'always_defect', strategyB: 'always_defect', rounds: 10 }).totals).toEqual({ A: 10, B: 10 });
+  });
+  it('tit-for-tat cooperates first, then copies; against always-defect it loses once', () => {
+    const run = play({ strategyA: 'tit_for_tat', strategyB: 'always_defect', rounds: 10 });
+    expect(run.rounds[0].actualA).toBe('C');
+    expect(run.rounds[1].actualA).toBe('D');
+    expect(run.totals).toEqual({ A: 0 + 9 * 1, B: 5 + 9 * 1 });
+  });
+  it('tit-for-tat against itself cooperates throughout', () => {
+    const run = play({ strategyA: 'tit_for_tat', strategyB: 'tit_for_tat', rounds: 12 });
+    expect(summarizeRun(run).mutualCooperation).toBe(12);
+  });
+  it('grim trigger retaliates permanently after one perceived defection', () => {
+    const run = play({ strategyA: 'grim_trigger', strategyB: 'random', strategyParams: { randomCooperateProbability: 0.5, generosity: 0.1 }, rounds: 30, seed: 7 });
+    const firstD = run.rounds.findIndex((r) => r.actualB === 'D');
+    if (firstD >= 0) for (const r of run.rounds.slice(firstD + 1)) expect(r.actualA).toBe('D');
+  });
+  it('generous tit-for-tat sometimes forgives; plain tit-for-tat never does', () => {
+    const g = play({ strategyA: 'generous_tit_for_tat', strategyB: 'always_defect', strategyParams: { randomCooperateProbability: 0.5, generosity: 0.5 }, rounds: 60, seed: 3 });
+    expect(g.rounds.slice(1).some((r) => r.actualA === 'C')).toBe(true);
+    const t = play({ strategyA: 'tit_for_tat', strategyB: 'always_defect', rounds: 60, seed: 3 });
+    expect(t.rounds.slice(1).every((r) => r.actualA === 'D')).toBe(true);
+  });
+  it('is deterministic for a seed and varies across seeds when randomness is on', () => {
+    const o = { strategyA: 'random', strategyB: 'random', rounds: 40, executionNoise: 0.2 };
+    expect(play({ ...o, seed: 5 }).rounds).toEqual(play({ ...o, seed: 5 }).rounds);
+    expect(JSON.stringify(play({ ...o, seed: 5 }).rounds)).not.toBe(JSON.stringify(play({ ...o, seed: 6 }).rounds));
+    const r = makeRng(1); const r2 = makeRng(1);
+    expect(r()).toBe(r2());
+  });
+  it('execution noise flips some intended actions', () => {
+    const run = play({ strategyA: 'always_cooperate', strategyB: 'always_cooperate', rounds: 100, executionNoise: 0.4, seed: 11 });
+    expect(run.rounds.some((r) => r.intendedA !== r.actualA)).toBe(true);
+  });
+  it('information limits make a player misperceive the other\'s action', () => {
+    const run = play({ strategyA: 'tit_for_tat', strategyB: 'always_cooperate', rounds: 100, perceptionError: 0.4, seed: 4 });
+    expect(run.rounds.some((r) => r.actualB === 'C' && r.seenByA === 'D')).toBe(true);
+    expect(run.rounds.some((r) => r.actualA === 'D')).toBe(true); // a misperception triggered retaliation
+  });
+  it('enforcement penalises detected defection and changes effective payoffs', () => {
+    const run = play({ strategyA: 'always_defect', strategyB: 'always_defect', rounds: 5, enforcement: { detectionProbability: 1, penalty: 2 } });
+    expect(run.rounds[0].payoffA).toBe(1 - 2);
+    expect(run.totals.A).toBe(-5);
+  });
+  it('supports an uncertain horizon (continuation probability) within bounds and reproducibly', () => {
+    const a = play({ continuationProbability: 0.9, seed: 21 });
+    expect(a.rounds.length).toBeGreaterThan(0);
+    expect(a.rounds.length <= 200).toBe(true);
+    expect(play({ continuationProbability: 0.9, seed: 21 }).rounds.length).toBe(a.rounds.length);
+    expect(play({ continuationProbability: null, seed: 21, rounds: 7 }).rounds.length).toBe(7);
+  });
+  it('cumulative totals equal the sum of round payoffs', () => {
+    const run = play({ strategyA: 'random', strategyB: 'tit_for_tat', rounds: 50, seed: 9, enforcement: { detectionProbability: 0.5, penalty: 1 } });
+    expect(run.totals.A).toBe(run.rounds.reduce((s, r) => s + r.payoffA, 0));
+    expect(run.rounds.at(-1).cumulativeB).toBe(run.totals.B);
+  });
+  it('compares all strategies in a tournament matrix', () => {
+    const t = tournament(defaultScenario({ rounds: 20 }));
+    expect(t.matrix).toHaveLength(STRATEGIES.length);
+    expect(t.matrix[0]).toHaveLength(STRATEGIES.length);
+  });
+});
+
+describe('Game Lab explanation and simulation-data isolation', () => {
+  it('always states what the run does and does not show', () => {
+    const text = explainRun(play({})).join(' ');
+    expect(text).toContain('What this shows');
+    expect(text).toContain('does not show');
+    expect(text).toContain('real person');
+  });
+  it('produces records in the simulation namespace that validate and carry the disclaimer', () => {
+    const scn = defaultScenario();
+    const run = playMatch(scn, { now: T });
+    expect(validate(GameScenario, scn).ok).toBe(true);
+    expect(validate(GameRun, run).ok).toBe(true);
+    expect(run.namespace).toBe(SIM_NAMESPACE);
+    expect(run.disclaimer).toBe(SIM_DISCLAIMER);
+    expect(SIM_DISCLAIMER).toContain('not evidence');
+  });
+  it('every strategy is documented as a simplified model', () => {
+    for (const s of STRATEGIES) { expect(s.namespace).toBe('simulation'); expect(s.simplification.length).toBeGreaterThan(10); }
+  });
+});

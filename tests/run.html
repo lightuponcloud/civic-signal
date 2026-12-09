@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Civic Signal tests</title>
+  <style>body{font:14px/1.5 system-ui,sans-serif;margin:1rem;background:#fff;color:#111}.ok{color:#060}.fail{color:#a00}pre{white-space:pre-wrap}</style>
+</head>
+<body>
+  <h1>Civic Signal test runner</h1>
+  <p>Open this page from a static server rooted at the repository (see README). No Node.js or build step is involved.</p>
+  <pre id="summary">running...</pre>
+  <ul id="list"></ul>
+  <script type="module">
+    import { runAll } from './harness.js';
+    const files = ['schemas', 'game', 'patterns', 'commitments', 'agreements', 'entities', 'forecast', 'knowledge', 'pipeline', 'fixtures', 'isolation'];
+    const loadErrors = [];
+    for (const f of files) {
+      try { await import(`./${f}.test.js`); } catch (e) { loadErrors.push(`${f}.test.js: ${e.message}`); }
+    }
+    const results = await runAll();
+    const failed = results.filter((r) => !r.ok);
+    for (const r of results) {
+      const li = document.createElement('li');
+      li.className = r.ok ? 'ok' : 'fail';
+      li.textContent = `${r.ok ? 'PASS' : 'FAIL'} [${r.suite}] ${r.name}${r.ok ? '' : ' -- ' + r.error}`;
+      document.getElementById('list').append(li);
+    }
+    const summary = `RESULT total=${results.length} passed=${results.length - failed.length} failed=${failed.length} loadErrors=${loadErrors.length}`;
+    document.getElementById('summary').textContent = [summary, ...loadErrors.map((x) => 'LOAD ERROR ' + x)].join('\n');
+    document.title = summary;
+    window.__TEST_DONE__ = true;
+  </script>
+</body>
+</html>

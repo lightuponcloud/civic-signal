@@ -1,0 +1,14 @@
+{
+  "snapshots": [
+    {
+      "snapshotId": "snap_a9765c21d79a",
+      "generatedAt": "2026-12-08T09:00:00.000Z",
+      "contentHash": "a9765c21d79a846ea86c96cc19b6ef5148f27919ec19da6f18d2b794f9f357c7"
+    },
+    {
+      "snapshotId": "snap_3b694c76194c",
+      "generatedAt": "2026-12-08T09:00:00.000Z",
+      "contentHash": "3b694c76194ccfc88c94e1cb35acb94b3b957186246bd241c4f984b35df973a0"
+    }
+  ]
+}

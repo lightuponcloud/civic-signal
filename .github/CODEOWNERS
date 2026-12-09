@@ -1,0 +1,7 @@
+# Replace with real maintainer handles/teams. Reviews of the reviewed store, config and gates are mandatory.
+/data/reviewed/     @OWNER/civic-signal-reviewers
+/data/raw/          @OWNER/civic-signal-reviewers
+/site/data/         @OWNER/civic-signal-reviewers
+/config/            @OWNER/civic-signal-maintainers
+/tools/pipeline/    @OWNER/civic-signal-maintainers
+/.github/           @OWNER/civic-signal-maintainers

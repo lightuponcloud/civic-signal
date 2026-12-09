@@ -1,0 +1,199 @@
+{
+  "collection": "conflicts",
+  "schemaVersion": "1.0.0",
+  "snapshotId": "snap_3b694c76194c",
+  "generatedAt": "2026-12-08T09:00:00.000Z",
+  "dataClass": "fixture",
+  "records": [
+    {
+      "id": "cf_fx_ab_1988",
+      "schemaVersion": "1.0.0",
+      "namespace": "real_world",
+      "dataClass": "fixture",
+      "createdAt": "2026-12-08T08:00:00Z",
+      "updatedAt": "2026-12-08T08:00:00Z",
+      "reviewStatus": "synthetic_fixture",
+      "author": {
+        "id": "fixture-author",
+        "type": "human"
+      },
+      "provenanceSourceIds": [],
+      "datasetId": "fx-conflict-a",
+      "datasetRelease": "2026.0-fixture",
+      "definition": "Organized armed violence between two parties (synthetic Dataset A).",
+      "threshold": "At least 25 battle-related deaths in a calendar year",
+      "inclusionCriteria": "Annual conflict-dyad level; state and non-state parties.",
+      "originalConflictId": "A-C-0042",
+      "periodStart": "1988-03-01",
+      "periodEnd": "1994-08-31",
+      "sourceActors": [
+        {
+          "originalId": "A-101",
+          "originalLabel": "Government of Aldoria",
+          "crosswalkId": "cw_fx_a_aldoria"
+        },
+        {
+          "originalId": "A-202",
+          "originalLabel": "Government of Brevan",
+          "crosswalkId": "cw_fx_a_brevan"
+        }
+      ],
+      "eventOrBattleDeathCount": 1200,
+      "countUnit": "battle-related deaths (Dataset A, fixture)",
+      "uncertainty": "Synthetic estimate; real datasets report ranges."
+    },
+    {
+      "id": "cf_fx_ac_2016",
+      "schemaVersion": "1.0.0",
+      "namespace": "real_world",
+      "dataClass": "fixture",
+      "createdAt": "2026-12-08T08:00:00Z",
+      "updatedAt": "2026-12-08T08:00:00Z",
+      "reviewStatus": "synthetic_fixture",
+      "author": {
+        "id": "fixture-author",
+        "type": "human"
+      },
+      "provenanceSourceIds": [],
+      "datasetId": "fx-conflict-b",
+      "datasetRelease": "2026.0-fixture",
+      "definition": "Individual organized-violence events with at least one death (synthetic Dataset B).",
+      "threshold": "At least 1 reported death per event",
+      "inclusionCriteria": "Event level; counts are events, not conflicts.",
+      "originalConflictId": "B-E-9001",
+      "periodStart": "2016-01-01",
+      "periodEnd": "2017-12-31",
+      "sourceActors": [
+        {
+          "originalId": "B-1",
+          "originalLabel": "Aldoria",
+          "crosswalkId": "cw_fx_b_aldoria"
+        },
+        {
+          "originalId": "B-3",
+          "originalLabel": "Cestria",
+          "crosswalkId": "cw_fx_b_cestria"
+        }
+      ],
+      "eventOrBattleDeathCount": 45,
+      "countUnit": "lethal events (Dataset B, fixture)",
+      "uncertainty": "Event counts in Dataset B are not comparable with deaths in Dataset A."
+    },
+    {
+      "id": "cf_fx_bc_2014",
+      "schemaVersion": "1.0.0",
+      "namespace": "real_world",
+      "dataClass": "fixture",
+      "createdAt": "2026-12-08T08:00:00Z",
+      "updatedAt": "2026-12-08T08:00:00Z",
+      "reviewStatus": "synthetic_fixture",
+      "author": {
+        "id": "fixture-author",
+        "type": "human"
+      },
+      "provenanceSourceIds": [],
+      "datasetId": "fx-conflict-a",
+      "datasetRelease": "2026.0-fixture",
+      "definition": "Organized armed violence between two parties (synthetic Dataset A).",
+      "threshold": "At least 25 battle-related deaths in a calendar year",
+      "inclusionCriteria": "Annual conflict-dyad level; state and non-state parties.",
+      "originalConflictId": "A-C-0107",
+      "periodStart": "2014-05-01",
+      "periodEnd": "2019-03-31",
+      "sourceActors": [
+        {
+          "originalId": "A-202",
+          "originalLabel": "Government of Brevan",
+          "crosswalkId": "cw_fx_a_brevan"
+        },
+        {
+          "originalId": "A-303",
+          "originalLabel": "Government of Cestria",
+          "crosswalkId": "cw_fx_a_cestria"
+        },
+        {
+          "originalId": "A-999",
+          "originalLabel": "Eastern Militia Alliance",
+          "crosswalkId": "cw_fx_a_unresolved"
+        }
+      ],
+      "eventOrBattleDeathCount": 800,
+      "countUnit": "battle-related deaths (Dataset A, fixture)",
+      "uncertainty": "Synthetic estimate."
+    },
+    {
+      "id": "cf_fx_nb_1993",
+      "schemaVersion": "1.0.0",
+      "namespace": "real_world",
+      "dataClass": "fixture",
+      "createdAt": "2026-12-08T08:00:00Z",
+      "updatedAt": "2026-12-08T08:00:00Z",
+      "reviewStatus": "synthetic_fixture",
+      "author": {
+        "id": "fixture-author",
+        "type": "human"
+      },
+      "provenanceSourceIds": [],
+      "datasetId": "fx-conflict-a",
+      "datasetRelease": "2026.0-fixture",
+      "definition": "Organized armed violence between two parties (synthetic Dataset A).",
+      "threshold": "At least 25 battle-related deaths in a calendar year",
+      "inclusionCriteria": "Annual conflict-dyad level; state and non-state parties.",
+      "originalConflictId": "A-C-0058",
+      "periodStart": "1993-01-01",
+      "periodEnd": "1993-09-30",
+      "sourceActors": [
+        {
+          "originalId": "A-051",
+          "originalLabel": "Veldmark (successor forces, unspecified)",
+          "crosswalkId": "cw_fx_a_veld_succ"
+        },
+        {
+          "originalId": "A-202",
+          "originalLabel": "Government of Brevan",
+          "crosswalkId": "cw_fx_a_brevan"
+        }
+      ],
+      "eventOrBattleDeathCount": 60,
+      "countUnit": "battle-related deaths (Dataset A, fixture)",
+      "uncertainty": "The dataset does not identify which successor state is involved."
+    },
+    {
+      "id": "cf_fx_vb_1976",
+      "schemaVersion": "1.0.0",
+      "namespace": "real_world",
+      "dataClass": "fixture",
+      "createdAt": "2026-12-08T08:00:00Z",
+      "updatedAt": "2026-12-08T08:00:00Z",
+      "reviewStatus": "synthetic_fixture",
+      "author": {
+        "id": "fixture-author",
+        "type": "human"
+      },
+      "provenanceSourceIds": [],
+      "datasetId": "fx-conflict-a",
+      "datasetRelease": "2026.0-fixture",
+      "definition": "Organized armed violence between two parties (synthetic Dataset A).",
+      "threshold": "At least 25 battle-related deaths in a calendar year",
+      "inclusionCriteria": "Annual conflict-dyad level; state and non-state parties.",
+      "originalConflictId": "A-C-0013",
+      "periodStart": "1976-02-01",
+      "periodEnd": "1980-11-30",
+      "sourceActors": [
+        {
+          "originalId": "A-050",
+          "originalLabel": "Federation of Veldmark",
+          "crosswalkId": "cw_fx_a_veldmark"
+        },
+        {
+          "originalId": "A-202",
+          "originalLabel": "Government of Brevan",
+          "crosswalkId": "cw_fx_a_brevan"
+        }
+      ],
+      "eventOrBattleDeathCount": 300,
+      "countUnit": "battle-related deaths (Dataset A, fixture)",
+      "uncertainty": "Synthetic estimate."
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Civic Signal publisher (maintainer tool)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>body{font:15px/1.5 system-ui,sans-serif;margin:1rem auto;max-width:60rem;padding:0 1rem}button{font:inherit;padding:.4rem .8rem;margin:.2rem}pre,textarea{width:100%;white-space:pre-wrap}</style>
+</head>
+<body>
+  <h1>Civic Signal publisher</h1>
+  <p>Runs the publication gate in your browser: validates the reviewed store, applies review/provider gates, and builds the snapshot files for <code>site/data/published/</code>. No Node.js, no network calls, no secrets. Serve the repository root with any static server and open this page.</p>
+  <label>Snapshot time (ISO, optional; leave empty for now) <input id="now" size="32" placeholder="2026-12-08T09:00:00Z" /></label>
+  <button id="run">Build snapshot</button>
+  <h2>Report</h2>
+  <pre id="report">not run</pre>
+  <h2>Files</h2>
+  <div id="downloads"></div>
+  <textarea id="out" rows="4" aria-label="Machine-readable output" readonly></textarea>
+  <script type="module">
+    import { reviewedData } from '../data/reviewed/index.js';
+    import { buildSnapshot } from './pipeline/publish.js';
+    const config = await (await fetch('../config/civic-signal.config.json')).json();
+    let previousIndex = [];
+    try { previousIndex = (await (await fetch('../site/data/published/snapshots-index.json')).json()).snapshots; } catch { /* first publication */ }
+    const params = new URLSearchParams(location.search);
+    async function run() {
+      const nowText = document.getElementById('now').value || params.get('now');
+      const now = nowText ? new Date(nowText) : new Date();
+      try {
+        const { files, report } = await buildSnapshot({ data: reviewedData, config, now, previousIndex });
+        document.getElementById('report').textContent = JSON.stringify(report, null, 2);
+        const box = document.getElementById('downloads');
+        box.replaceChildren();
+        for (const [name, text] of Object.entries(files)) {
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+          a.download = name; a.textContent = `Download ${name}`; a.style.display = 'block';
+          box.append(a);
+        }
+        document.getElementById('out').textContent = JSON.stringify({ ok: true, files, report });
+      } catch (e) {
+        document.getElementById('report').textContent = 'ERROR: ' + e.stack;
+        document.getElementById('out').textContent = JSON.stringify({ ok: false, error: String(e.stack) });
+      }
+      window.__PUBLISH_DONE__ = true;
+    }
+    document.getElementById('run').addEventListener('click', run);
+    if (params.get('auto') === '1') await run();
+  </script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+name: Report a correction
+description: Report an error or request a response on a published record.
+title: "Correction: <record id>"
+labels: [correction]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include private personal information. Corrections are reviewed by a human; earlier published versions are kept in the record history.
+  - type: input
+    id: record
+    attributes:
+      label: Record id (for example act_fx_vote)
+    validations:
+      required: true
+  - type: textarea
+    id: issue
+    attributes:
+      label: What is wrong or missing?
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source supporting the correction (link, publisher, date)
+    validations:
+      required: true
