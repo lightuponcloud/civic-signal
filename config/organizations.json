@@ -1,0 +1,16 @@
+{
+  "$comment": "Organisations analysed for Graph 2. QIDs are Wikidata identifiers (verified by label lookup). Membership dates come from Wikidata (CC0) at run time; nothing about membership is typed in here.",
+  "organizations": [
+    { "id": "nato", "name": "NATO", "qid": "Q7184" },
+    { "id": "eu", "name": "European Union", "qid": "Q458" },
+    { "id": "asean", "name": "ASEAN", "qid": "Q7768" },
+    { "id": "au", "name": "African Union", "qid": "Q7159" },
+    { "id": "sco", "name": "Shanghai Cooperation Organisation", "qid": "Q485207" },
+    { "id": "brics", "name": "BRICS", "qid": "Q243630" },
+    { "id": "eaeu", "name": "Eurasian Economic Union", "qid": "Q4173083" },
+    { "id": "csto", "name": "Collective Security Treaty Organization", "qid": "Q318693" },
+    { "id": "wto", "name": "World Trade Organization", "qid": "Q7825" },
+    { "id": "arab_league", "name": "Arab League", "qid": "Q7172" },
+    { "id": "opec", "name": "OPEC", "qid": "Q7795" }
+  ]
+}

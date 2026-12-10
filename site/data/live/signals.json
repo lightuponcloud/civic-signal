@@ -1,0 +1,313 @@
+{
+ "meta": {
+  "generatedAtUtc": "2026-12-10T19:24:18Z",
+  "model": "Qwen3-VL-8B-Instruct (local)",
+  "promptVersion": "2026-12-10.2+second-pass",
+  "lastRun": {
+   "day": "20261207",
+   "candidates": 40,
+   "fetched": 28,
+   "skipped": {
+    "robots.txt or host policy disallows": 11,
+    "too little article text (paywall or script-rendered)": 1
+   },
+   "read": 28,
+   "modelErrors": 0,
+   "signalsKept": 8,
+   "rejected": {
+    "quote does not itself name both countries": 30,
+    "country code not allowed": 7,
+    "summary says more than the quote supports": 5,
+    "quote not found in article": 12
+   }
+  },
+  "method": "Articles are fetched politely (robots.txt honoured). A model lists documented actions; a signal is kept only if its quote occurs word for word in the article text. Article text is not stored."
+ },
+ "signals": [
+  {
+   "actor": "IND",
+   "target": "PAK",
+   "type": "statement_of_condemnation",
+   "date": null,
+   "summary": "India condemned Pakistani airstrikes and urged Pakistan to address internal problems.",
+   "quote": "India denied the allegations and urged Pakistan to address its internal problems rather than blame others. New Delhi also condemned the Pakistani airstrikes.",
+   "id": "deb5540f3e9b78f3",
+   "articleDate": null,
+   "retrievedAtUtc": "2026-12-10T16:01:26Z",
+   "model": "Qwen3-VL-8B-Instruct",
+   "promptVersion": "2026-12-10.2",
+   "article": {
+    "url": "https://www.al-monitor.com/originals/2026/12/afghanistan-and-pakistan-say-they-launched-strikes-each-other-after-barrick-mine",
+    "title": "Afghanistan and Pakistan say they launched strikes on each other after Barrick mine attack",
+    "domain": "al-monitor.com",
+    "textSha256": "3f66798bfa49c85d1caa4c68ef274014ad515cb0341aafa34cf4ff1d7502a3b8"
+   }
+  },
+  {
+   "actor": "IND",
+   "target": "CHN",
+   "type": "aid_or_trade_deal",
+   "date": null,
+   "summary": "India granted Chinese-linked manufacturers a two-year exemption to bid for critical power projects.",
+   "quote": "Four Chinese-linked power equipment manufacturers with factories in India were granted a two-year exemption in June to bid for critical government power projects.",
+   "id": "49715ba5ee86bf08",
+   "articleDate": null,
+   "retrievedAtUtc": "2026-12-10T16:05:51Z",
+   "model": "Qwen3-VL-8B-Instruct",
+   "promptVersion": "2026-12-10.2",
+   "article": {
+    "url": "http://www.calcuttanews.net/news/279492608/india-eases-curbs-on-chinese-tankers",
+    "title": "India eases curbs on Chinese tankers",
+    "domain": "calcuttanews.net",
+    "textSha256": "6034db83096eec57d3d4eb6040a2435e2a3d79a6688404a9aa87611bdca5415e"
+   }
+  },
+  {
+   "actor": "IND",
+   "target": "CHN",
+   "type": "talks_held",
+   "date": null,
+   "summary": "Indian and Chinese leaders discussed trade imbalances and supply chain issues during BRICS talks.",
+   "quote": "Indian Prime Minister Narendra Modi and Chinese President Xi Jinping stressed the need to address trade imbalances, supply chain issues, and market access concerns during bilateral talks on the sidelines of the BRICS summit in New Delhi in September.",
+   "id": "93e9730cb54194ea",
+   "articleDate": null,
+   "retrievedAtUtc": "2026-12-10T16:05:51Z",
+   "model": "Qwen3-VL-8B-Instruct",
+   "promptVersion": "2026-12-10.2",
+   "article": {
+    "url": "http://www.calcuttanews.net/news/279492608/india-eases-curbs-on-chinese-tankers",
+    "title": "India eases curbs on Chinese tankers",
+    "domain": "calcuttanews.net",
+    "textSha256": "6034db83096eec57d3d4eb6040a2435e2a3d79a6688404a9aa87611bdca5415e"
+   }
+  },
+  {
+   "actor": "PRK",
+   "target": "KOR",
+   "type": "military_action",
+   "date": null,
+   "summary": "North Korea fires several ballistic missiles that land outside Japan's EEZ, prompting South Korea to call an emergency meeting.",
+   "quote": "North Korea fires several ballistic missiles, lands outside Japan's EEZ; South Korea calls emergency meeting",
+   "id": "e59545d66dc8eb24",
+   "articleDate": null,
+   "retrievedAtUtc": "2026-12-10T16:13:30Z",
+   "model": "Qwen3-VL-8B-Instruct",
+   "promptVersion": "2026-12-10.2",
+   "article": {
+    "url": "https://timesofindia.indiatimes.com/world/rest-of-world/north-korea-fires-ballistic-missile-towards-sea-off-east-coast-report/articleshow/136585454.cms",
+    "title": "North Korea fires several ballistic missiles, lands outside Japan's EEZ; South Korea calls emergency meeting",
+    "domain": "timesofindia.indiatimes.com",
+    "textSha256": "6f025f20e1da54ecde9e63c7d2cdf33b70be191a0e7ebe0481a65f1ad4722efe"
+   }
+  },
+  {
+   "actor": "IRN",
+   "target": "USA",
+   "type": "statement_of_condemnation",
+   "date": null,
+   "summary": "Iran's nuclear chief said the Supreme Leader has not permitted nuclear talks with the United States.",
+   "quote": "Iranian Supreme Leader Ayatollah Mojtaba Khamenei has not issued any permission for negotiations with the US on Iran's nuclear program, nuclear chief Mohammad Eslami was quoted as saying on Monday by Iranian media.",
+   "id": "519b3983fd942410",
+   "articleDate": null,
+   "retrievedAtUtc": "2026-12-10T17:54:10Z",
+   "model": "Qwen3-VL-8B-Instruct",
+   "promptVersion": "2026-12-10.2",
+   "article": {
+    "url": "http://www.jpost.com/middle-east/iran-news/article-917420",
+    "title": "Iran's Ayatollah Mojtaba Khamenei gives no permission for nuclear talks | The Jerusalem Post",
+    "domain": "jpost.com",
+    "textSha256": "32afce00ab8961e934f6a847d9f3718aef412ba4732ecda35de76d02c3d6b0db"
+   }
+  },
+  {
+   "actor": "IRN",
+   "target": "USA",
+   "type": "other",
+   "date": null,
+   "summary": "Iran's nuclear chief said the IAEA withdrew inspectors during the early days of the war with the US and Israel, not that Iran expelled them.",
+   "quote": "Eslami also said Iran did not expel the IAEA's nuclear inspectors, but rather the IAEA withdrew them during the early days of the war with the US and Israel.",
+   "id": "00aa824898d22ed4",
+   "articleDate": null,
+   "retrievedAtUtc": "2026-12-10T17:54:10Z",
+   "model": "Qwen3-VL-8B-Instruct",
+   "promptVersion": "2026-12-10.2",
+   "article": {
+    "url": "http://www.jpost.com/middle-east/iran-news/article-917420",
+    "title": "Iran's Ayatollah Mojtaba Khamenei gives no permission for nuclear talks | The Jerusalem Post",
+    "domain": "jpost.com",
+    "textSha256": "32afce00ab8961e934f6a847d9f3718aef412ba4732ecda35de76d02c3d6b0db"
+   }
+  },
+  {
+   "actor": "PRK",
+   "target": "KOR",
+   "type": "military_action",
+   "date": "2026-12-08",
+   "summary": "North Korea launched multiple short-range ballistic missiles toward the sea, as reported by South Korea's military.",
+   "quote": "North Korea launched multiple short-range ballistic missiles toward the sea on Wednesday, South Korea's military said",
+   "id": "c452772afc38fcf1",
+   "articleDate": "2026-12-09",
+   "retrievedAtUtc": "2026-12-10T15:54:11Z",
+   "model": "Qwen3-VL-8B-Instruct",
+   "promptVersion": "2026-12-10.2",
+   "article": {
+    "url": "https://www.clickorlando.com/news/world/2026/12/09/north-korea-resumes-missile-tests-days-after-leader-kims-visit-to-china/",
+    "title": "North Korea resumes missile tests, days after leader Kim's visit to China",
+    "domain": "clickorlando.com",
+    "textSha256": "611465733768568a94271ab30f31b2c9ccd27f3bc1e0815794670ab1fbe240fa"
+   }
+  },
+  {
+   "actor": "KOR",
+   "target": "PRK",
+   "type": "statement_of_condemnation",
+   "date": "2026-12-08",
+   "summary": "South Korea's national security council urged North Korea to halt ballistic launch activities violating U.N. Security Council resolutions.",
+   "quote": "South Korea's national security council urged North Korea to halt ballistic launch activities that violate U.N. Security Council resolutions.",
+   "id": "c7f98b74b4feab23",
+   "articleDate": "2026-12-09",
+   "retrievedAtUtc": "2026-12-10T15:54:11Z",
+   "model": "Qwen3-VL-8B-Instruct",
+   "promptVersion": "2026-12-10.2",
+   "article": {
+    "url": "https://www.clickorlando.com/news/world/2026/12/09/north-korea-resumes-missile-tests-days-after-leader-kims-visit-to-china/",
+    "title": "North Korea resumes missile tests, days after leader Kim's visit to China",
+    "domain": "clickorlando.com",
+    "textSha256": "611465733768568a94271ab30f31b2c9ccd27f3bc1e0815794670ab1fbe240fa"
+   }
+  },
+  {
+   "actor": "RUS",
+   "target": "CHN",
+   "type": "statement_of_support",
+   "date": "2026-12-08",
+   "summary": "Russia's Shoigu said it is ready to work with China and Mongolia to prevent external military threats and maintain regional stability.",
+   "quote": "Shoigu said strengthening trilateral cooperation is both timely and necessary, adding that Russia stands ready to work closely with China and Mongolia to prevent military infiltration and security threats by external forces and jointly maintain regional stability and development.",
+   "id": "9b7714565fcf9c6c",
+   "articleDate": null,
+   "retrievedAtUtc": "2026-12-10T16:23:17Z",
+   "model": "Qwen3-VL-8B-Instruct",
+   "promptVersion": "2026-12-10.2",
+   "article": {
+    "url": "http://www.centralasiatimes.com/news/279492234/china-russia-mongolia-hold-security-talks-of-high-representatives",
+    "title": "China, Russia, Mongolia hold security talks of high representatives",
+    "domain": "centralasiatimes.com",
+    "textSha256": "f193087f98a46d6f66d41ecb2d8f5ec47a1a2961c21814f991352a2fd2fd60c9"
+   }
+  },
+  {
+   "actor": "RUS",
+   "target": "CHN",
+   "type": "statement_of_support",
+   "date": "2026-12-08",
+   "summary": "Russia said it is ready to work with China to prevent military infiltration by external forces.",
+   "quote": "Russia stands ready to work closely with China and Mongolia to prevent military infiltration and security threats by external forces and jointly maintain regional stability and development.",
+   "id": "e9ab9aa77e021a77",
+   "articleDate": null,
+   "retrievedAtUtc": "2026-12-10T16:37:02Z",
+   "model": "Qwen3-VL-8B-Instruct",
+   "promptVersion": "2026-12-10.2",
+   "article": {
+    "url": "http://www.afghanistansun.com/news/279491182/china-russia-mongolia-hold-meeting-of-high-representatives-for-security-issues",
+    "title": "China, Russia, Mongolia hold meeting of high representatives for security issues",
+    "domain": "afghanistansun.com",
+    "textSha256": "b8a38718154805b38556e22c738207d18923c634a87869b0a0fb642cf9e16b99"
+   }
+  },
+  {
+   "actor": "CHN",
+   "target": "EUR",
+   "type": "statement_of_support",
+   "date": "2026-12-08",
+   "summary": "Chinese President Xi Jinping urged Poland to help improve relations between China and the European Union.",
+   "quote": "Xi also urged Poland to help improve relations between China and the European Union.",
+   "id": "b7b9e672c1a4bb43",
+   "articleDate": "2026-12-08",
+   "retrievedAtUtc": "2026-12-10T16:51:02Z",
+   "model": "Qwen3-VL-8B-Instruct",
+   "promptVersion": "2026-12-10.2",
+   "article": {
+    "url": "https://dailytimes.com.pk/1593100/xi-calls-for-stronger-china-eu-relations-during-tusk-visit/",
+    "title": "Xi calls for stronger China-EU relations during Tusk visit - Daily Times",
+    "domain": "dailytimes.com.pk",
+    "textSha256": "acebef8d68fff4574e746494295086dc2ec327f50fe2a88596d7d55e13fa39f7"
+   }
+  },
+  {
+   "actor": "ISR",
+   "target": "IRN",
+   "type": "military_threat_or_exercise",
+   "date": null,
+   "summary": "Israeli Prime Minister-designate Gadi Eisenkot told Trump that an Iranian chemical weapons threat was not imminent and did not warrant military action at this stage.",
+   "quote": "Israeli Prime Minister-designate Gadi Eisenkot told US President Donald Trump last week that an alleged threat posed by Iranian chemical weapons was not imminent and did not warrant military action at this stage, Israeli media reported late Monday.",
+   "id": "48930584b0dc6d00",
+   "articleDate": "2026-12-08",
+   "retrievedAtUtc": "2026-12-10T17:02:36Z",
+   "model": "Qwen3-VL-8B-Instruct",
+   "promptVersion": "2026-12-10.2",
+   "article": {
+    "url": "https://aa.com.tr/en/middle-east/israel-s-eisenkot-told-trump-iranian-chemical-threat-not-imminent-report/4151250",
+    "title": "Israel’s Eisenkot told Trump Iranian chemical threat not imminent: Report",
+    "domain": "aa.com.tr",
+    "textSha256": "40840e97e53a7bc1918411081a3c3d8821316106c66283620b05cf18f53605ec"
+   }
+  },
+  {
+   "actor": "ISR",
+   "target": "IRN",
+   "type": "military_action",
+   "date": null,
+   "summary": "Eisenkot’s Yashar party reaffirmed support for joint Israeli-US military action against Iran, stating he conveyed his position to both Netanyahu and Trump.",
+   "quote": "Eisenkot’s Yashar party reaffirmed his support for joint Israeli-US military action against Iran, saying in a statement on the US social media platform X that he had conveyed his position to both Netanyahu and Trump and that it was in line with the views of Israel’s security agencies.",
+   "id": "f049766f797d2b1b",
+   "articleDate": "2026-12-08",
+   "retrievedAtUtc": "2026-12-10T17:02:36Z",
+   "model": "Qwen3-VL-8B-Instruct",
+   "promptVersion": "2026-12-10.2",
+   "article": {
+    "url": "https://aa.com.tr/en/middle-east/israel-s-eisenkot-told-trump-iranian-chemical-threat-not-imminent-report/4151250",
+    "title": "Israel’s Eisenkot told Trump Iranian chemical threat not imminent: Report",
+    "domain": "aa.com.tr",
+    "textSha256": "40840e97e53a7bc1918411081a3c3d8821316106c66283620b05cf18f53605ec"
+   }
+  },
+  {
+   "actor": "EUR",
+   "target": "RUS",
+   "type": "statement_of_condemnation",
+   "date": "2026-12-07",
+   "summary": "European Union, NATO and Ukraine jointly urged Russia to agree to peace talks as soon as possible.",
+   "quote": "European Union countries, NATO and Ukraine said that they “are fully aligned and fully prepared for peace talks with Russia,” urging Moscow to agree a start date “as soon as possible.”",
+   "id": "ead2dd7bc4569290",
+   "articleDate": "2026-12-07",
+   "retrievedAtUtc": "2026-12-10T18:02:33Z",
+   "model": "Qwen3-VL-8B-Instruct",
+   "promptVersion": "2026-12-10.2",
+   "article": {
+    "url": "https://www.clickorlando.com/news/world/2026/12/07/russia-plans-to-increase-hybrid-attacks-against-europe-zelenskyy-says-on-uk-visit/",
+    "title": "Britain to give Ukraine more long-range missiles, Burnham says as Zelenskyy visits",
+    "domain": "clickorlando.com",
+    "textSha256": "dbcb739d969d3a3936ee08ac94ec2a09cc756974b16ca86919496589a32fffed"
+   }
+  },
+  {
+   "actor": "EUR",
+   "target": "USA",
+   "type": "statement_of_condemnation",
+   "date": null,
+   "summary": "The European Council President warned the USA against interfering in Europe’s domestic politics.",
+   "quote": "European Council President António Costa responded by publicly warning Washington against interfering in Europe’s domestic politics.",
+   "id": "6543061ee398d582",
+   "articleDate": "2026-09-10",
+   "retrievedAtUtc": "2026-12-10T18:05:10Z",
+   "model": "Qwen3-VL-8B-Instruct",
+   "promptVersion": "2026-12-10.2",
+   "article": {
+    "url": "https://eturbonews.com/trump-poland-visa-nick-adams/",
+    "title": "Trump Visa Decision Favors Poland: Did Nick Adams Play a Role?",
+    "domain": "eturbonews.com",
+    "textSha256": "066fd0dc9de555fd6307116faa3b43d0a8241d51184642a492bd599ce1fa82c2"
+   }
+  }
+ ]
+}

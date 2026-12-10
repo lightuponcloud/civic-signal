@@ -1,0 +1,14 @@
+{
+  "docId": "US_CRS_IN12662",
+  "tier": "primary",
+  "sourceUrl": "https://www.congress.gov/crs-product/IN12662",
+  "retrievedAtUtc": "2026-12-10T11:43:50Z",
+  "retrievalMethod": "wayback",
+  "archiveSnapshot": "20260303013758",
+  "directFailure": "HTTP Error 403: Forbidden",
+  "sha256": "aa8af05f2a84d32366efcc6363902315447b44dc9f12a21c6dd40bf87433e8c1",
+  "bytes": 359685,
+  "publisher": "Congressional Research Service",
+  "title": "U.S. and Israeli Military Operations Against Iran: Issues for Congress (IN12662)",
+  "publishedAt": "2026-03-01"
+}

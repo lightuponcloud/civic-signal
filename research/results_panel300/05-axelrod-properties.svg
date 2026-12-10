@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" role="img" aria-labelledby="t d" font-family="system-ui,Segoe UI,Arial,sans-serif">
+<title id="t">Which Axelrod properties predict better outcomes later?</title><desc id="d">Rank correlation between each property measured in the first half of the period and the pair's mean joint outcome in the second half, with 95% bootstrap intervals.</desc>
+<rect width="900" height="420" fill="#0d1520"/>
+<text x="210" y="30" fill="#e9eff6" font-size="20" font-weight="700">Which Axelrod properties predict better outcomes later?</text>
+<line x1="210.0" x2="210.0" y1="64" y2="356" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="210.0" y="374" fill="#aebccc" font-size="12" text-anchor="middle">-1</text>
+<line x1="376.5" x2="376.5" y1="64" y2="356" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="376.5" y="374" fill="#aebccc" font-size="12" text-anchor="middle">-0.5</text>
+<line x1="543.0" x2="543.0" y1="64" y2="356" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="543.0" y="374" fill="#aebccc" font-size="12" text-anchor="middle">0</text>
+<line x1="709.5" x2="709.5" y1="64" y2="356" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="709.5" y="374" fill="#aebccc" font-size="12" text-anchor="middle">0.5</text>
+<line x1="876.0" x2="876.0" y1="64" y2="356" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="876.0" y="374" fill="#aebccc" font-size="12" text-anchor="middle">1</text>
+<text x="543.0" y="406" fill="#aebccc" font-size="13" text-anchor="middle">Spearman rank correlation with later joint outcome</text>
+<text transform="translate(16 210.0) rotate(-90)" fill="#aebccc" font-size="13" text-anchor="middle"></text>
+<text x="200" y="98" fill="#e9eff6" font-size="13" text-anchor="end">shadow of the future</text>
+<line x1="430.2" x2="503.5" y1="94" y2="94" stroke="#ffcb6b" stroke-width="3"/><circle cx="466.8" cy="94" r="6" fill="#66d9ef"/>
+<text x="515.5" y="98" fill="#aebccc" font-size="12">-0.23</text>
+<text x="200" y="150" fill="#e9eff6" font-size="13" text-anchor="end">reciprocity</text>
+<line x1="457.0" x2="534.8" y1="146" y2="146" stroke="#ffcb6b" stroke-width="3"/><circle cx="493.4" cy="146" r="6" fill="#66d9ef"/>
+<text x="546.8" y="150" fill="#aebccc" font-size="12">-0.15</text>
+<text x="200" y="202" fill="#e9eff6" font-size="13" text-anchor="end">forgiveness</text>
+<line x1="652.4" x2="745.5" y1="198" y2="198" stroke="#ffcb6b" stroke-width="3"/><circle cx="701.9" cy="198" r="6" fill="#66d9ef"/>
+<text x="757.5" y="202" fill="#aebccc" font-size="12">+0.48</text>
+<text x="200" y="254" fill="#e9eff6" font-size="13" text-anchor="end">first-defection rate</text>
+<line x1="304.7" x2="354.9" y1="250" y2="250" stroke="#ffcb6b" stroke-width="3"/><circle cx="329.0" cy="250" r="6" fill="#66d9ef"/>
+<text x="366.9" y="254" fill="#aebccc" font-size="12">-0.64</text>
+<text x="200" y="306" fill="#e9eff6" font-size="13" text-anchor="end">clarity (persistence)</text>
+<line x1="399.6" x2="467.0" y1="302" y2="302" stroke="#ffcb6b" stroke-width="3"/><circle cx="431.6" cy="302" r="6" fill="#66d9ef"/>
+<text x="479.0" y="306" fill="#aebccc" font-size="12">-0.33</text>
+<line x1="543.0" x2="543.0" y1="64" y2="356" stroke="#e9eff6" stroke-opacity=".5"/>
+</svg>

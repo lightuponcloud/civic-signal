@@ -23,6 +23,15 @@ export function append(el, children) {
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const clear = (el) => el.replaceChildren();
+
+// SVG elements need the SVG namespace; attributes only (no style attribute: the CSP forbids inline styles).
+const SVG_NS = 'http://www.w3.org/2000/svg';
+export function svg(tag, attrs, ...children) {
+  const el = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs ?? {})) if (v !== false && v != null) el.setAttribute(k, String(v));
+  for (const c of children.flat(Infinity)) if (c != null && c !== false) el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return el;
+}
 export const ul = (items, attrs) => h('ul', attrs, items.map((i) => h('li', null, i)));
 export const section = (title, id, ...kids) => h('section', { 'aria-labelledby': id, class: 'panel' }, h('h2', { id }, title), ...kids);
 export const para = (...kids) => h('p', null, ...kids);

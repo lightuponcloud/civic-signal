@@ -1,0 +1,14 @@
+{
+  "docId": "IAEA_INFCIRC_855",
+  "tier": "primary",
+  "sourceUrl": "https://www.iaea.org/sites/default/files/publications/documents/infcircs/2013/infcirc855.pdf",
+  "retrievedAtUtc": "2026-12-10T11:43:04Z",
+  "retrievalMethod": "wayback",
+  "archiveSnapshot": "20250216214435",
+  "directFailure": "HTTP Error 403: Forbidden",
+  "sha256": "9cdd69e5fbf0eaa9122475cba9eff5f39ff5867cccad5e9ea5dab37b2485a689",
+  "bytes": 398719,
+  "publisher": "International Atomic Energy Agency",
+  "title": "INFCIRC/855",
+  "publishedAt": "2013-11-27"
+}

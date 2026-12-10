@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" role="img" aria-labelledby="t d" font-family="system-ui,Segoe UI,Arial,sans-serif">
+<title id="t">Tit-for-tat strength: how much does one side copy the other?</title><desc id="d">Yearly reciprocity coefficient with 95% confidence band: effect of the other side's behaviour last week on this side's behaviour this week, controlling for own persistence.</desc>
+<rect width="900" height="460" fill="#0d1520"/>
+<text x="70" y="30" fill="#e9eff6" font-size="20" font-weight="700">Tit-for-tat strength: how much does one side copy the other?</text>
+<line x1="70" x2="876" y1="396.0" y2="396.0" stroke="#2b3b52"/><text x="62" y="400.0" fill="#aebccc" font-size="12" text-anchor="end">0.00</text>
+<line x1="70" x2="876" y1="313.0" y2="313.0" stroke="#2b3b52"/><text x="62" y="317.0" fill="#aebccc" font-size="12" text-anchor="end">0.03</text>
+<line x1="70" x2="876" y1="230.0" y2="230.0" stroke="#2b3b52"/><text x="62" y="234.0" fill="#aebccc" font-size="12" text-anchor="end">0.05</text>
+<line x1="70" x2="876" y1="147.0" y2="147.0" stroke="#2b3b52"/><text x="62" y="151.0" fill="#aebccc" font-size="12" text-anchor="end">0.08</text>
+<line x1="70" x2="876" y1="64.0" y2="64.0" stroke="#2b3b52"/><text x="62" y="68.0" fill="#aebccc" font-size="12" text-anchor="end">0.11</text>
+<line x1="70.0" x2="70.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="70.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2013</text>
+<line x1="132.0" x2="132.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="132.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2014</text>
+<line x1="194.0" x2="194.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="194.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2015</text>
+<line x1="256.0" x2="256.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="256.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2016</text>
+<line x1="318.0" x2="318.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="318.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2017</text>
+<line x1="380.0" x2="380.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="380.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2018</text>
+<line x1="442.0" x2="442.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="442.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2019</text>
+<line x1="504.0" x2="504.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="504.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2020</text>
+<line x1="566.0" x2="566.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="566.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2021</text>
+<line x1="628.0" x2="628.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="628.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2022</text>
+<line x1="690.0" x2="690.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="690.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2023</text>
+<line x1="752.0" x2="752.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="752.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2024</text>
+<line x1="814.0" x2="814.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="814.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2025</text>
+<line x1="876.0" x2="876.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="876.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2026</text>
+<text x="473.0" y="446" fill="#aebccc" font-size="13" text-anchor="middle">year</text>
+<text transform="translate(16 230.0) rotate(-90)" fill="#aebccc" font-size="13" text-anchor="middle">reciprocity coefficient (beta)</text>
+<polygon points="70.0,113.6 132.0,197.6 194.0,124.1 256.0,123.8 318.0,165.1 380.0,122.4 442.0,146.2 504.0,195.0 566.0,223.9 628.0,156.5 690.0,141.9 752.0,174.4 814.0,184.2 876.0,107.3 876.0,202.6 814.0,285.8 752.0,269.2 690.0,252.2 628.0,275.3 566.0,317.0 504.0,292.1 442.0,253.0 380.0,217.8 318.0,266.2 256.0,235.5 194.0,226.8 132.0,301.1 70.0,239.9" fill="#66d9ef" fill-opacity="0.22"/>
+<polyline points="70.0,176.8 132.0,249.4 194.0,175.5 256.0,179.7 318.0,215.6 380.0,170.1 442.0,199.6 504.0,243.5 566.0,270.5 628.0,215.9 690.0,197.0 752.0,221.8 814.0,235.0 876.0,155.0" fill="none" stroke="#66d9ef" stroke-width="2.5" />
+<rect x="70" y="42" width="14" height="4" fill="#66d9ef"/><text x="90" y="48" fill="#e9eff6" font-size="12">beta (95% band)</text>
+</svg>

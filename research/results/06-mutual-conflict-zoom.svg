@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" role="img" aria-labelledby="t d" font-family="system-ui,Segoe UI,Arial,sans-serif">
+<title id="t">Share of country-pair weeks in mutual conflict</title><desc id="d">Yearly share of dyad-weeks in which both countries' moves toward each other were conflictual, zoomed to the observed range.</desc>
+<rect width="900" height="460" fill="#0d1520"/>
+<text x="70" y="30" fill="#e9eff6" font-size="20" font-weight="700">Share of country-pair weeks in mutual conflict</text>
+<line x1="70" x2="876" y1="396.0" y2="396.0" stroke="#2b3b52"/><text x="62" y="400.0" fill="#aebccc" font-size="12" text-anchor="end">7.0%</text>
+<line x1="70" x2="876" y1="313.0" y2="313.0" stroke="#2b3b52"/><text x="62" y="317.0" fill="#aebccc" font-size="12" text-anchor="end">8.2%</text>
+<line x1="70" x2="876" y1="230.0" y2="230.0" stroke="#2b3b52"/><text x="62" y="234.0" fill="#aebccc" font-size="12" text-anchor="end">9.5%</text>
+<line x1="70" x2="876" y1="147.0" y2="147.0" stroke="#2b3b52"/><text x="62" y="151.0" fill="#aebccc" font-size="12" text-anchor="end">10.8%</text>
+<line x1="70" x2="876" y1="64.0" y2="64.0" stroke="#2b3b52"/><text x="62" y="68.0" fill="#aebccc" font-size="12" text-anchor="end">12.0%</text>
+<line x1="70.0" x2="70.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="70.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2013</text>
+<line x1="132.0" x2="132.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="132.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2014</text>
+<line x1="194.0" x2="194.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="194.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2015</text>
+<line x1="256.0" x2="256.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="256.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2016</text>
+<line x1="318.0" x2="318.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="318.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2017</text>
+<line x1="380.0" x2="380.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="380.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2018</text>
+<line x1="442.0" x2="442.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="442.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2019</text>
+<line x1="504.0" x2="504.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="504.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2020</text>
+<line x1="566.0" x2="566.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="566.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2021</text>
+<line x1="628.0" x2="628.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="628.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2022</text>
+<line x1="690.0" x2="690.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="690.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2023</text>
+<line x1="752.0" x2="752.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="752.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2024</text>
+<line x1="814.0" x2="814.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="814.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2025</text>
+<line x1="876.0" x2="876.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="876.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2026</text>
+<text x="473.0" y="446" fill="#aebccc" font-size="13" text-anchor="middle">year (last year may be partial)</text>
+<text transform="translate(16 230.0) rotate(-90)" fill="#aebccc" font-size="13" text-anchor="middle">weeks in mutual conflict</text>
+<polyline points="70.0,173.9 132.0,147.4 194.0,201.4 256.0,194.2 318.0,201.8 380.0,248.6 442.0,263.0 504.0,207.7 566.0,234.6 628.0,260.3 690.0,308.3 752.0,209.9 814.0,245.5 876.0,145.6" fill="none" stroke="#ff9a9a" stroke-width="2.5" />
+<circle cx="70.0" cy="173.9" r="4" fill="#ff9a9a"/>
+<circle cx="132.0" cy="147.4" r="4" fill="#ff9a9a"/>
+<circle cx="194.0" cy="201.4" r="4" fill="#ff9a9a"/>
+<circle cx="256.0" cy="194.2" r="4" fill="#ff9a9a"/>
+<circle cx="318.0" cy="201.8" r="4" fill="#ff9a9a"/>
+<circle cx="380.0" cy="248.6" r="4" fill="#ff9a9a"/>
+<circle cx="442.0" cy="263.0" r="4" fill="#ff9a9a"/>
+<circle cx="504.0" cy="207.7" r="4" fill="#ff9a9a"/>
+<circle cx="566.0" cy="234.6" r="4" fill="#ff9a9a"/>
+<circle cx="628.0" cy="260.3" r="4" fill="#ff9a9a"/>
+<circle cx="690.0" cy="308.3" r="4" fill="#ff9a9a"/>
+<circle cx="752.0" cy="209.9" r="4" fill="#ff9a9a"/>
+<circle cx="814.0" cy="245.5" r="4" fill="#ff9a9a"/>
+<circle cx="876.0" cy="145.6" r="4" fill="#ff9a9a"/>
+</svg>

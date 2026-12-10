@@ -1,0 +1,14 @@
+{
+  "docId": "EU_COUNCIL_JCPOA_PAGE",
+  "tier": "primary",
+  "sourceUrl": "https://www.consilium.europa.eu/en/policies/jcpoa-iran-restrictive-measures/",
+  "retrievedAtUtc": "2026-12-10T11:43:37Z",
+  "retrievalMethod": "wayback",
+  "archiveSnapshot": "20261001120655",
+  "directFailure": "HTTP Error 403: Forbidden",
+  "sha256": "d606ab20c6665d5e72964ec5c881a9ff8ce876b59f92627a0fee7d1938a19f88",
+  "bytes": 108154,
+  "publisher": "Council of the European Union",
+  "title": "Iran's nuclear agreement (JCPOA) and restrictive measures",
+  "publishedAt": null
+}

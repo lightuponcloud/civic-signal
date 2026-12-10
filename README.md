@@ -4,7 +4,10 @@ A transparent, **static** public-interest observatory: sourced public decisions,
 
 It supports scrutiny of public commitments and actions. It cannot guarantee that anyone will not deceive the public, determine intent from a mismatch between words and records, or replace independent reporting and civic judgment.
 
-> **Current data is synthetic.** Every record in the published snapshot is a clearly labeled fixture about fictional states (`.invalid` URLs, ISO user-assigned country codes). No real provider is verified or enabled. See [What is real and what is not](#what-is-real-and-what-is-not).
+## What the site shows
+
+- **Behaviour layer (home page, "World behaviour", "Organizations"): real data, updated nightly.** Six plain measures of how each country treats others (second chances, breaks the peace, walks the talk, tit-for-tat reflex, steadiness, tone), computed from GDELT's coded news events with the same code for every country; one-year projections that were tested against the past, shown with their error ranges; documented events whose quoted sentence is checked word for word against the retrieved source; and a comparison of how organizations' members treat each other versus outsiders. Everything is machine-derived and says so. See [Method](docs/ARCHITECTURE.md#live-layer).
+- **Evidence library (accountability, agreements, patterns, forecasts, knowledge tree): synthetic demonstration records only.** Every record there is a clearly labeled fixture about fictional states (`.invalid` URLs). Real records require retrieved sources and human review (see [AGENTS.md](AGENTS.md)).
 
 ## Stack (and why)
 
@@ -16,7 +19,7 @@ Plain JavaScript (ES modules), HTML and CSS. **No Node.js, npm, bundler, TypeScr
 - All URLs are relative to the module location, so project-site base paths (`https://user.github.io/civic-signal/`) work with no configuration. This was checked by serving the site under a sub-path.
 - Logic used by tools (hashing, publish gate) relies only on web-standard APIs (`crypto.subtle`, `fetch`, `URL`) and runs in a browser.
 
-Optional dev conveniences that are **not** project dependencies: a Chrome/Chromium/Edge browser for the test runners and any static file server. This is **not a Python project** (there is no Python code, `requirements.txt` or `pyproject.toml`). On Windows the included `tools/*.ps1` scripts use only what ships with PowerShell.
+Optional dev conveniences that are **not** project dependencies: a Chrome/Chromium/Edge browser for the test runners and any static file server. The site and its tests are **not a Python project**: there is no Python in `site/`, `tests/` or `tools/`. Only the server-side data pipeline in `research/` uses Python 3 + numpy, and it is never deployed. On Windows the included `tools/*.ps1` scripts use only what ships with PowerShell.
 
 ## Layout
 
@@ -32,6 +35,8 @@ data/raw/             Unreviewed ingestion (never deployed; contents git-ignored
 data/reviewed/        Reviewed store: source registry + synthetic fixtures, review decisions, corrections
 config/               civic-signal.config.json (schedule, jurisdictions, coverage, gap checks)
 tools/pipeline/       Publication gate, provider gate, ingestion, model-workflow validation, corrections
+research/             Server-side data pipeline for the behaviour layer (Python 3 + numpy, bash): GDELT download, aggregation, KPIs, organizations, landmark verification, nightly runner
+data/landmarks/       Landmark events and their verified source excerpts (sidecars record URL, retrieval time, method and sha256)
 tools/serve.ps1       Local static server (PowerShell built-ins), tools/publish.ps1, tools/run-tests.ps1
 tools/publish.html    Maintainer page: builds the snapshot in the browser
 tests/                Browser-run test suites + axe-core accessibility pass
@@ -66,7 +71,7 @@ powershell -ExecutionPolicy Bypass -File tools\run-tests.ps1      # Windows; -Ch
 CHROME=/usr/bin/google-chrome tools/run-tests.sh                   # Linux/macOS (CI); uses any static server found
 ```
 
-Verified run (Windows, Chrome headless, PowerShell server): `tests/run.html: RESULT total=183 passed=183 failed=0` and `tests/app.html: RESULT total=72 passed=72 failed=0`. `tools/run-tests.sh` is unverified (no Linux shell was available when it was written).
+Verified run (Windows, Chrome headless, PowerShell server): `tests/run.html: RESULT total=208 passed=208 failed=0` and `tests/app.html: RESULT total=92 passed=92 failed=0`. `tools/run-tests.sh` is unverified (no Linux shell was available when it was written).
 
 `tests/app.html` loads every route in a real browser and runs the vendored axe-core 4.14.1 (WCAG 2.0/2.1 A/AA + best practices, including colour contrast). It does not replace manual keyboard and screen-reader testing, and no external link checker has been run (fixture URLs are deliberately non-resolvable).
 
@@ -86,7 +91,11 @@ Without PowerShell, open `tools/publish.html` in a served browser, click **Build
 | Item | State |
 |---|---|
 | Site, schemas, gates, Game Lab, tests | Implemented and tested |
-| All records in the published snapshot | **Synthetic fixtures** about fictional states |
+| Behaviour KPIs, projections, backtests, organization comparison | Implemented; computed from 13 years of GDELT events (4,976 daily files; 24 days GDELT never published are excluded and flagged) |
+| Landmark events (Iran, United States, Israel, E3 case study) | 19 events, each with word-for-word source quotes verified by script against documents retrieved through open interfaces (UN document system API, publisher PDFs, UK Parliament API, Wikipedia revisions, archived copies where a publisher blocks scripts) |
+| Nightly automation | esearch/nightly.sh (cron on a server) pushes validated JSON to the live-data branch; the Pages workflow overlays it, runs the tests and deploys. Not yet scheduled: needs the one-time setup in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
+| Shadow of the future (treaty and review horizons) | Not measured. A proxy from event counts pointed the wrong way and was dropped |
+| All records in the evidence library snapshot | **Synthetic fixtures** about fictional states |
 | UCDP, World Bank, Congress.gov, GDELT, UN Treaty Collection, UNTS, InforMEA, COW, UN Comtrade, SIPRI, ACLED, national portals | **Registry entries only** (`candidate`, all verification fields `not verified`, URLs `null`). Not integrated. Blocked from publishing by the provider gate |
 | Model provider | Interface plus a `NullModelProvider`; none configured |
 | Scheduled collection | Workflow exists but is a documented no-op: no adapter has a verified endpoint |

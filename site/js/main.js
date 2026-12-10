@@ -4,8 +4,11 @@ import { h, clear, $ } from './ui/dom.js';
 import { loadStore, nowDate } from './ui/data.js';
 import { stateBox, snapshotStrip, kindBadge } from './ui/components.js';
 
+// [path, label, loader, needsReviewedStore]. Pages with needsReviewedStore=false load their own data (the live KPI layer) or none.
 const ROUTES = [
-  ['/', 'Overview', () => import('./ui/pages/home.js'), true],
+  ['/', 'Overview', () => import('./ui/pages/home.js'), false],
+  ['/trends', 'World behaviour', () => import('./ui/pages/trends.js'), false],
+  ['/organizations', 'Organizations', () => import('./ui/pages/organizations.js'), false],
   ['/accountability', 'Accountability', () => import('./ui/pages/accountability.js'), true],
   ['/agreements', 'Agreements & Coverage', () => import('./ui/pages/agreements.js'), true],
   ['/patterns', 'Strategic Patterns', () => import('./ui/pages/patterns.js'), true],
@@ -26,29 +29,29 @@ function buildNav(current) {
     h('a', { href: `#${path}`, 'aria-current': path === current ? 'page' : false }, path === '/game-lab' ? h('span', { 'aria-hidden': 'true' }, '\u25B2 ') : null, label)))));
 }
 
+export function parseHash(hash = location.hash) {
+  const raw = hash.replace(/^#/, '') || '/';
+  const [path, query = ''] = raw.split('?');
+  return { path, params: Object.fromEntries(new URLSearchParams(query)) };
+}
+
 export async function route() {
-  const hash = location.hash.replace(/^#/, '') || '/';
-  const found = ROUTES.find(([p]) => p === hash) ?? ROUTES[0];
+  const { path: wanted, params } = parseHash();
+  const found = ROUTES.find(([p]) => p === wanted) ?? ROUTES[0];
   const [path, label, loader, needsData] = found;
   const main = $('#app');
   buildNav(path);
-  document.title = `${label} - Civic Signal`;
+  document.title = path === '/' ? 'Civic Signal: is the world learning to cooperate?' : `${label} - Civic Signal`;
   clear(main);
   main.setAttribute('aria-busy', 'true');
-  main.append(stateBox('loading', 'Loading...', 'Fetching the published static snapshot.'));
+  main.append(stateBox('loading', 'Loading...', 'Fetching the published static data.'));
   try {
     const mod = await loader();
-    let node;
     let store = null;
-    if (needsData) {
-      store = await getStore();
-      node = mod.render(store);
-    } else {
-      // Pages that do not need evidence data (Game Lab, Method) still render if the snapshot is unavailable.
-      node = mod.render(null);
-    }
+    if (needsData) store = await getStore();
+    const node = await mod.render(store, params);
     clear(main);
-    if (path !== '/game-lab' && path !== '/method') {
+    if (needsData) {
       main.append(snapshotStrip(store, nowDate()));
       if (store.rejected.length) main.append(stateBox('error', `${store.rejected.length} published record(s) failed validation in this browser and were hidden.`, 'See Sources & Coverage for details.'));
     } else if (path === '/game-lab') {
@@ -57,7 +60,7 @@ export async function route() {
     main.append(node);
   } catch (err) {
     clear(main);
-    main.append(stateBox('error', 'This view could not be loaded.', `${err.message}. The site is static: if you are running it locally, serve the "site" folder over HTTP (opening the file directly will not work). If it is deployed, the published snapshot may be unavailable.`));
+    main.append(stateBox('error', 'This view could not be loaded.', `${err.message}. The site is static: if you are running it locally, serve the "site" folder over HTTP (opening the file directly will not work). If it is deployed, the published data may be unavailable.`));
     if (needsData) storePromise = null; // allow retry on next navigation
   } finally {
     main.removeAttribute('aria-busy');

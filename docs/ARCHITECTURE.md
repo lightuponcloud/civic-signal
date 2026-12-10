@@ -53,3 +53,22 @@ Schemas are strict: unknown fields are rejected. `PatternAssessment` has deliber
 ## Reproducibility
 
 Snapshot ids derive from the content hash. The publisher is deterministic for fixed inputs and `now`. Ingestion snapshots are idempotent (id from checksum). Retry/backoff and rate limiting utilities are tested but not yet wired to any live adapter.
+
+## Live layer
+
+The behaviour layer is separate from the reviewed evidence store. It is produced automatically, labeled machine-derived on every page, and never promoted into the reviewed store.
+
+```
+server cron (research/nightly.sh)
+  GDELT daily event files  ->  aggregate.py  ->  kpi.py, orgs.py   ->  site/data/live/kpis.json, orgs.json
+  open document interfaces ->  landmarks.py  (quote verification)  ->  site/data/live/landmarks.json
+  validate_live.py (gate)  ->  push to the orphan branch `live-data`
+GitHub Actions (pages.yml): checkout main + overlay live-data/site/data/live -> run all tests -> deploy site/
+Browser: loads the JSON, re-validates it (site/js/schemas/live.js), draws every chart as SVG, offers the numbers as tables
+```
+
+- **KPIs** (`research/kpi.py`): six measures per country over trailing 52-week windows; weeks with fewer than four days of data are excluded and reported as gaps. Projections: damped mean reversion or persistence, chosen per measure by rolling-origin backtest; intervals are empirical quantiles of the out-of-sample errors.
+- **Organizations** (`research/orgs.py`): membership from Wikidata (CC0) at run time; the insider premium (within-country contrast) and accession event studies, with intervals from resampling partner or member countries. Associations, not proven effects.
+- **Landmark events** (`research/landmarks.py`): each source is retrieved through an open interface (direct URL, UN document symbol API, UK Parliament data API, Wikipedia revision, or an Internet Archive copy when the publisher blocks scripts). A sidecar records URL, retrieval time and method, archive snapshot, sha256 and tier. An event is `verified_quote` only if every quoted excerpt occurs word for word in the retrieved text.
+- **Machine-read reports** (esearch/reader/read_news.py): a local Qwen3-VL-8B-Instruct model (GPU, versions pinned to the operator's existing environment) reads yesterday's articles about the watched country pairs and lists documented actions. Code, not the model, decides what is kept: the quote must occur word for word in the fetched article, must itself name both countries, and the summary must be supported by it (at least 70% of its content words) and pass the language rules. Fetching honours obots.txt, refuses non-public hosts and never bypasses challenge pages or paywalls. Only the summary, a quote of at most 300 characters, the article URL and title, and hashes are stored.
+- **Three gates** stop bad data: `validate_live.py` on the server, schema validation in the browser, and the full test suite in the deploy workflow.

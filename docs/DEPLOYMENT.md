@@ -43,3 +43,15 @@ None of the workflows have been run on GitHub. They are written to match the loc
 ## Corrections
 
 Corrections are appended as `Correction` records (status `published`, with a field patch) and applied at publish time; the previous version is kept in `history.json`. A correction channel is provided through the issue template in `.github/ISSUE_TEMPLATE/correction.yml`.
+
+## Nightly live data (one-time setup)
+
+The behaviour layer updates itself. After the one-time steps below nothing needs to be done by hand.
+
+1. On the server that runs the job (needs python3 + numpy, poppler-utils, curl, git):
+   `ssh-keygen -t ed25519 -f ~/.ssh/civic_signal_deploy -N ""`
+2. In the GitHub repository: **Settings > Deploy keys > Add deploy key**, paste `~/.ssh/civic_signal_deploy.pub` and tick **Allow write access**. Keep `main` protected (see above) so the key can only publish to `live-data`.
+3. First run (also does the initial download, which takes hours and about 45 GB): `research/download-gdelt-events.sh /data/gdelt` then `research/nightly.sh`.
+4. Schedule it: `17 5 * * * /path/to/civic-signal/research/nightly.sh >> ~/civic-signal-nightly.log 2>&1`.
+
+`nightly.sh` refuses to publish if `research/validate_live.py` fails (stale, inconsistent or malformed data). The `live-data` branch triggers `pages.yml`, which overlays the files, runs the full test suite and deploys; if a test fails the previous deployment stays up. Settings > Pages must be set to **GitHub Actions**.

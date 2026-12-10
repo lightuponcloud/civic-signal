@@ -1,0 +1,12 @@
+{
+  "docId": "IAEA_GOV_2020_5",
+  "tier": "primary",
+  "sourceUrl": "https://www.iaea.org/sites/default/files/20/03/gov2020-5.pdf",
+  "retrievedAtUtc": "2026-12-10T11:43:10Z",
+  "retrievalMethod": "direct",
+  "sha256": "59363b16736036989a790203782b86a91cd182bf36251647c2c36326777399ec",
+  "bytes": 288590,
+  "publisher": "International Atomic Energy Agency",
+  "title": "GOV/2020/5",
+  "publishedAt": "2020-03-03"
+}

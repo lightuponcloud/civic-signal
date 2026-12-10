@@ -13,7 +13,7 @@
   <iframe id="f" title="site under test"></iframe>
   <script src="vendor/axe.min.js"></script>
   <script type="module">
-    const routes = ['/', '/accountability', '/agreements', '/patterns', '/forecasts', '/knowledge', '/game-lab', '/sources', '/method'];
+    const routes = ['/', '/trends', '/organizations', '/accountability', '/agreements', '/patterns', '/forecasts', '/knowledge', '/game-lab', '/sources', '/method'];
     const base = new URL('../site/index.html', location.href).href;
     const frame = document.getElementById('f');
     const results = [];
@@ -45,7 +45,27 @@
       record(`${route}: exactly one h1`, doc.querySelectorAll('h1').length === 1);
       record(`${route}: nav marks the current page`, doc.querySelectorAll('#site-nav [aria-current="page"]').length === 1);
       record(`${route}: no external resources requested`, [...doc.querySelectorAll('[src],[href]')].every((e) => { const v = e.getAttribute('src') ?? e.getAttribute('href'); return !/^(https?:)?\/\//.test(v) || e.tagName === 'A'; }));
-      if (route !== '/game-lab' && route !== '/method') record(`${route}: shows snapshot strip with data mode`, /Snapshot snap_/.test(main.textContent) && /not live monitoring/.test(main.textContent));
+      if (!['/game-lab', '/method', '/', '/trends', '/organizations'].includes(route)) record(`${route}: shows snapshot strip with data mode`, /Snapshot snap_/.test(main.textContent) && /not live monitoring/.test(main.textContent));
+      if (route === '/') {
+        record('/: billboard states the question and shows three headline numbers', /learning to cooperate/.test(main.querySelector('h1').textContent) && doc.querySelectorAll('.stat-card').length === 3 && [...doc.querySelectorAll('.stat-num')].every((e) => /^\d+%$/.test(e.textContent.trim())));
+        record('/: shows a projection chart with a labelled uncertainty band, the backtest line and the data-gap disclosure', doc.querySelectorAll('svg.kchart').length === 1 && doc.querySelector('.kc-band80') !== null && /Backtest \(/.test(main.textContent) && /Data gaps/.test(main.textContent));
+        record('/: report card has 24 countries and grades by words, not colour alone', doc.querySelectorAll('table.report tbody tr').length === 24 && doc.querySelectorAll('.heat-word').length > 20);
+        record('/: states that the data are machine-coded and not verdicts on intent', /machine-coded media events/.test(main.textContent) && /not verdicts on intent/.test(main.textContent));
+      }
+      if (route === '/trends') {
+        record('/trends: six measures as tabs, one marked current', doc.querySelectorAll('nav.tabs li').length === 6 && doc.querySelectorAll('nav.tabs [aria-current="page"]').length === 1);
+        record('/trends: explains trust, backtest table and the not-yet-measured shadow of the future', doc.querySelectorAll('table').length >= 1 && /Why trust this/.test(main.textContent) && /Shadow of the future: not measured yet/.test(main.textContent));
+        const pick = doc.getElementById('country-pick');
+        pick.value = 'IRN'; pick.dispatchEvent(new w.Event('change', { bubbles: true }));
+        await wait(1500);
+        record('/trends: choosing a country shows verified, sourced events with numbered chart ticks', /Documented events involving Iran/.test(doc.getElementById('app').textContent) && doc.querySelectorAll('.ev').length >= 5 && doc.querySelectorAll('.kc-marker').length >= 3);
+        record('/trends: each event offers the source sentence and where and when it was retrieved', /Retrieved 20\d\d-\d\d-\d\d/.test(doc.getElementById('app').textContent) && doc.querySelectorAll('blockquote').length >= 5);
+        record('/trends: shows machine-read reports with the source sentence, labelled as unreviewed', /Recent reports involving Iran/.test(doc.getElementById('app').textContent) && /no person reviewed it/.test(doc.getElementById('app').textContent) && doc.querySelectorAll('#rep-title ~ ul li blockquote').length >= 1);
+        w.location.hash = '#/trends'; await wait(800);
+      }
+      if (route === '/organizations') {
+        record('/organizations: ranking table, interval chart and the associations-not-proof warning', doc.querySelectorAll('table').length >= 2 && doc.querySelector('svg.kchart') !== null && /not proof that membership caused anything/.test(main.textContent));
+      }
       if (route === '/game-lab') {
         record('/game-lab: labelled simulation only', /SIMULATION ONLY/.test(main.textContent) && /not evidence/.test(main.textContent));
         record('/game-lab: payoff matrix and round table present', main.querySelectorAll('table').length >= 2);

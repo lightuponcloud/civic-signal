@@ -1,0 +1,382 @@
+{
+    "$comment":  "Landmark events for the Iran / United States / Israel / E3 case study. Titles are neutral descriptions of what a document records; they are not verdicts. \u0027excerpts\u0027 are checked mechanically against the retrieved document text by research/landmarks.py (status becomes verified_quote only if every excerpt is found). Events without excerpts are leads: nothing is claimed until a source is retrieved.",
+    "caseStudy":  "iran-cluster",
+    "events":  [
+                   {
+                       "id":  "ev_20150720_unscr2231_endorses_jcpoa",
+                       "date":  "2015-07-20",
+                       "dateKind":  "adopted",
+                       "actors":  [
+                                      "IRN",
+                                      "USA",
+                                      "GBR",
+                                      "FRA",
+                                      "DEU",
+                                      "RUS",
+                                      "CHN"
+                                  ],
+                       "category":  "agreement",
+                       "title":  "UN Security Council adopts resolution 2231 (2015), endorsing the JCPOA",
+                       "excerpts":  [
+                                        {
+                                            "docId":  "UNSCR_2231_2015",
+                                            "quote":  "Resolution 2231 (2015) Adopted by the Security Council at its 7488th meeting, on 20 July 2015"
+                                        },
+                                        {
+                                            "docId":  "UNSCR_2231_2015",
+                                            "quote":  "Endorses the JCPOA, and urges its full implementation on the timetable established in the JCPOA"
+                                        }
+                                    ]
+                   },
+                   {
+                       "id":  "ev_20160116_implementation_day_report",
+                       "date":  "2016-01-16",
+                       "dateKind":  "report",
+                       "actors":  [
+                                      "IRN"
+                                  ],
+                       "category":  "report",
+                       "title":  "IAEA reports it verified Iran\u0027s JCPOA Implementation Day actions",
+                       "excerpts":  [
+                                        {
+                                            "docId":  "IAEA_GOV_INF_2016_1",
+                                            "quote":  "This report to the Board of Governors and in parallel to the Security Council is to confirm that the Agency has verified that Iran has taken the actions specified in paragraphs 15.1-15.11 of Annex V of the JCPOA."
+                                        }
+                                    ]
+                   },
+                   {
+                       "id":  "ev_20180508_us_memorandum_cease_participation",
+                       "date":  "2018-05-08",
+                       "dateKind":  "executive_action",
+                       "actors":  [
+                                      "USA",
+                                      "IRN"
+                                  ],
+                       "category":  "withdrawal",
+                       "title":  "US presidential memorandum directs steps to cease US participation in the JCPOA",
+                       "excerpts":  [
+                                        {
+                                            "docId":  "US_WH_MEMO_2018_05_08",
+                                            "quote":  "The Secretary of State shall, in consultation with the Secretary of the Treasury and the Secretary of Energy, take all appropriate steps to cease the participation of the United States in the JCPOA."
+                                        }
+                                    ]
+                   },
+                   {
+                       "id":  "ev_20190508_iran_statement_stop_measures",
+                       "date":  "2019-05-08",
+                       "dateKind":  "announcement",
+                       "actors":  [
+                                      "IRN"
+                                  ],
+                       "category":  "announcement",
+                       "title":  "Iran issues a statement that it will stop some of its JCPOA measures",
+                       "excerpts":  [
+                                        {
+                                            "docId":  "IAEA_GOV_2019_21",
+                                            "quote":  "On 8 May 2019, Iran issued a statement including, inter alia, that \"…in implementation of its rights set forth in Paragraph 26 and 36 of the JCPOA, the Supreme National Security Council the Islamic Republic of Iran has issued an order to stop some of Iran\u0027s measures under the JCPOA from today\"."
+                                        }
+                                    ]
+                   },
+                   {
+                       "id":  "ev_20200105_iran_announcement_operational_limits",
+                       "date":  "2020-01-05",
+                       "dateKind":  "announcement",
+                       "actors":  [
+                                      "IRN"
+                                  ],
+                       "category":  "announcement",
+                       "title":  "Iran announces its nuclear programme will no longer be subject to operational restrictions",
+                       "excerpts":  [
+                                        {
+                                            "docId":  "IAEA_GOV_2020_5",
+                                            "quote":  "On 5 January 2020, Iran announced that its nuclear programme would no longer be \"subject to any restrictions in the operational sphere\" and that Iran would continue to cooperate with the Agency \"as in the past\"."
+                                        },
+                                        {
+                                            "docId":  "IAEA_GOV_2020_5",
+                                            "quote":  "To date, the Agency has not observed any changes to Iran\u0027s implementation of its nuclear-related commitments under the JCPOA in connection with this announcement"
+                                        }
+                                    ]
+                   },
+                   {
+                       "id":  "ev_20210215_iran_additional_protocol",
+                       "date":  "2021-02-15",
+                       "effectiveDate":  "2021-02-23",
+                       "dateKind":  "announcement",
+                       "actors":  [
+                                      "IRN"
+                                  ],
+                       "category":  "announcement",
+                       "title":  "Iran indicates it will no longer apply its Additional Protocol from 23 February 2021",
+                       "excerpts":  [
+                                        {
+                                            "docId":  "IAEA_GOV_2021_10",
+                                            "quote":  "on 15 February 2021, Iran indicated that, as of 23 February 2021, it would no longer apply the provisions of its Additional Protocol."
+                                        }
+                                    ]
+                   },
+                   {
+                       "id":  "ev_20250613_israel_operation_nuclear_facilities",
+                       "date":  "2025-06-13",
+                       "dateEnd":  "2025-06-24",
+                       "dateKind":  "period",
+                       "actors":  [
+                                      "ISR",
+                                      "IRN"
+                                  ],
+                       "category":  "military_action",
+                       "title":  "Military operation by Israel including attacks on Iranian nuclear facilities, 13-24 June 2025",
+                       "excerpts":  [
+                                        {
+                                            "docId":  "IAEA_GOV_2026_8",
+                                            "quote":  "The Director General, on 13 June 2025, reported to the Board and to the Security Council that the Agency had been informed of a military operation launched by Israel, which included attacks on several of Iran\u0027s nuclear facilities."
+                                        },
+                                        {
+                                            "docId":  "IAEA_GOV_2026_8",
+                                            "quote":  "These attacks took place between 13-24 June 2025."
+                                        }
+                                    ]
+                   },
+                   {
+                       "id":  "ev_20250622_us_attacks_three_facilities",
+                       "date":  "2025-06-22",
+                       "dateKind":  "event",
+                       "actors":  [
+                                      "USA",
+                                      "IRN"
+                                  ],
+                       "category":  "military_action",
+                       "title":  "United States attacks three Iranian nuclear facilities",
+                       "excerpts":  [
+                                        {
+                                            "docId":  "IAEA_GOV_2026_8",
+                                            "quote":  "On 22 June 2025, the United States conducted attacks on three of Iran\u0027s nuclear facilities."
+                                        }
+                                    ]
+                   },
+                   {
+                       "id":  "ev_20250928_prior_resolutions_apply",
+                       "date":  "2025-09-28",
+                       "dateKind":  "effective",
+                       "actors":  [
+                                      "IRN",
+                                      "GBR",
+                                      "FRA",
+                                      "DEU"
+                                  ],
+                       "category":  "sanctions",
+                       "title":  "IAEA Board text records earlier UN Security Council resolutions as applying from 28 September 2025",
+                       "excerpts":  [
+                                        {
+                                            "docId":  "IAEA_GOV_2026_8",
+                                            "quote":  "shall apply from 28 September 2025 in the same manner as they applied before the adoption of UNSC resolution 2231 (2015)"
+                                        }
+                                    ]
+                   },
+                   {
+                       "id":  "ev_20251018_termination_day_dispute",
+                       "date":  "2025-10-18",
+                       "dateKind":  "disputed",
+                       "actors":  [
+                                      "IRN",
+                                      "GBR",
+                                      "FRA",
+                                      "DEU"
+                                  ],
+                       "category":  "dispute",
+                       "title":  "Whether resolution 2231 (2015) expired on 18 October 2025 is disputed in UN correspondence",
+                       "excerpts":  [
+                                        {
+                                            "docId":  "UN_S_2025_759",
+                                            "quote":  "resolution 2231 (2015) expired on 18 October 2025"
+                                        },
+                                        {
+                                            "docId":  "UN_S_2025_759",
+                                            "quote":  "Resolution 2231 (2015) did not expire on 18 October 2025, and the Security Council remains seized of the Iranian nuclear issue"
+                                        },
+                                        {
+                                            "docId":  "EU_COUNCIL_JCPOA_PAGE",
+                                            "quote":  "According to the JCPOA, 10 years after adoption day (i.e. on 18 October 2025), all remaining UN and EU sanctions against Iran should have been terminated."
+                                        }
+                                    ]
+                   },
+                   {
+                       "id":  "ev_20260217_geneva_indirect_negotiations",
+                       "date":  "2026-02-17",
+                       "dateEnd":  "2026-02-26",
+                       "dateKind":  "event",
+                       "actors":  [
+                                      "USA",
+                                      "IRN"
+                                  ],
+                       "category":  "negotiation",
+                       "title":  "Indirect negotiations between the United States and Iran in Geneva on 17 and 26 February 2026",
+                       "excerpts":  [
+                                        {
+                                            "docId":  "IAEA_GOV_2026_33",
+                                            "quote":  "The Director General was in attendance at the indirect negotiations between the United States of America and Iran that took place on 17 and 26 February 2026 in Geneva"
+                                        }
+                                    ]
+                   },
+                   {
+                       "id":  "ev_20260227_iaea_report_60pct_stock",
+                       "date":  "2026-02-27",
+                       "dateKind":  "report",
+                       "actors":  [
+                                      "IRN"
+                                  ],
+                       "category":  "report",
+                       "title":  "IAEA report states Iran had accumulated 440.9 kg of uranium enriched up to 60% by mid-June 2025",
+                       "excerpts":  [
+                                        {
+                                            "docId":  "IAEA_GOV_2026_8",
+                                            "quote":  "Iran is the only NPT non-nuclear-weapon State to have produced and accumulated uranium enriched up to 60% U-235, of which it had accumulated 440.9 kg by the time of the military attacks in mid-June 2025."
+                                        }
+                                    ]
+                   },
+                   {
+                       "id":  "ev_20260228_us_israel_attacks_iran",
+                       "date":  "2026-02-28",
+                       "dateKind":  "event",
+                       "actors":  [
+                                      "USA",
+                                      "ISR",
+                                      "IRN"
+                                  ],
+                       "category":  "military_action",
+                       "title":  "United States and Israel launch further military attacks on Iran, including sites of some nuclear facilities",
+                       "excerpts":  [
+                                        {
+                                            "docId":  "IAEA_GOV_2026_33",
+                                            "quote":  "On 28 February 2026, the United States of America and Israel launched further military attacks on Iran, including on the sites of some nuclear facilities. Consequently, the Agency stopped conducting verification activities in Iran."
+                                        },
+                                        {
+                                            "docId":  "US_CRS_IN12662",
+                                            "quote":  "On February 28, 2026, the United States and Israel launched military operations against targets in Iran."
+                                        }
+                                    ]
+                   },
+                   {
+                       "id":  "ev_20131124_jpoa",
+                       "date":  "2013-11-24",
+                       "dateKind":  "agreed",
+                       "actors":  [
+                                      "IRN",
+                                      "USA",
+                                      "GBR",
+                                      "FRA",
+                                      "DEU",
+                                      "RUS",
+                                      "CHN"
+                                  ],
+                       "category":  "agreement",
+                       "title":  "Joint Plan of Action agreed with Iran on 24 November 2013, as circulated by the IAEA",
+                       "excerpts":  [
+                                        {
+                                            "docId":  "IAEA_INFCIRC_855",
+                                            "quote":  "attaching the text of the Joint Plan of Action agreed with the Islamic Republic of Iran on 24 November 2013"
+                                        }
+                                    ]
+                   },
+                   {
+                       "id":  "ev_20150714_jcpoa_finalised",
+                       "date":  "2015-07-14",
+                       "dateKind":  "agreed",
+                       "actors":  [
+                                      "IRN",
+                                      "USA",
+                                      "GBR",
+                                      "FRA",
+                                      "DEU",
+                                      "RUS",
+                                      "CHN"
+                                  ],
+                       "category":  "agreement",
+                       "title":  "JCPOA concluded on 14 July 2015, as recorded in resolution 2231 (2015)",
+                       "excerpts":  [
+                                        {
+                                            "docId":  "UNSCR_2231_2015",
+                                            "quote":  "the Joint Comprehensive Plan of Action (JCPOA) concluded on 14 July 2015"
+                                        }
+                                    ]
+                   },
+                   {
+                       "id":  "ev_20240401_damascus_strike",
+                       "date":  "2024-04-01",
+                       "dateKind":  "reported",
+                       "actors":  [
+                                      "ISR",
+                                      "IRN"
+                                  ],
+                       "category":  "military_action",
+                       "title":  "Iran informs the UN that Israel attacked its diplomatic premises in Damascus (as briefed to the Security Council on 2 April 2024)",
+                       "excerpts":  [
+                                        {
+                                            "docId":  "UN_S_PV_9593",
+                                            "quote":  "stating that Israel had attacked the location of its diplomatic premises in Damascus with missile strikes, killing at least five Iranian personnel, including senior military advisers, and injuring others"
+                                        }
+                                    ]
+                   },
+                   {
+                       "id":  "ev_20240413_iran_strikes_israel",
+                       "date":  "2024-04-13",
+                       "dateEnd":  "2024-04-14",
+                       "dateKind":  "reported",
+                       "actors":  [
+                                      "IRN",
+                                      "ISR"
+                                  ],
+                       "category":  "military_action",
+                       "title":  "UN Security Council record of 18 April 2024 refers to a large-scale attack on Israel launched by Iran on 13 April",
+                       "excerpts":  [
+                                        {
+                                            "docId":  "UN_S_PV_9608",
+                                            "quote":  "the large-scale attack on Israel launched by the Islamic Republic of Iran on 13 April"
+                                        }
+                                    ]
+                   },
+                   {
+                       "id":  "ev_20260301_crs_reports_khamenei_killed",
+                       "date":  "2026-03-01",
+                       "dateKind":  "report",
+                       "actors":  [
+                                      "IRN"
+                                  ],
+                       "category":  "event",
+                       "title":  "CRS reports that Iran\u0027s Supreme Leader and other senior security leaders have been killed in the operations that began on 28 February 2026",
+                       "excerpts":  [
+                                        {
+                                            "docId":  "US_CRS_IN12662",
+                                            "quote":  "On February 28, 2026, the United States and Israel launched military operations against targets in Iran."
+                                        },
+                                        {
+                                            "docId":  "US_CRS_IN12662",
+                                            "quote":  "Iran\u0027s Supreme Leader Ali Khamenei and other senior Iranian security leaders have been killed."
+                                        },
+                                        {
+                                            "docId":  "WIKI_2026_IRAN_LEADER_ELECTION",
+                                            "quote":  "following the assassination of Ali Khamenei on 28 February during the 2026 Iran war"
+                                        }
+                                    ]
+                   },
+                   {
+                       "id":  "ev_20260309_mojtaba_khamenei_announced",
+                       "date":  "2026-03-09",
+                       "dateKind":  "announced",
+                       "actors":  [
+                                      "IRN"
+                                  ],
+                       "category":  "event",
+                       "title":  "Mojtaba Khamenei is announced as Iran\u0027s new Supreme Leader",
+                       "excerpts":  [
+                                        {
+                                            "docId":  "UK_COMMONS_CBP_10521",
+                                            "quote":  "the death of Supreme Leader Ali Khamenei and selection of his son as his successor"
+                                        },
+                                        {
+                                            "docId":  "WIKI_2026_IRAN_LEADER_ELECTION",
+                                            "quote":  "Mojtaba Khamenei, son of Ali Khamenei, was announced as the new supreme leader on 9 March"
+                                        }
+                                    ]
+                   }
+               ]
+}

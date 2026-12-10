@@ -1,0 +1,28 @@
+{
+  "$comment": "Configuration for the nightly article reader. Names and limits only; no findings live here.",
+  "model": { "path": "/home/xentime/src/light-fastapi/Qwen3-VL-8B-Instruct", "maxNewTokens": 700, "maxArticleChars": 7000 },
+  "limits": { "perDyadPerNight": 3, "maxArticlesPerNight": 45, "fetchTimeoutSeconds": 20, "maxBytes": 2000000, "secondsBetweenRequestsPerHost": 3, "keepDays": 90, "maxSignalsKept": 1500 },
+  "userAgent": "CivicSignalBot/0.1 (+https://github.com/lightuponcloud/civic-signal; public-interest research; honors robots.txt)",
+  "countries": { "USA": "United States", "CHN": "China", "RUS": "Russia", "UKR": "Ukraine", "EUR": "European Union", "IND": "India", "PAK": "Pakistan", "ISR": "Israel", "IRN": "Iran", "PRK": "North Korea", "KOR": "South Korea", "JPN": "Japan" },
+  "aliases": {
+    "USA": ["United States", "U.S.", "US", "America", "American", "Washington"],
+    "CHN": ["China", "Chinese", "Beijing"],
+    "RUS": ["Russia", "Russian", "Moscow", "Kremlin"],
+    "UKR": ["Ukraine", "Ukrainian", "Kyiv", "Kiev"],
+    "EUR": ["European Union", "EU", "Brussels", "European Commission", "European Council"],
+    "IND": ["India", "Indian", "New Delhi"],
+    "PAK": ["Pakistan", "Pakistani", "Islamabad"],
+    "ISR": ["Israel", "Israeli", "Jerusalem"],
+    "IRN": ["Iran", "Iranian", "Tehran"],
+    "PRK": ["North Korea", "North Korean", "Pyongyang"],
+    "KOR": ["South Korea", "South Korean", "Seoul"],
+    "JPN": ["Japan", "Japanese", "Tokyo"]
+  },
+  "dyads": [
+    ["USA", "CHN"], ["USA", "RUS"], ["USA", "IRN"], ["USA", "IND"], ["USA", "PRK"], ["USA", "EUR"], ["USA", "JPN"],
+    ["CHN", "RUS"], ["CHN", "IND"], ["CHN", "JPN"], ["CHN", "EUR"],
+    ["RUS", "UKR"], ["RUS", "EUR"], ["EUR", "UKR"],
+    ["ISR", "IRN"], ["IND", "PAK"], ["PRK", "KOR"], ["KOR", "JPN"]
+  ],
+  "eventTypes": ["agreement_signed", "agreement_ended_or_withdrawn", "talks_held", "talks_suspended", "sanctions_imposed", "sanctions_lifted", "military_action", "military_threat_or_exercise", "aid_or_trade_deal", "diplomatic_visit_or_meeting", "diplomats_expelled_or_recalled", "statement_of_support", "statement_of_condemnation", "other"]
+}

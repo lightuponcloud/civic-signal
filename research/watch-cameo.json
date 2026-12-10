@@ -1,0 +1,4 @@
+[["USA","CHN"],["USA","RUS"],["USA","IRN"],["USA","IND"],["USA","PRK"],["USA","EUR"],["USA","JPN"],
+ ["CHN","RUS"],["CHN","IND"],["CHN","JPN"],["CHN","EUR"],
+ ["RUS","UKR"],["RUS","EUR"],["EUR","UKR"],
+ ["ISR","IRN"],["IND","PAK"],["PRK","KOR"],["KOR","JPN"]]

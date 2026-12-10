@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" role="img" aria-labelledby="t d" font-family="system-ui,Segoe UI,Arial,sans-serif">
+<title id="t">Is the world getting more cooperative?</title><desc id="d">Share of cooperative events among all coded interstate events, by year, with verbal and material cooperation shown separately.</desc>
+<rect width="900" height="460" fill="#0d1520"/>
+<text x="70" y="30" fill="#e9eff6" font-size="20" font-weight="700">Is the world getting more cooperative?</text>
+<line x1="70" x2="876" y1="396.0" y2="396.0" stroke="#2b3b52"/><text x="62" y="400.0" fill="#aebccc" font-size="12" text-anchor="end">0%</text>
+<line x1="70" x2="876" y1="313.0" y2="313.0" stroke="#2b3b52"/><text x="62" y="317.0" fill="#aebccc" font-size="12" text-anchor="end">20%</text>
+<line x1="70" x2="876" y1="230.0" y2="230.0" stroke="#2b3b52"/><text x="62" y="234.0" fill="#aebccc" font-size="12" text-anchor="end">40%</text>
+<line x1="70" x2="876" y1="147.0" y2="147.0" stroke="#2b3b52"/><text x="62" y="151.0" fill="#aebccc" font-size="12" text-anchor="end">60%</text>
+<line x1="70" x2="876" y1="64.0" y2="64.0" stroke="#2b3b52"/><text x="62" y="68.0" fill="#aebccc" font-size="12" text-anchor="end">80%</text>
+<line x1="70.0" x2="70.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="70.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2013</text>
+<line x1="132.0" x2="132.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="132.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2014</text>
+<line x1="194.0" x2="194.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="194.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2015</text>
+<line x1="256.0" x2="256.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="256.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2016</text>
+<line x1="318.0" x2="318.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="318.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2017</text>
+<line x1="380.0" x2="380.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="380.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2018</text>
+<line x1="442.0" x2="442.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="442.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2019</text>
+<line x1="504.0" x2="504.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="504.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2020</text>
+<line x1="566.0" x2="566.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="566.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2021</text>
+<line x1="628.0" x2="628.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="628.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2022</text>
+<line x1="690.0" x2="690.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="690.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2023</text>
+<line x1="752.0" x2="752.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="752.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2024</text>
+<line x1="814.0" x2="814.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="814.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2025</text>
+<line x1="876.0" x2="876.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="876.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2026</text>
+<text x="473.0" y="446" fill="#aebccc" font-size="13" text-anchor="middle">year (last year may be partial)</text>
+<text transform="translate(16 230.0) rotate(-90)" fill="#aebccc" font-size="13" text-anchor="middle">share of interstate events</text>
+<rect x="70" y="42" width="14" height="4" fill="#66d9ef"/><text x="90" y="48" fill="#e9eff6" font-size="12">cooperation total</text>
+<rect x="217" y="42" width="14" height="4" fill="#8ee59a"/><text x="237" y="48" fill="#e9eff6" font-size="12">verbal cooperation</text>
+<rect x="371" y="42" width="14" height="4" fill="#ffcb6b"/><text x="391" y="48" fill="#e9eff6" font-size="12">material cooperation</text>
+<rect x="539" y="42" width="14" height="4" fill="#ff9a9a"/><text x="559" y="48" fill="#e9eff6" font-size="12">material conflict</text>
+<polyline points="70.0,74.7 132.0,82.2 194.0,75.7 256.0,79.4 318.0,79.5 380.0,76.8 442.0,75.9 504.0,80.2 566.0,74.8 628.0,82.0 690.0,78.4 752.0,89.9 814.0,77.6 876.0,87.0" fill="none" stroke="#66d9ef" stroke-width="2.5" />
+<polyline points="70.0,117.6 132.0,126.0 194.0,117.7 256.0,121.0 318.0,120.3 380.0,119.3 442.0,118.3 504.0,125.0 566.0,118.9 628.0,124.8 690.0,118.9 752.0,130.9 814.0,119.1 876.0,124.8" fill="none" stroke="#8ee59a" stroke-width="2.5" stroke-dasharray="6 4"/>
+<polyline points="70.0,353.2 132.0,352.3 194.0,354.0 256.0,354.3 318.0,355.2 380.0,353.4 442.0,353.5 504.0,351.3 566.0,351.9 628.0,353.2 690.0,355.5 752.0,355.0 814.0,354.5 876.0,358.3" fill="none" stroke="#ffcb6b" stroke-width="2.5" stroke-dasharray="6 4"/>
+<polyline points="70.0,346.6 132.0,338.9 194.0,342.7 256.0,342.5 318.0,343.9 380.0,346.5 442.0,346.5 504.0,343.0 566.0,346.1 628.0,342.1 690.0,341.9 752.0,335.3 814.0,345.6 876.0,340.7" fill="none" stroke="#ff9a9a" stroke-width="2.5" />
+</svg>

@@ -1,0 +1,12 @@
+# Pinned to the versions in /home/xentime/src/light/requirements.txt.
+# flash_attn is omitted (it needs a compiler and is not required: attention uses PyTorch's built-in SDPA).
+# Create the environment with a Python that has a working libffi, for example:
+#   /home/xentime/.pyenv/versions/3.10.16-ffi8/bin/python -m venv .venv && .venv/bin/pip install -r research/reader/requirements.txt
+torch==2.8.0
+torchvision==0.23.0
+transformers==4.57.6
+accelerate==1.12.0
+qwen-vl-utils==0.0.14
+pillow==12.1.0
+requests
+numpy

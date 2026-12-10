@@ -4,3 +4,11 @@ data/raw/*
 .DS_Store
 Thumbs.db
 *.log
+
+# Server-side environments and scratch (never committed)
+.venv/
+_tmp/
+_stage/
+_stage_requirements.txt
+_pip_install*.log
+__pycache__/

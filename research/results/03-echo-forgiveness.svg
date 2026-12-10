@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" role="img" aria-labelledby="t d" font-family="system-ui,Segoe UI,Arial,sans-serif">
+<title id="t">Echo and forgiveness between states</title><desc id="d">Yearly share of dyad-weeks in mutual conflict, and the chance of escaping mutual conflict the next week.</desc>
+<rect width="900" height="460" fill="#0d1520"/>
+<text x="70" y="30" fill="#e9eff6" font-size="20" font-weight="700">Echo and forgiveness between states</text>
+<line x1="70" x2="876" y1="396.0" y2="396.0" stroke="#2b3b52"/><text x="62" y="400.0" fill="#aebccc" font-size="12" text-anchor="end">0%</text>
+<line x1="70" x2="876" y1="313.0" y2="313.0" stroke="#2b3b52"/><text x="62" y="317.0" fill="#aebccc" font-size="12" text-anchor="end">25%</text>
+<line x1="70" x2="876" y1="230.0" y2="230.0" stroke="#2b3b52"/><text x="62" y="234.0" fill="#aebccc" font-size="12" text-anchor="end">50%</text>
+<line x1="70" x2="876" y1="147.0" y2="147.0" stroke="#2b3b52"/><text x="62" y="151.0" fill="#aebccc" font-size="12" text-anchor="end">75%</text>
+<line x1="70" x2="876" y1="64.0" y2="64.0" stroke="#2b3b52"/><text x="62" y="68.0" fill="#aebccc" font-size="12" text-anchor="end">100%</text>
+<line x1="70.0" x2="70.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="70.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2013</text>
+<line x1="132.0" x2="132.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="132.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2014</text>
+<line x1="194.0" x2="194.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="194.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2015</text>
+<line x1="256.0" x2="256.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="256.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2016</text>
+<line x1="318.0" x2="318.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="318.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2017</text>
+<line x1="380.0" x2="380.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="380.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2018</text>
+<line x1="442.0" x2="442.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="442.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2019</text>
+<line x1="504.0" x2="504.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="504.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2020</text>
+<line x1="566.0" x2="566.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="566.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2021</text>
+<line x1="628.0" x2="628.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="628.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2022</text>
+<line x1="690.0" x2="690.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="690.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2023</text>
+<line x1="752.0" x2="752.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="752.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2024</text>
+<line x1="814.0" x2="814.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="814.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2025</text>
+<line x1="876.0" x2="876.0" y1="64" y2="396" stroke="#2b3b52" stroke-dasharray="2 4"/><text x="876.0" y="414" fill="#aebccc" font-size="12" text-anchor="middle">2026</text>
+<text x="473.0" y="446" fill="#aebccc" font-size="13" text-anchor="middle">year</text>
+<text transform="translate(16 230.0) rotate(-90)" fill="#aebccc" font-size="13" text-anchor="middle">share / probability</text>
+<rect x="70" y="42" width="14" height="4" fill="#ff9a9a"/><text x="90" y="48" fill="#e9eff6" font-size="12">weeks in mutual conflict (echo)</text>
+<rect x="315" y="42" width="14" height="4" fill="#8ee59a"/><text x="335" y="48" fill="#e9eff6" font-size="12">escape from mutual conflict (forgiveness)</text>
+<rect x="630" y="42" width="14" height="4" fill="#66d9ef"/><text x="650" y="48" fill="#e9eff6" font-size="12">weeks in mutual cooperation</text>
+<polyline points="70.0,361.7 132.0,360.3 194.0,363.0 256.0,362.7 318.0,363.1 380.0,365.4 442.0,366.1 504.0,363.3 566.0,364.7 628.0,366.0 690.0,368.4 752.0,363.5 814.0,365.2 876.0,360.2" fill="none" stroke="#ff9a9a" stroke-width="2.5" />
+<polyline points="70.0,168.6 132.0,173.5 194.0,172.9 256.0,169.6 318.0,166.3 380.0,164.8 442.0,163.2 504.0,165.3 566.0,160.5 628.0,169.6 690.0,167.9 752.0,185.7 814.0,172.8 876.0,188.1" fill="none" stroke="#8ee59a" stroke-width="2.5" />
+<polyline points="70.0,162.8 132.0,166.7 194.0,161.8 256.0,164.2 318.0,162.3 380.0,157.9 442.0,157.5 504.0,163.1 566.0,158.9 628.0,153.4 690.0,149.4 752.0,156.7 814.0,154.7 876.0,162.4" fill="none" stroke="#66d9ef" stroke-width="2.5" stroke-dasharray="6 4"/>
+</svg>

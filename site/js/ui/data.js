@@ -2,6 +2,8 @@
 import { COLLECTIONS, COLLECTION_NAMES } from '../schemas/index.js';
 import { validate } from '../schemas/s.js';
 import { indexById } from '../lib/evidence.js';
+import { KpiFile, LandmarkFile, OrgFile, SignalFile } from '../schemas/live.js';
+import { lintLanguage } from '../lib/language.js';
 
 export const DATA_BASE = new URL('../../data/published/', import.meta.url); // resolves under any GitHub Pages base path
 export const nowDate = () => (globalThis.__CIVIC_SIGNAL_NOW__ ? new Date(globalThis.__CIVIC_SIGNAL_NOW__) : new Date());
@@ -29,6 +31,47 @@ export async function loadStore(fetchFn = (u) => fetch(u, { cache: 'no-cache' })
   const by = Object.fromEntries(COLLECTION_NAMES.map((n) => [n, indexById(data[n])]));
   return { manifest, history: history.records ?? {}, data, by, rejected };
 }
+
+export const LIVE_BASE = new URL('../../data/live/', import.meta.url); // machine-derived layer, separate from the reviewed snapshot
+
+async function getLive(name, fetchFn) {
+  const res = await fetchFn(new URL(name, LIVE_BASE));
+  if (!res.ok) throw new Error(`${name}: HTTP ${res.status}`);
+  return res.json();
+}
+
+// Loads and re-validates the live KPI layer. Landmarks are optional: the KPI views work without them.
+export async function loadLive(fetchFn = (u) => fetch(u, { cache: 'no-cache' })) {
+  const kpis = await getLive('kpis.json', fetchFn);
+  const v = validate(KpiFile, kpis);
+  if (!v.ok) throw new Error(`kpis.json failed validation: ${v.issues[0].path}: ${v.issues[0].message}`);
+  let landmarks = null;
+  try {
+    const raw = await getLive('landmarks.json', fetchFn);
+    const lv = validate(LandmarkFile, raw);
+    if (lv.ok) landmarks = raw;
+  } catch { /* optional */ }
+  // Machine-read reports are optional. Anything that fails the schema or the language rules is dropped, never shown.
+  let signals = [];
+  try {
+    const raw = await getLive('signals.json', fetchFn);
+    if (validate(SignalFile, raw).ok) signals = raw.signals.filter((x) => lintLanguage(x.summary).length === 0);
+  } catch { /* optional */ }
+  return { kpis, landmarks, signals };
+}
+
+export async function loadOrgs(fetchFn = (u) => fetch(u, { cache: 'no-cache' })) {
+  const raw = await getLive('orgs.json', fetchFn);
+  const v = validate(OrgFile, raw);
+  if (!v.ok) throw new Error(`orgs.json failed validation: ${v.issues[0].path}: ${v.issues[0].message}`);
+  return raw;
+}
+
+let orgsPromise = null;
+export const orgsOnce = () => (orgsPromise ??= loadOrgs().catch((e) => { orgsPromise = null; throw e; }));
+
+let livePromise = null;
+export const liveOnce = () => (livePromise ??= loadLive().catch((e) => { livePromise = null; throw e; }));
 
 // Resolve claim ids to claims with their sources, for provenance display.
 export function claimsWithSources(store, claimIds) {

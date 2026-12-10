@@ -1,8 +1,11 @@
 name: Deploy to GitHub Pages
 
+# Runs when code changes (main) or when the nightly job on the server pushes fresh data (live-data).
+# The live-data branch holds only site/data/live/*.json. It is overlaid onto the checked-out main branch before the tests and the deploy,
+# so a bad data file fails the tests and nothing is published; the previous deployment stays up.
 on:
   push:
-    branches: [main]
+    branches: [main, live-data]
   workflow_dispatch:
 
 permissions:
@@ -15,11 +18,22 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4   # pin to a commit SHA before relying on this workflow
         with:
+          ref: main
+          fetch-depth: 0
           persist-credentials: false
+      - name: Overlay the latest live data (if the live-data branch exists)
+        run: |
+          if git ls-remote --exit-code --heads origin live-data >/dev/null 2>&1; then
+            git fetch --depth 1 origin live-data
+            git checkout FETCH_HEAD -- site/data/live
+            echo "Overlaid live data from live-data: $(git log -1 --format=%cI FETCH_HEAD)"
+          else
+            echo "No live-data branch yet; using the data committed on main."
+          fi
       - run: bash tools/run-tests.sh
         env:
           CHROME: /usr/bin/google-chrome
@@ -36,10 +50,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
+          fetch-depth: 0
           persist-credentials: false
+      - name: Overlay the latest live data (if the live-data branch exists)
+        run: |
+          if git ls-remote --exit-code --heads origin live-data >/dev/null 2>&1; then
+            git fetch --depth 1 origin live-data
+            git checkout FETCH_HEAD -- site/data/live
+          fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site        # only the site folder is deployed; data/raw and data/reviewed are not
+          path: site        # only the site folder is deployed; research/, data/ and config/ are not
       - id: deployment
         uses: actions/deploy-pages@v4
