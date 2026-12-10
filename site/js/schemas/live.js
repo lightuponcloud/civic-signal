@@ -59,7 +59,7 @@ export const SignalFile = s.object({
   meta: s.object({ generatedAtUtc: s.datetime(), model: s.text(1, 120), promptVersion: s.text(1, 40), method: s.text(1, 600), lastRun: s.any() }),
   signals: s.array(s.object({
     id: s.string({ pattern: /^[a-f0-9]{16}$/, max: 16 }), actor: s.string({ min: 3, max: 3 }), target: s.string({ min: 3, max: 3 }), type: s.string({ pattern: /^[a-z_]{3,60}$/, max: 60 }),
-    date: s.nullable(s.date()), articleDate: s.nullable(s.date()), summary: s.text(20, 200), quote: s.text(30, 300), retrievedAtUtc: s.datetime(), model: s.text(1, 80), promptVersion: s.text(1, 40),
+    date: s.nullable(s.date()), articleDate: s.nullable(s.date()), summary: s.text(20, 200), quote: s.text(30, 300), retrievedAtUtc: s.datetime(), model: s.text(1, 120), promptVersion: s.text(1, 40), retrievalMethod: s.opt(s.text(1, 60)),
     article: s.object({ url: s.string({ pattern: /^https?:\/\/[^\s]{4,}$/, max: 800 }), title: s.text(1, 300), domain: s.text(1, 120), textSha256: s.string({ min: 64, max: 64 }) }),
   }), { max: 3000 }),
 });

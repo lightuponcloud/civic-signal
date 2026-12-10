@@ -31,7 +31,7 @@ function reportRow(sig, names) {
     h('p', null, h('strong', null, when), ' ', sig.summary, ' ', h('span', { class: 'muted small' }, `${names[sig.actor] ?? sig.actor} \u2192 ${names[sig.target] ?? sig.target}`)),
     h('details', null, h('summary', null, `Source sentence (${sig.article.domain})`),
       h('blockquote', null, h('p', null, `\u201C${sig.quote}\u201D`),
-        h('footer', { class: 'small' }, `${sig.article.title}. Read ${sig.retrievedAtUtc.slice(0, 10)} by ${sig.model}; the sentence was found word for word in the article. `,
+        h('footer', { class: 'small' }, `${sig.article.title}. Read ${sig.retrievedAtUtc.slice(0, 10)} by ${sig.model}; the sentence was found word for word in the page. `,
           h('a', { href: sig.article.url, target: '_blank', rel: 'noopener noreferrer' }, 'open article')))));
 }
 export async function render(_store, params = {}) {
@@ -89,7 +89,7 @@ export async function render(_store, params = {}) {
         g ? [' ', h('span', { class: `chip chip-grade-${g}` }, `${g} compared with other countries`)] : null, ' ', h('span', { class: 'muted small' }, DIRECTION_TEXT[kpi.direction])),
       h('p', { class: 'muted small' }, backtestLine(kpi))),
     reports.length ? h('section', { class: 'panel', 'aria-labelledby': 'rep-title' }, h('h2', { id: 'rep-title' }, country ? `Recent reports involving ${country.name}` : 'Recent reports from the news'),
-      h('p', { class: 'muted small' }, 'Read overnight by a local language model from news articles, then checked: each sentence below must appear word for word in the article. A model summarised it; no person reviewed it. Reports show what outlets said happened and are not verdicts.'),
+      h('p', { class: 'muted small' }, 'Found by a language model (a local one overnight, or Gemini queried by a maintainer for a date range) and then checked by code: each sentence below must appear word for word in the page it comes from. A model summarised it; no person reviewed it. Reports show what outlets or officials said happened and are not verdicts.'),
       h('ul', { class: 'evlist' }, reports.map((x) => reportRow(x, nameOf)))) : null,    events.length ? h('section', { class: 'panel', 'aria-labelledby': 'ev-title' }, h('h2', { id: 'ev-title' }, `Documented events involving ${who}`),
       h('p', { class: 'muted small' }, 'Each event below is checked automatically: the quoted sentence must appear word for word in the retrieved document. Events are shown for context only; the measures above do not use them.'),
       h('ol', { class: 'evlist' }, events.map((e, i) => evidenceRow(e, i + 1)))) : null,

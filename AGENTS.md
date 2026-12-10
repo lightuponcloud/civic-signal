@@ -49,3 +49,4 @@ You must not:
 - Publish data that fails `research/validate_live.py` or the test suite, or weaken either to make data pass.
 - Add a "shadow of the future" number until it is built from treaty and institutional data and backtested.
 - Loosen the reader's checks (esearch/reader/read_news.py: verbatim quote, both countries named in the quote, summary supported by the quote, language rules, robots.txt, public-host guard) to get more reports. Precision matters more than volume. Never store article text.
+- Edit, add or remove files in data/gemini/runs/, or register a run you wrote yourself. A run is Gemini's answer exactly as pasted by the maintainer; items are verified by esearch/gemini/ingest.py, never by hand.

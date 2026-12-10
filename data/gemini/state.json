@@ -1,0 +1,7 @@
+{
+  "$comment": "Memory for the Gemini research queries. lastCheckedDate is the last day covered by a registered run. Updated by `ingest.py register`; never edited by hand.",
+  "lastCheckedDate": null,
+  "chunkDays": 7,
+  "perPair": 3,
+  "runs": []
+}

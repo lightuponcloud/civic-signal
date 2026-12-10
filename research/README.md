@@ -74,3 +74,13 @@ TMPDIR=$PWD/_tmp .venv/bin/pip install -r research/reader/requirements.txt  # th
 ```
 
 `--no-model` runs discovery, fetching and extraction only (no GPU), which is useful for checking sources.
+## Gemini research runs (replaces the need for a local model)
+
+Instead of running a model overnight, a maintainer can ask Gemini for a date range and save the answer. Gemini is treated as an untrusted research assistant: its items are kept only if code can retrieve the cited page and find the quoted sentence on it.
+
+1. **Make the prompt.** `python3 research/gemini/make_prompt.py` builds the prompt for the next period (the day after `data/gemini/state.json:lastCheckedDate` up to yesterday, 7 days at most) from `data/gemini/prompt-template.md` and the country pairs in `research/reader/reader.json`. It is also saved in `data/gemini/prompts/`.
+2. **Ask Gemini** (with web search on) and copy its JSON answer unchanged into a file.
+3. **Register it.** `python3 research/gemini/ingest.py register FILE` checks the shape, stores the answer as `data/gemini/runs/<from>_<to>.json` and moves `lastCheckedDate` forward. Commit and push the run and the state.
+4. **Nothing else to do.** The nightly job (`nightly.sh`) retrieves every item's page (robots.txt honoured; an archived copy if the site blocks scripts; PDFs via `pdftotext`) and keeps an item only if the quote occurs word for word, names both countries, supports the summary and passes the language rules. Results are cached per run, so pages are fetched once. Verified items go into `signals.json` with `model: "Gemini (maintainer query, <from> to <to>)"`.
+
+`python3 research/gemini/test_ingest.py` runs the offline checks. The local reader (`research/reader/`) still works and is switched on in `nightly.sh` with `USE_LOCAL_READER=1`.

@@ -41,14 +41,18 @@ log "landmark events (sources retrieved through open interfaces, quotes verified
 python3 "$R/landmarks.py" --manifest "$MAIN_DIR/data/landmarks/sources.manifest.json" --events "$MAIN_DIR/data/landmarks/iran-cluster.events.json" \
   --sources-dir "$WORK/scratch" --meta-dir "$WORK/landmark-meta" --out "$WORK/out/landmarks.json" | tail -2
 
-log "read yesterday's articles with the local Qwen model (skipped if the reader environment is missing; failure does not block the other data)"
-if [ -x "$MAIN_DIR/.venv/bin/python" ]; then
+BASE=""
+if [ "${USE_LOCAL_READER:-0}" = "1" ] && [ -x "$MAIN_DIR/.venv/bin/python" ]; then
+  log "read yesterday's articles with the local Qwen model (optional; failure does not block the other data)"
   mkdir -p "$WORK/reader"
   "$MAIN_DIR/.venv/bin/python" "$R/reader/read_news.py" --events-dir "$DATA/events" --out "$WORK/reader" | tail -15 || log "reader failed; continuing"
-  [ -f "$WORK/reader/signals.json" ] && cp "$WORK/reader/signals.json" "$WORK/out/signals.json"
-else
-  log "no reader environment at $MAIN_DIR/.venv (see research/reader/requirements.txt)"
+  [ -f "$WORK/reader/signals.json" ] && BASE="$WORK/reader/signals.json"
 fi
+if [ -z "$BASE" ]; then   # continue from the last published reports
+  for f in "$LIVE_DIR/site/data/live/signals.json" "$MAIN_DIR/site/data/live/signals.json"; do [ -f "$f" ] && { BASE="$f"; break; }; done
+fi
+log "verify the saved Gemini runs (each item's source is retrieved and its quote checked) and merge them into the reports"
+python3 "$R/gemini/ingest.py" verify --runs-dir "$MAIN_DIR/data/gemini/runs" --cache-dir "$WORK/gemini-cache" ${BASE:+--base "$BASE"} --out "$WORK/out/signals.json" | tail -3 || log "Gemini verification failed; reports not updated"
 log "gate: refuse to publish stale or inconsistent data"
 python3 "$R/validate_live.py" "$WORK/out" --max-age-days 10
 
