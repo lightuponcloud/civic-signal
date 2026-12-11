@@ -162,7 +162,7 @@ export function render() {
 
   const page = h('div', { class: 'game' },
     h('h1', { id: 'page-title', class: 'visually-hidden', tabindex: '-1' }, 'Game Lab: which strategy wins when accidents happen, and how real countries play the same game'),
-    h('section', { class: 'panel g-panel', 'aria-labelledby': 'g-h1' }, h('h2', { id: 'g-h1' }, `Who takes over: ${SC.title.toLowerCase()}`),
+    h('section', { class: 'panel g-panel', 'aria-labelledby': 'g-h1' }, h('h2', { id: 'g-h1' }, 'Which strategy wins when accidents happen?'),
       h('div', { class: 'g-evo-grid' }, evoSvg, rankList),
       h('div', { class: 'g-scrub' }, playBtn, gen, genOut), evoTake, evoReal),
     h('div', { 'data-real-slot': '' }),

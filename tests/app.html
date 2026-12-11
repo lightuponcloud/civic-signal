@@ -119,6 +119,7 @@
         await wait(7000);
         const win = doc.querySelector('.g-rank li.is-win');
         record('/game-lab: the race ends with a marked winner (Apologising tit-for-tat) and a sentence that says why and gives a real-world example', !!win && /Apologising/.test(win.textContent) && parseInt(win.querySelector('strong').textContent, 10) >= 30 && /apologises/.test(doc.querySelector('.g-take').textContent) && /In the real world/.test(main.textContent));
+        record('/game-lab: the race has a plain-question title', /Which strategy wins when accidents happen\?/.test(doc.getElementById('g-h1')?.textContent ?? ''));
         record('/game-lab: ten strategies are drawn as lines and as ranked rows', doc.querySelectorAll('svg.g-evo path.g-line').length === 10 && doc.querySelectorAll('.g-rank li').length === 10);
         const rows = doc.querySelectorAll('.rc-row');
         record('/game-lab: "The same game among real countries": a row per real country with a friendliness band, a second-chances line and documented-event badges', rows.length >= 8 && [...rows].every((r) => r.querySelectorAll('svg.rc-svg rect').length >= 40 && r.querySelectorAll('svg.rc-svg polyline.rc-line').length === 1) && doc.querySelectorAll('.rc-badge').length >= 20 && /Iran/.test(rows[0].textContent), `${rows.length} rows`);
