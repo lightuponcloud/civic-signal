@@ -1,9 +1,4 @@
-import { reviewedData } from '../data/reviewed/index.js';
-
 export const clone = (x) => JSON.parse(JSON.stringify(x));
-export const reviewed = () => clone(reviewedData);
-export const find = (list, id) => list.find((x) => x.id === id);
-export const NOW = new Date('2026-12-08T09:00:00Z');
 
 export async function fetchJson(rel) {
   const res = await fetch(new URL(rel, import.meta.url));

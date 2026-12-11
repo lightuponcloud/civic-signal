@@ -103,18 +103,6 @@ export function lineChart({ id, title, desc, obs, obsBand, proj, markers = [], y
   }  return root;
 }
 
-export function sparkline(values, { width = 160, height = 44, label = '' } = {}) {
-  const xs = values.map((v, i) => [i, v]).filter(([, v]) => Number.isFinite(v));
-  const root = svg('svg', { viewBox: `0 0 ${width} ${height}`, class: 'spark', role: 'img', 'aria-label': label || 'trend sparkline' });
-  if (xs.length < 2) return root;
-  const min = Math.min(...xs.map(([, v]) => v)), max = Math.max(...xs.map(([, v]) => v));
-  const sx = (i) => 2 + (i / (values.length - 1)) * (width - 4);
-  const sy = (v) => height - 4 - ((v - min) / (max - min || 1)) * (height - 8);
-  root.append(svg('polyline', { points: xs.map(([i, v]) => `${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(' '), class: 'spark-line', fill: 'none' }),
-    svg('circle', { cx: sx(xs[xs.length - 1][0]).toFixed(1), cy: sy(xs[xs.length - 1][1]).toFixed(1), r: 3, class: 'spark-dot' }));
-  return root;
-}
-
 // Horizontal interval plot: one row per estimate with a point and a 95% range; the zero line is drawn.
 export function forestPlot({ id, title, desc, rows, fmt = (v) => v.toFixed(2), xLabel = '', width = 900 }) {
   const ml = 200, mr = 30, mt = 34, rowH = 34, mb = 44;

@@ -4,12 +4,26 @@ import { h, clear, $ } from './ui/dom.js';
 import { stateBox } from './ui/components.js';
 import { startStarfield } from './ui/fx.js';
 
+// The Game Lab page (simulation code, loaded from ./game/ui.js) with the real-countries section mounted into its slot. The two modules never import
+// each other: only this router composes them, so simulation output and real-world data stay separate (tests/isolation.test.js).
+async function composeGameLab() {
+  const [game, real] = await Promise.all([import('./game/ui.js'), import('./ui/pages/gamelab-real.js')]);
+  return {
+    render: async (...args) => {
+      const node = await game.render(...args);
+      const slot = node.querySelector('[data-real-slot]');
+      try { slot?.replaceWith(await real.render()); } catch { slot?.remove(); }   // the simulation stands on its own if the real data cannot be loaded
+      return node;
+    },
+    afterRender: game.afterRender,
+  };
+}
 // [path, label, loader, inMainNav]. Footer pages (ideas, sources, method) are linked from the footer only.
 const ROUTES = [
   ['/', 'Overview', () => import('./ui/pages/home.js'), true],
   ['/world', 'World behaviour', () => import('./ui/pages/world.js'), true],
   ['/organizations', 'Organizations', () => import('./ui/pages/organizations.js'), true],
-  ['/game-lab', 'Game Lab', () => import('./game/ui.js'), true],
+  ['/game-lab', 'Game Lab', composeGameLab, true],
   ['/what-if', 'What if?', () => import('./ui/pages/whatif.js'), true],
   ['/ideas', 'The ideas behind it', () => import('./ui/pages/ideas.js'), false],
   ['/sources', 'Sources and coverage', () => import('./ui/pages/sources.js'), false],

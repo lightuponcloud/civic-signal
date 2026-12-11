@@ -1,5 +1,5 @@
 import { describe, it, expect } from './harness.js';
-import { DEFAULT_PAYOFFS, STRATEGIES, checkPayoffs, defaultScenario, playMatch, summarizeRun, explainRun, tournament, makeRng, expectedMatrix, evolve, runField, runScenario, SCENARIOS, GENERATIONS, decide } from '../site/js/game/engine.js';
+import { DEFAULT_PAYOFFS, STRATEGIES, checkPayoffs, defaultScenario, playMatch, summarizeRun, explainRun, makeRng, evolve, runField, runScenario, SCENARIOS, GENERATIONS, decide } from '../site/js/game/engine.js';
 import { GameRun, GameScenario, SIM_NAMESPACE, SIM_DISCLAIMER } from '../site/js/game/schema.js';
 import { validate } from '../site/js/schemas/s.js';
 
@@ -89,11 +89,6 @@ describe('Game Lab round behavior', () => {
     expect(run.totals.A).toBe(run.rounds.reduce((s, r) => s + r.payoffA, 0));
     expect(run.rounds.at(-1).cumulativeB).toBe(run.totals.B);
   });
-  it('compares all strategies in a tournament matrix', () => {
-    const t = tournament(defaultScenario({ rounds: 20 }));
-    expect(t.matrix).toHaveLength(STRATEGIES.length);
-    expect(t.matrix[0]).toHaveLength(STRATEGIES.length);
-  });
 });
 
 describe('Game Lab explanation and simulation-data isolation', () => {
@@ -124,28 +119,25 @@ describe('Game Lab: win-stay lose-shift and population dynamics', () => {
     const run = play({ strategyA: 'win_stay_lose_shift', strategyB: 'always_defect', rounds: 6 });
     expect(run.rounds.map((r) => r.actualA).join('')).toBe('CDCDCD');
   });
-  it('the expected payoff matrix is deterministic and, with no chance of meeting again, defection beats cooperation', () => {
-    const o = { continuationProbability: 0, samples: 3 };
-    const a = expectedMatrix(ids, o), b = expectedMatrix(ids, o);
-    expect(a).toEqual(b);
-    expect(a[ix('always_defect')][ix('always_cooperate')]).toBe(5);
-    expect(a[ix('always_cooperate')][ix('always_defect')]).toBe(0);
+  it('with a single round defection beats cooperation: the pure defector earns 5 and the pure cooperator 0', () => {
+    const m = runField(ids, { rounds: 1, samples: 2 }).matrix;
+    expect(m[ix('always_defect')][ix('always_cooperate')]).toBe(5);
+    expect(m[ix('always_cooperate')][ix('always_defect')]).toBe(0);
   });
-  it('population shares always sum to one and never go negative', () => {
-    const hist = evolve(expectedMatrix(ids, { continuationProbability: 0.9, samples: 6 }), 40);
-    expect(hist).toHaveLength(41);
-    for (const x of hist) { expect(Math.abs(x.reduce((p, q) => p + q, 0) - 1) < 1e-9).toBe(true); expect(x.every((v) => v >= 0)).toBe(true); }
+  it('population shares always sum to one and never go negative, with and without newcomers', () => {
+    const matrix = runField(ids, { rounds: 100, samples: 2 }).matrix;
+    for (const mutation of [0, 0.01]) {
+      const hist = evolve(matrix, 40, null, mutation);
+      expect(hist).toHaveLength(41);
+      for (const x of hist) { expect(Math.abs(x.reduce((p, q) => p + q, 0) - 1) < 1e-9).toBe(true); expect(x.every((v) => v >= 0)).toBe(true); }
+    }
   });
-  it('with no chance of meeting again defection takes over; with a long shadow, strategies that cooperate first take over', () => {
-    const coop = ['tit_for_tat', 'generous_tit_for_tat', 'win_stay_lose_shift', 'grim_trigger', 'always_cooperate'];
-    const last = (p) => { const h = evolve(expectedMatrix(ids, { continuationProbability: p, samples: 8 }), 70); return h[h.length - 1]; };
-    const short = last(0), long = last(0.95);
-    expect(short[ix('always_defect')] > 0.4).toBe(true);
-    expect(coop.reduce((s, id) => s + long[ix(id)], 0) > 0.5).toBe(true);
-    expect(long[ix('always_defect')] < short[ix('always_defect')]).toBe(true);
+  it('simulation-namespace scenarios are refused by the real-world validators and vice versa', () => {
+    const scn = defaultScenario();
+    expect(validate(GameScenario, scn).ok).toBe(true);
+    expect(validate(GameScenario, { ...scn, namespace: 'real_world' }).ok).toBe(false);
   });
 });
-
 describe('Game Lab: the long contest (runField)', () => {
   const ids = STRATEGIES.map((s) => s.id);
   const ix = (id) => ids.indexOf(id);
@@ -230,6 +222,14 @@ describe('Game Lab: which strategy wins in which real-world condition', () => {
   it('in a calm, long world the strategies that start nice and answer in kind take over together and the aggressors fade', () => {
     expect(results.stable.families.reciprocator > 0.8).toBe(true);
     expect(results.stable.families.aggressor < 0.05).toBe(true);
+  });
+  it('the lean settings the page uses (12 repeats, no per-round curves) give the same winner for the accidents world, and are much lighter', () => {
+    const sc = SCENARIOS.find((s) => s.id === 'accidents');
+    const lean = runScenario(sc, undefined, { samples: 12, detail: false });
+    expect(ids[lean.champion]).toBe('contrite_tit_for_tat');
+    expect(lean.clear).toBe(true);
+    expect(lean.field.cum).toBe(undefined);
+    expect(lean.field.matrix).toHaveLength(ids.length);
   });
   it('describes win-stay, lose-shift as it behaves: cooperate when both made the same move', () => {
     const d = STRATEGIES.find((s) => s.id === 'win_stay_lose_shift').description;

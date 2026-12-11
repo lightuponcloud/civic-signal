@@ -2,7 +2,7 @@ import { describe, it, expect } from './harness.js';
 import { fetchJson } from './util.js';
 import { validate } from '../site/js/schemas/s.js';
 import { DyadFile } from '../site/js/schemas/live.js';
-import { STRATEGIES, strategy, makeRng, measuredVec, sampleMeasured, transitionMatrix, evolveDistribution, stationary, startDistribution, simulate, strategyGrid, compare, modelCheck, lowData } from '../site/js/lib/whatif.js';
+import { STRATEGIES, strategy, makeRng, measuredVec, sampleMeasured, transitionMatrix, evolveDistribution, stationary, startDistribution, simulate, modelCheck, lowData } from '../site/js/lib/whatif.js';
 
 const dyads = await fetchJson('../site/data/live/dyads.json');
 const pair = dyads.pairs.find((p) => (p.a === 'RUS' && p.b === 'UKR') || (p.a === 'UKR' && p.b === 'RUS'));
@@ -53,17 +53,8 @@ describe('what-if model: sampling and simulation', () => {
     const w = (side) => { const r = simulate({ sideA: side, sideB: side, start: 0, weeks: 52, runs: 600, seed: 2 }).states[0]; return r.hi - r.lo; };
     expect(w(poor) > w(rich)).toBe(true);
   });
-  it('compare() calls a change clear only when the 80% ranges do not overlap, and does not mistake one-sided cooperation for a thaw', () => {
-    const z = { mean: 0, lo: 0, hi: 0 };
-    const mk = (cc, dd, one = 0, w = 1) => ({ states: [{ mean: cc, lo: cc - w, hi: cc + w }, { mean: one / 2, lo: 0, hi: 0 }, { mean: one / 2, lo: 0, hi: 0 }, { mean: dd, lo: dd - w, hi: dd + w }], thaw: 0 });
-    expect(compare(mk(1, 50), mk(1, 49)).verdict).toBe('barely changes');
-    expect(compare(mk(1, 50), mk(10, 40)).verdict).toBe('helps clearly');
-    expect(compare(mk(10, 40), mk(1, 50)).verdict).toBe('makes things worse');
-    expect(compare(mk(1, 50), mk(2, 0, 50)).verdict).toBe('turns conflict into one-sided cooperation');
-    expect(compare(mk(1, 50, 0, 12), mk(8, 44, 0, 12)).verdict).toBe('helps a little');
-    expect(compare(mk(1, 50, 0, 12), mk(8, 44, 0, 12)).clear).toBe(false);
-  });
 });
+
 describe('what-if model: the real record', () => {
   it('dyads.json passes the schema and contains the Russia-Ukraine pair with both calibration windows', () => {
     expect(validate(DyadFile, dyads).issues.slice(0, 3)).toEqual([]);
@@ -77,12 +68,6 @@ describe('what-if model: the real record', () => {
     let ok = 0, n = 0;
     for (const p of dyads.pairs) if (p.all) { n++; if (modelCheck(p.all).error < 0.15) ok++; }
     expect(ok / n > 0.8).toBe(true);
-  });
-  it('the strategy grid covers every combination and "as measured" against "as measured" matches the baseline simulation', () => {
-    const g = strategyGrid({ sideA: pair.recent.sideA, sideB: pair.recent.sideB, start: pair.recent.last.state });
-    expect(g).toHaveLength(STRATEGIES.length); expect(g[0]).toHaveLength(STRATEGIES.length);
-    const sim = simulate({ sideA: pair.recent.sideA, sideB: pair.recent.sideB, start: pair.recent.last.state, runs: 2000, seed: 9 });
-    expect(Math.abs(sim.states[3].mean - g[0][0].dd) < 4).toBe(true);
   });
   it('flags reactions that rest on very few observed weeks', () => {
     expect(lowData(pair.recent.sideA).some(Boolean)).toBe(true);

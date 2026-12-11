@@ -39,15 +39,3 @@ export function startStarfield(canvas) {
   document.addEventListener('visibilitychange', onVis);
   return () => { cancelAnimationFrame(raf); globalThis.removeEventListener('resize', onResize); document.removeEventListener('visibilitychange', onVis); };
 }
-
-// Counts a number up to its final value once, for the headline figures.
-export function countUp(el, target, format, ms = 1100) {
-  if (prefersReducedMotion() || !Number.isFinite(target)) { el.textContent = format(target); return; }
-  const t0 = performance.now();
-  const step = (t) => {
-    const k = Math.max(0, Math.min(1, (t - t0) / ms));   // the first frame's timestamp can precede t0: never count backwards or below zero
-    el.textContent = format(target * (1 - Math.pow(1 - k, 3)));
-    if (k < 1) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
-}

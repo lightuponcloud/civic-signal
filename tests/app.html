@@ -58,6 +58,7 @@
         record('/: the change column gives concrete numbers in percentage points, not vague words', [...doc.querySelectorAll('.dd-trend')].length === 12 && [...doc.querySelectorAll('.dd-trend')].every((e) => /\d+ pts?$/.test(e.textContent.trim())) && !/about the same/i.test(doc.querySelector('.hero').textContent));
         doc.querySelectorAll('.dd-tab')[1].click(); await wait(200);
         record('/: choosing another measure re-sorts the scoreboard, keeps twelve rows and changes the explanation', doc.querySelectorAll('.dd-row').length === 12 && doc.querySelectorAll('.dd-tab[aria-pressed="true"]').length === 1 && /Breaks the peace/.test(doc.querySelector('.dd-explain').textContent) && /Lower is better/.test(doc.querySelector('.dd-explain').textContent));
+        record('/: "The idea in one line" sits above "The world right now"', !!doc.getElementById('h-idea') && !!doc.getElementById('h-now') && (doc.getElementById('h-idea').compareDocumentPosition(doc.getElementById('h-now')) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0);
         const wl = doc.querySelector('svg.mlchart');
         record('/: "the world right now" is one chart with three lines (each with a projection) instead of three separate graphs, and no stat cards', !!wl && wl.querySelectorAll('polyline[stroke-width="3.2"]').length === 3 && wl.querySelectorAll('polyline[stroke-dasharray]').length === 3 && doc.querySelectorAll('.stat-card, .spark').length === 0);
         record('/: each line is explained in plain words, with the number, the change in points, which direction is good and the game-theory idea', doc.querySelectorAll('.wl-card').length === 3 && [...doc.querySelectorAll('.wl-card')].every((c) => /\d+%/.test(c.querySelector('.wl-num').textContent) && /pts vs a year ago/.test(c.textContent) && /(Higher|Lower) is better/.test(c.textContent) && /Game theory:/.test(c.textContent)));
@@ -109,34 +110,32 @@
         doc.querySelector('dialog[open]')?.close(); await wait(100);
       }
       if (route === '/game-lab') {
-        record('/game-lab: labelled simulation only, and says it is not evidence', /SIMULATION ONLY/.test(main.textContent) && /not evidence about any real country/.test(main.textContent));
-        const firstVisual = doc.querySelector('.game .g-tiles');
-        record('/game-lab: graphics first: no lead text, and every paragraph (except the simulation label) comes after the first graphic', !!firstVisual && !doc.querySelector('.game .lead') && [...doc.querySelectorAll('.game p')].filter((p) => !p.classList.contains('g-badge')).every((p) => p.compareDocumentPosition(firstVisual) & Node.DOCUMENT_POSITION_PRECEDING));
-        record('/game-lab: no Show result, New match, pairing table or sliders; one range input (the generation scrubber)', doc.querySelectorAll('input[type="range"]').length === 1 && !/Show result|New match|Every pairing|pairings/.test(main.textContent) && doc.querySelectorAll('canvas').length === 1);
-        record('/game-lab: seven real-world conditions as tiles, one pressed', doc.querySelectorAll('.g-tile').length === 7 && doc.querySelectorAll('.g-tile[aria-pressed="true"]').length === 1);
+        record('/game-lab: no "SIMULATION ONLY" banner, and no tiles, family legend, "Peace or feud" section or pairing table', !/SIMULATION ONLY/.test(main.textContent) && doc.querySelectorAll('.g-tile, .g-tiles, .g-bars, .g-duels, .g-fam-key').length === 0 && !/Peace or feud/.test(main.textContent));
+        record('/game-lab: the page still says the race is a simulation and not evidence (inside "How this is simulated")', /simulation: teaching models/.test(main.textContent) && /not evidence about any real country/.test(main.textContent));
+        const firstVisual = doc.querySelector('.game svg.g-evo');
+        record('/game-lab: graphics first: the race is the first thing on the page, with no lead text before it', !!firstVisual && !doc.querySelector('.game .lead') && [...doc.querySelectorAll('.game p')].every((p) => p.compareDocumentPosition(firstVisual) & Node.DOCUMENT_POSITION_PRECEDING));
+        record('/game-lab: one range input (the generation scrubber), no sliders for mistakes or chances, no Show result or New match', doc.querySelectorAll('input[type="range"]').length === 1 && !/Show result|New match|Every pairing/.test(main.textContent));
         await wait(7000);
-        const tileName = (id) => doc.querySelector(`.g-tile[data-id="${id}"] .g-tile-name`)?.textContent;
-        record('/game-lab: every tile says who wins that world, with no clicks: always-defect with no second meeting, apologising with accidents, trust-but-verify with bad intelligence, win-stay with a tight alliance', tileName('no_future') === 'Always defect' && tileName('accidents') === 'Apologising tit-for-tat' && tileName('intel') === 'Trust but verify' && tileName('alliance') === 'Win-stay, lose-shift' && tileName('courts_fog') === 'Always cooperate', ['no_future', 'accidents', 'intel', 'alliance', 'courts_fog'].map(tileName).join(' | '));
-        record('/game-lab: a world with no single winner says which family wins together, never "no clear winner"', /Reciprocators/.test(tileName('stable')) && !/No clear winner/i.test(main.textContent));
         const win = doc.querySelector('.g-rank li.is-win');
-        record('/game-lab: the chosen world (accidents) ends with a marked winner holding a clear share, and the sentence names it and says why', !!win && /Apologising/.test(win.textContent) && parseInt(win.querySelector('strong').textContent, 10) >= 30 && /apologises/.test(doc.querySelector('.g-take').textContent) && /In the real world/.test(main.textContent));
+        record('/game-lab: the race ends with a marked winner (Apologising tit-for-tat) and a sentence that says why and gives a real-world example', !!win && /Apologising/.test(win.textContent) && parseInt(win.querySelector('strong').textContent, 10) >= 30 && /apologises/.test(doc.querySelector('.g-take').textContent) && /In the real world/.test(main.textContent));
         record('/game-lab: ten strategies are drawn as lines and as ranked rows', doc.querySelectorAll('svg.g-evo path.g-line').length === 10 && doc.querySelectorAll('.g-rank li').length === 10);
-        record('/game-lab: the winner is compared with every strategy over 1,000 rounds, with move strips and score lines', doc.querySelectorAll('.g-duels tbody tr').length === 10 && doc.querySelectorAll('.g-duels svg.g-strips').length === 10 && doc.querySelectorAll('.g-duels svg.g-lines').length === 10 && /1,000/.test(doc.querySelector('.g-duels thead').textContent));
-        const chipWin = doc.querySelector('.g-chip[aria-pressed="true"]');
-        record('/game-lab: the comparison starts on the winner', !!chipWin && chipWin.classList.contains('is-win'));
-        const grim = [...doc.querySelectorAll('.g-bars li')].find((li) => /Grim trigger/.test(li.textContent));
-        record('/game-lab: with accidents, grim trigger ends up in feud most of the time (peace-or-feud bars list all ten)', doc.querySelectorAll('.g-bars li').length === 10 && parseInt(grim.querySelector('.g-n-feud').textContent, 10) > 40, grim?.textContent);
-        [...doc.querySelectorAll('.g-chip')].find((b) => /Always defect/.test(b.textContent)).click(); await wait(200);
-        record('/game-lab: choosing another strategy re-draws the comparison for it', /Always defect earns/.test(doc.querySelectorAll('.g-take')[1].textContent) && doc.querySelector('.g-chip[aria-pressed="true"]').textContent.includes('Always defect'));
-        doc.querySelector('.g-tile[data-id="no_future"]').click(); await wait(6500);
-        record('/game-lab: choosing "No second meeting" shows Always defect taking over almost the whole population, with the reason', doc.querySelector('.g-rank li.is-win')?.getAttribute('data-id') === 'always_defect' && /no tomorrow/.test(doc.querySelector('.g-take').textContent) && parseInt(doc.querySelector('.g-rank li.is-win strong').textContent, 10) > 90);
-        doc.querySelector('.g-tile[data-id="stable"]').click(); await wait(6500);
-        record('/game-lab: choosing "Long and stable" says the reciprocators take over together and no single strategy is marked as winner', /Reciprocators take over/.test(doc.querySelector('.g-take').textContent) && !doc.querySelector('.g-rank li.is-win'));
+        const rows = doc.querySelectorAll('.rc-row');
+        record('/game-lab: "The same game among real countries": a row per real country with a friendliness band, a second-chances line and documented-event badges', rows.length >= 8 && [...rows].every((r) => r.querySelectorAll('svg.rc-svg rect').length >= 40 && r.querySelectorAll('svg.rc-svg polyline.rc-line').length === 1) && doc.querySelectorAll('.rc-badge').length >= 20 && /Iran/.test(rows[0].textContent), `${rows.length} rows`);
+        record('/game-lab: real countries come with real numbers (second chances now, change in points) and a crown for the highest', [...rows].every((r) => /^\d+%/.test(r.querySelector('.rc-now').textContent)) && doc.querySelectorAll('.rc-crown').length === 1);
+        const badge = doc.querySelector('.rc-badge'); badge.dispatchEvent(new w.MouseEvent('click', { bubbles: true })); await wait(200);
+        const dlg = doc.querySelector('dialog[open]');
+        record('/game-lab: pressing an event badge opens the documented event(s) with the verified source sentence and where it came from', !!dlg && dlg.querySelectorAll('blockquote').length >= 1 && /Retrieved 20\d\d-\d\d-\d\d/.test(dlg.textContent) && /word for word/.test(dlg.textContent));
+        dlg?.querySelector('.pop-close')?.click(); await wait(150);
+        record('/game-lab: the real-country section never mentions simulation results as evidence, and the full list of events is available', doc.querySelectorAll('.rc details li').length >= 15 && !/simulat/i.test(doc.querySelector('.rc').textContent));
         const gen = doc.getElementById('g-gen'); gen.value = '0'; gen.dispatchEvent(new w.Event('input', { bubbles: true })); await wait(100);
         record('/game-lab: the generation slider rewinds the race to equal shares', [...doc.querySelectorAll('.g-rank strong')].every((e) => e.textContent === '10%'));
-        record('/game-lab: invites readers to submit a strategy: a prompt to copy and a GitHub link to open a pull request', /better strategy/.test(main.textContent) && doc.getElementById('g-prompt')?.value.includes('docs/ADD_A_STRATEGY.md') && !!doc.querySelector('a[href="https://github.com/lightuponcloud/civic-signal/compare"]') && [...doc.querySelectorAll('.g-submit a[target="_blank"]')].every((a) => /noopener/.test(a.rel)));
-      }
-      if (route === '/what-if') {
+        const ta = doc.getElementById('g-prompt');
+        record('/game-lab: the prompt field is wide (nearly the width of its panel) and tall, with a Copy button', !!ta && ta.getBoundingClientRect().width > doc.querySelector('.g-submit').getBoundingClientRect().width * 0.9 && ta.getBoundingClientRect().height >= 250 && /Copy the prompt/.test(doc.querySelector('.g-copy').textContent));
+        doc.querySelector('.g-copy').click(); await wait(1600);
+        record('/game-lab: pressing Copy shows a message that the prompt was copied (or how to copy it by hand)', /Prompt copied|Could not copy automatically/.test(doc.querySelector('.g-copied').textContent) && doc.querySelector('.g-copied').classList.contains('is-on'), doc.querySelector('.g-copied').textContent);
+        const gh = [...doc.querySelectorAll('.g-submit a')].map((a) => a.textContent.trim() + '=' + a.getAttribute('href'));
+        record('/game-lab: the official GitHub repository button replaces "Open a pull request", and links open safely', gh.some((x) => x === 'Official GitHub repository=https://github.com/lightuponcloud/civic-signal') && !/Open a pull request on GitHub/.test(doc.querySelector('.g-submit').textContent) && [...doc.querySelectorAll('.g-submit a[target="_blank"]')].every((a) => /noopener/.test(a.rel)), gh.join(' | '));
+      }      if (route === '/what-if') {
         record('/what-if: opens on Russia and Ukraine with two country pickers and nothing else to operate', /Russia/.test(main.textContent) && doc.querySelectorAll('select').length === 2 && doc.querySelectorAll('.wi .btn, .wi button').length === 0);
         record('/what-if: no tour, strategy chips or 8x8 map any more', !/Auto-explore/.test(main.textContent) && doc.querySelectorAll('.g-chip').length === 0 && doc.querySelectorAll('.wi-cell').length === 0);
         record('/what-if: a bar of how the pair has treated each other, with the four shares', doc.querySelectorAll('svg.wi-record rect').length === 4 && doc.querySelectorAll('.wi-legend li').length === 4);

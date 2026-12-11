@@ -12,7 +12,7 @@
   <ul id="list"></ul>
   <script type="module">
     import { runAll } from './harness.js';
-    const files = ['schemas', 'game', 'patterns', 'commitments', 'agreements', 'entities', 'forecast', 'knowledge', 'pipeline', 'fixtures', 'isolation', 'live', 'whatif'];
+    const files = ['game', 'language', 'isolation', 'live', 'whatif'];
     const loadErrors = [];
     for (const f of files) {
       try { await import(`./${f}.test.js`); } catch (e) { loadErrors.push(`${f}.test.js: ${e.message}`); }

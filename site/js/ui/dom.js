@@ -34,9 +34,6 @@ export function svg(tag, attrs, ...children) {
 }
 export const ul = (items, attrs) => h('ul', attrs, items.map((i) => h('li', null, i)));
 export const section = (title, id, ...kids) => h('section', { 'aria-labelledby': id, class: 'panel' }, h('h2', { id }, title), ...kids);
-export const para = (...kids) => h('p', null, ...kids);
-export const fmtDate = (iso) => (iso ? iso.slice(0, 10) : 'not recorded');
-export const fmtDateTime = (iso) => (iso ? iso.replace('T', ' ').replace(/(:\d\d)(\.\d+)?(Z|[+-]\d\d:\d\d)$/, ' UTC$3').replace(' UTCZ', ' UTC') : 'not recorded');
 
 // Table with caption and proper header scoping (accessibility).
 export function table(caption, headers, rows, attrs = {}) {

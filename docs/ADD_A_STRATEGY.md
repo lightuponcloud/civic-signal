@@ -1,6 +1,6 @@
 # Add a strategy to the Game Lab
 
-The Game Lab asks one question: *which strategy takes over a population when the world changes?* Anyone can add a strategy and see whether it survives the seven worlds (no second meeting, a referee, accidents, bad intelligence, courts in a foggy world, an alliance, long and stable).
+The Game Lab asks one question: *which strategy takes over a population when the world changes?* Anyone can add a strategy and see whether it survives the worlds defined in SCENARIOS (no second meeting, a referee, accidents, bad intelligence, courts in a foggy world, an alliance, long and stable). The Game Lab page draws the accidents world; the others are checked by the tests.
 
 It is **simulation only**. A strategy is a teaching rule, not a claim about any real country, politician or organisation. Never present a Game Lab result as evidence about real people.
 
@@ -16,7 +16,7 @@ Do this:
 2. In site/js/game/engine.js add an entry to STRATEGIES (id, short, blurb, family, color, icon, label, description, simplification) and a matching case in decide(strategyId, history, params, rng). history is an array of { mine, theirPerceived } with values 'C' or 'D'; return 'C' or 'D'. Be deterministic apart from rng().
 3. Add a test to tests/game.test.js: the strategy follows its own rules in a short match, and runScenario still gives the winners listed in SCENARIOS. If my strategy honestly changes a winner, update that scenario's "expected" and say so.
 4. Run tools/run-tests.ps1 (Windows) or tools/run-tests.sh. Everything must pass.
-5. Open a pull request on GitHub (https://github.com/lightuponcloud/civic-signal/compare) with the idea in plain words, the real-world behaviour it stands for, and the share it reaches in each of the seven scenarios (the Game Lab shows them).
+5. Open a pull request on GitHub (https://github.com/lightuponcloud/civic-signal) with the idea in plain words, the real-world behaviour it stands for, and the share it reaches in each of the worlds listed in SCENARIOS.
 
 Rules: simulation only, never present it as evidence about a real country or person; no accusations; no network calls; no external libraries.
 ```

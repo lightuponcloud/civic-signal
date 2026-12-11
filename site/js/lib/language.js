@@ -1,4 +1,4 @@
-// Language safety lint for analysis/summary text (not for verbatim quotations).
+// Language safety lint for the summaries the pipelines write (not for verbatim quotations).
 // Blocks intent/guilt inference, inflammatory labels, and partisan calls to action.
 
 const RULES = [
@@ -28,39 +28,3 @@ export function lintLanguage(text, { allowQuotedIn } = {}) {
   }
   return findings;
 }
-
-// Walk selected text fields of a record and collect findings.
-export function lintRecord(record, fields) {
-  const out = [];
-  const visit = (value, path) => {
-    if (typeof value === 'string') {
-      for (const f of lintLanguage(value)) out.push({ ...f, path });
-    } else if (Array.isArray(value)) value.forEach((x, i) => visit(x, `${path}[${i}]`));
-    else if (value && typeof value === 'object') for (const [k, v] of Object.entries(value)) visit(v, `${path}.${k}`);
-  };
-  for (const f of fields) if (f in record) visit(record[f], f);
-  return out;
-}
-
-// "Iron Curtain-like" wording is only allowed on an information_isolation lens that has reached possible_fit or better.
-export function lintAnalogyWording(assessment) {
-  const text = JSON.stringify(assessment).toLowerCase();
-  if (!text.includes('iron curtain')) return [];
-  const rank = ['not_enough_evidence', 'weak_fit', 'candidate_pattern', 'possible_fit', 'reviewed_analytical_lens'];
-  const ok = assessment.pattern === 'information_isolation' && rank.indexOf(assessment.status) >= 3;
-  return ok ? [] : [{ rule: 'analogy_overreach', why: '"Iron Curtain-like" wording requires an information_isolation lens at possible_fit or better, supported by observable facts' }];
-}
-
-// Text fields linted per collection (fields holding quotations are excluded from linting).
-export const LINT_FIELDS = {
-  actions: ['description', 'attributionRationale', 'counterevidence', 'uncertainty'],
-  commitmentAssessments: ['summary', 'notFoundOrMissing', 'alternativeExplanations', 'counterevidence', 'uncertainty', 'searchScope'],
-  patternAssessments: ['headline', 'incentives', 'constraintsAndAuthority', 'powerAsymmetry', 'repetition', 'externalities', 'conditions', 'weakeningEvidence', 'missingFacts', 'counterevidence', 'uncertainty', 'abstentionReason', 'alternativePatterns'],
-  strategicCases: ['summary'],
-  forecasts: ['question', 'outcomeDefinition', 'assumptions', 'causalCaveats', 'missingFacts', 'alternativeScenarios', 'changeConditions', 'uncertainty', 'indicators'],
-  watchSignals: ['title', 'plainExplanation', 'whyItMatters', 'cannotEstablish', 'uncertainty', 'neutralQuestions', 'nextCheck'],
-  coverageAssessments: ['explanation', 'nearMissNotes', 'searchLimitations'],
-  claims: ['text', 'uncertainty'],
-  knowledgeNodes: ['summary'],
-  knowledgeEdges: ['note'],
-};

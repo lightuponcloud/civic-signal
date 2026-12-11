@@ -1,33 +1,14 @@
 # Source policy
 
-All providers in `data/reviewed/providers.js` are **leads** from the project owner's research summary dated 2026-12-08. None has been verified. Do not enable one until every item below is done and recorded in the registry (`verifiedOn`, `reviewer`, URLs, `checks`).
+Everything on the site comes from a retrieved source through the pipelines in `research/`. Nothing is typed in by hand, and nothing is asserted that the retrieved text does not support.
 
-## Verification checklist (per provider)
+## Rules
 
-1. Re-open the official documentation, methodology, API/download documentation and terms. Record exact URLs (`documentationUrl`, `termsUrl`, `apiOrDownloadUrl`; `null` means not verified).
-2. Record separately: data exists / is accessible / can be processed / may legally be stored, redistributed and used in public analysis.
-3. Record coverage (geography, language, time), granularity and key fields, update/revision model, authentication, quota and cost, attribution and redistribution requirements, known gaps and bias, permitted and prohibited uses.
-4. Pin dataset release/version. Preserve codebook and citation.
-5. Set `providerStatus` to `verified`, then `enabled` only after a human maintainer review. The gate refuses to publish if verification is older than 180 days or `termsChangedSinceReview` is true; re-review pauses a connector.
-6. Implement an adapter (`ProviderAdapter.fetchRaw`) against the verified endpoint only. Do not scrape where terms prohibit it. Credentials go in the runner's secret store; the registry stores only the variable name.
-
-## Provider-specific constraints enforced in code
-
-| Provider | Constraint |
-|---|---|
-| UN Treaty Collection / MTDSG, UNTS, InforMEA | `manual-review` / link-out only until automated reuse is cleared. Coverage statements may name them only when enabled and verified, and only for their verified scope (UN-SG-deposited instruments; participating environmental agreements). |
-| UCDP | Version-pinned datasets; a maintainer may import a manually downloaded snapshot (`manualImport`). Thresholds from one UCDP product are not generalized. |
-| COW | Entity mappings only via reviewed crosswalk records. |
-| World Bank | Contextual series only; never converted to causal claims. |
-| Congress.gov | US-only; API key from runner secrets (`CONGRESS_API_KEY`). |
-| GDELT | Discovery-only. Output can only become unverified leads. |
-| UN Comtrade, SIPRI, ACLED | Optional. SIPRI and ACLED are hard-blocked from public display by id until written terms permit it (changing the registry alone cannot unblock them; a code change and review are needed). |
-| National portals | One declared jurisdiction at a time, after portal, language, coverage, cadence, identifiers and terms review. |
-
-## Conflict datasets
-
-Each dataset is shown with its own name, release, definition, threshold and time span. Counts from different datasets are never added or ranked (`combineCounts` throws). No country is labelled inherently conflict-prone. Actor IDs and labels are preserved; mapping to present-day entities lives in reviewed `EntityCrosswalk` records and may be `contested` or `unresolved`.
-
+- A documented event or machine-read report is shown only if its quoted sentence occurs word for word in a document the code retrieved. The retrieval time, method, archive snapshot (if any) and a sha256 of the document are recorded in a sidecar.
+- Sources that block automated access are skipped or read from an archived copy with its snapshot date. Access controls and bot checks are never bypassed.
+- Missing data (feed outages) is excluded and flagged, never filled in.
+- Article text is never stored or redistributed: only a summary, a quote of at most 300 characters and the link.
+- Summaries pass the language lint: no accusations, inferred motive, sole causation or partisan calls to action.
 ## Excerpts
 
 Store short excerpts only (max 300 characters) and link to the source. Respect each source's terms; do not bypass paywalls or access controls.
@@ -45,7 +26,7 @@ These are used by `research/` only, never by browser code. All are reachable wit
 | UK Parliament Linked Data API (`lda.data.parliament.uk`) | Commons Library briefing abstracts | Open API (Open Parliament Licence) | The briefing PDFs and pages block scripts; the API does not. |
 | Wikipedia (MediaWiki API) | Secondary source for dates and names | Open API (CC BY-SA) | Pinned to a revision id; events that rest on it are marked `mixed` or `secondary`. |
 | Wikidata SPARQL | Organization membership and accession dates | Open API (CC0) | Start dates are incomplete for some organizations; this is reported per organization. |
-| News articles linked from GDELT events (SOURCEURL) | Overnight machine reading (esearch/reader/) | Polite HTTP GET | obots.txt honoured, one request per host every 3 s, descriptive User-Agent, public hosts only. Challenge pages, paywalls and 4xx/5xx responses are skipped. Article text is never stored or redistributed; only a summary, a verified quote of at most 300 characters and the link are kept. |
+| News articles linked from GDELT events (SOURCEURL) | Overnight machine reading (research/reader/) | Polite HTTP GET | robots.txt honoured, one request per host every 3 s, descriptive User-Agent, public hosts only. Challenge pages, paywalls and 4xx/5xx responses are skipped. Article text is never stored or redistributed; only a summary, a verified quote of at most 300 characters and the link are kept. |
 | Federal Register API, GOV.UK search API, Congress.gov API | Candidate sources for future landmark sets | Open APIs | Reachable from the server; not yet used. |
 
 Not usable without getting past an access control: iaea.org pages, congress.gov pages, parliament.uk pages and iranwatch.org. Do not try.

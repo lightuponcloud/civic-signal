@@ -96,6 +96,10 @@ export async function render() {
         h('div', { class: 'cta-row' }, h('a', { class: 'btn', href: '#/world' }, 'See who keeps their word'), h('a', { class: 'btn btn-ghost', href: '#/game-lab' }, 'Watch what wins')),
         h('p', { class: 'hero-note' }, 'Free. No sign-up. Every number comes with how it was made and how far to trust it. It describes what was done, not why.')),
       netBox),
+    h('section', { class: 'panel band', 'aria-labelledby': 'h-idea' },
+      h('div', null, h('h2', { id: 'h-idea' }, 'The idea in one line'), h('p', { class: 'big-quote' }, 'Cooperation survives when ', h('span', null, 'the future matters'), ': when forgiveness is real, promises become deeds, and leaders expect to meet again.')),
+      h('div', null, h('p', null, 'Political scientists found this by running tournaments of strategies for the prisoner\u2019s dilemma. Civic Signal turns those findings into scores you can check for any country, so nobody has to take a politician\u2019s word for it.'),
+        h('p', null, h('a', { href: '#/ideas' }, 'Read the ideas behind it'), ' \u00B7 ', h('a', { href: '#/method' }, 'How we measure')))),
     worldSection(live, byId),
     h('section', { 'aria-labelledby': 'h-do' }, h('h2', { id: 'h-do' }, 'What you can do here'),
       h('div', { class: 'cards' },
@@ -103,10 +107,6 @@ export async function render() {
         h('article', { class: 'card' }, h('h3', null, ICONS.org(), 'Test the big alliances'), h('p', null, 'Do members of NATO, the EU or BRICS treat each other better than they treat everyone else? See the evidence, with its margin of error.'), h('a', { class: 'btn btn-ghost', href: '#/organizations' }, 'Compare organizations')),
         h('article', { class: 'card' }, h('h3', null, ICONS.play(), 'See what wins'), h('p', null, 'Why do rivals sometimes cooperate? Watch seven strategies compete for a thousand rounds, with and without mistakes, and see which one takes over and which get stuck in feuds.'), h('a', { class: 'btn btn-ghost', href: '#/game-lab' }, 'Open the Game Lab')),
         h('article', { class: 'card' }, h('h3', null, ICONS.whatif(), 'Ask \u201Cwhat if?\u201D'), h('p', null, 'Take Russia and Ukraine, or any other pair. See how each side has really reacted, then replay the next year if one side played tit-for-tat, forgave more, or never forgave.'), h('a', { class: 'btn btn-ghost', href: '#/what-if' }, 'Try a scenario')))),
-    h('section', { class: 'panel band', 'aria-labelledby': 'h-idea' },
-      h('div', null, h('h2', { id: 'h-idea' }, 'The idea in one line'), h('p', { class: 'big-quote' }, 'Cooperation survives when ', h('span', null, 'the future matters'), ': when forgiveness is real, promises become deeds, and leaders expect to meet again.')),
-      h('div', null, h('p', null, 'Political scientists found this by running tournaments of strategies for the prisoner\u2019s dilemma. Civic Signal turns those findings into scores you can check for any country, so nobody has to take a politician\u2019s word for it.'),
-        h('p', null, h('a', { href: '#/ideas' }, 'Read the ideas behind it'), ' \u00B7 ', h('a', { href: '#/method' }, 'How we measure')))),
     h('p', { class: 'muted small' }, `Based on machine-coded news events from ${meta.dataFrom} to ${meta.dataTo}. These describe what countries did, not why, and are not verdicts on intent or legitimacy.`));
   pendingMount = () => {
     net?.destroy();

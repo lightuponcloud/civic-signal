@@ -90,31 +90,6 @@ export function simulate({ sideA, sideB, stratA = 'measured', stratB = 'measured
   return { weeks, runs, states: counts.map(summarize), thaw: thaw / runs, perWeek: perWeek.map((row) => row.map((x) => x / runs)) };
 }
 
-// Expected weeks in mutual cooperation / mutual conflict for every pair of strategies (uses the average measured reaction, so it is fast and deterministic).
-export function strategyGrid({ sideA, sideB, start, weeks = 52 }) {
-  const vec = (side, id) => (id === 'measured' ? measuredVec(side) : strategy(id).vec);
-  return STRATEGIES.map((sa) => STRATEGIES.map((sb) => {
-    const dist = evolveDistribution(startDistribution(start), transitionMatrix(vec(sideA, sa.id), vec(sideB, sb.id)), weeks).slice(1);
-    return { cc: dist.reduce((a, d) => a + d[0], 0), dd: dist.reduce((a, d) => a + d[3], 0) };
-  }));
-}
-
-// Plain-language comparison of a what-if with the baseline. "Clear" only if the 80% ranges of the two do not overlap.
-// A side that simply cooperates unconditionally removes mutual conflict by definition, so the verdict looks at real mutual cooperation first
-// and calls out the case where conflict is only turned into one-sided cooperation (one side giving, the other not answering).
-export function compare(base, scen) {
-  const dd = { b: base.states[3], s: scen.states[3] }, cc = { b: base.states[0], s: scen.states[0] };
-  const one = (r) => r.states[1].mean + r.states[2].mean;
-  const ddDelta = dd.s.mean - dd.b.mean, ccDelta = cc.s.mean - cc.b.mean, oneDelta = one(scen) - one(base);
-  const clearCC = cc.s.hi < cc.b.lo || cc.s.lo > cc.b.hi, clearDD = dd.s.hi < dd.b.lo || dd.s.lo > dd.b.hi;
-  let verdict = 'barely changes';
-  if (ccDelta >= 4 && clearCC) verdict = 'helps clearly';
-  else if (ccDelta >= 2) verdict = 'helps a little';
-  else if (oneDelta >= 8 && ddDelta <= -4) verdict = 'turns conflict into one-sided cooperation';
-  else if ((ddDelta >= 4 && clearDD) || (ccDelta <= -4 && clearCC)) verdict = 'makes things worse';
-  else if (ddDelta >= 2 || ccDelta <= -2) verdict = 'worsens a little';
-  return { verdict, ddDelta, ccDelta, oneDelta, thawDelta: scen.thaw - base.thaw, clear: clearDD || clearCC };
-}
 // How well does the fitted model describe the record it was fitted to? Compares the long-run share of weeks in each state with the observed shares.
 export function modelCheck(calib) {
   const P = transitionMatrix(measuredVec(calib.sideA), measuredVec(calib.sideB));

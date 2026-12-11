@@ -164,29 +164,6 @@ export function explainRun(run) {
   return lines;
 }
 
-export function tournament(scn, strategyIds = STRATEGIES.map((x) => x.id)) {
-  const matrix = strategyIds.map((a, ia) => strategyIds.map((b, ib) => {
-    const run = playMatch({ ...scn, strategyA: a, strategyB: b, seed: (scn.seed + ia * 101 + ib * 7) >>> 0 }, { now: '1970-01-01T00:00:00Z' });
-    return run.totals.A / run.rounds.length;
-  }));
-  const averages = matrix.map((row) => row.reduce((x, y) => x + y, 0) / row.length);
-  return { strategyIds, matrix, averages };
-}
-
-// Average payoff per round of every strategy against every other, when each round is followed by another with probability `continuationProbability`
-// and each intended move is flipped with probability `executionNoise`. Averaged over `samples` seeded runs, so the same inputs give the same matrix.
-export function expectedMatrix(strategyIds, { continuationProbability = 0.9, executionNoise = 0, samples = 24, seed = 1 } = {}) {
-  const base = defaultScenario({ continuationProbability: Math.min(continuationProbability, 0.99), executionNoise, rounds: 200 });
-  return strategyIds.map((a, ia) => strategyIds.map((b, ib) => {
-    let sum = 0;
-    for (let k = 0; k < samples; k++) {
-      const run = playMatch({ ...base, strategyA: a, strategyB: b, seed: (seed + ia * 7919 + ib * 104729 + k * 15485863) >>> 0 }, { now: '1970-01-01T00:00:00Z' });
-      sum += run.totals.A / run.rounds.length;
-    }
-    return sum / samples;
-  }));
-}
-
 // Discrete replicator dynamics: a strategy's share grows in proportion to how well it scores against the current population.
 // Returns the share of every strategy at every generation (generation 0 is the starting population).
 // `mutation` (default 0) is the share of each generation that re-picks a strategy at random (newcomers, experiments): it stops any strategy from
@@ -215,10 +192,21 @@ export function evolve(matrix, generations = 80, start = null, mutation = 0, ass
 //   cc[i][j], dd[i][j]                share of all rounds in which both cooperated / both defected
 //   matrix[i][j]                      average score per round of i against j over the whole match
 //   byRound[i]  Float32Array(rounds): average score per round of i, against the whole field, up to and including each round
-export function runField(strategyIds, { rounds = 1000, executionNoise = 0, perceptionError = 0, enforcement = null, payoffs = null, samples = 12, seed = 1, bins = 100 } = {}) {
+export function runField(strategyIds, { rounds = 1000, executionNoise = 0, perceptionError = 0, enforcement = null, payoffs = null, samples = 12, seed = 1, bins = 100, detail = true } = {}) {
   const n = strategyIds.length;
   bins = Math.min(bins, rounds);
   const base = defaultScenario({ rounds, executionNoise, perceptionError, continuationProbability: null, ...(enforcement ? { enforcement } : {}), ...(payoffs ? { payoffs } : {}) });
+  if (!detail) {   // only the average score of every strategy against every strategy: no per-round curves, so much less to compute and to keep
+    const matrix = Array.from({ length: n }, () => new Array(n).fill(0));
+    for (let i = 0; i < n; i++) for (let j = i; j < n; j++) {
+      const w = (i === j ? 0.5 : 1) / (samples * rounds);
+      for (let k = 0; k < samples; k++) {
+        const run = playMatch({ ...base, strategyA: strategyIds[i], strategyB: strategyIds[j], seed: (seed + i * 7919 + j * 104729 + k * 15485863) >>> 0 }, { now: '1970-01-01T00:00:00Z' });
+        matrix[i][j] += run.totals.A * w; matrix[j][i] += run.totals.B * w;
+      }
+    }
+    return { ids: [...strategyIds], rounds, samples, executionNoise, matrix };
+  }
   const grid = (len) => Array.from({ length: n }, () => Array.from({ length: n }, () => new Float32Array(len)));
   const cum = grid(rounds), coop = grid(bins);
   const cc = Array.from({ length: n }, () => new Float64Array(n)), dd = Array.from({ length: n }, () => new Float64Array(n));
@@ -276,8 +264,8 @@ export const SCENARIOS = [
 export const GENERATIONS = 120, NEWCOMERS = 0.01;
 
 // Plays one scenario: a long round-robin of every strategy against every strategy, then the population contest on top of the scores.
-export function runScenario(sc, strategyIds = STRATEGIES.map((s) => s.id), { samples = 24, generations = GENERATIONS, newcomers = NEWCOMERS } = {}) {
-  const field = runField(strategyIds, { rounds: sc.rounds ?? 1000, executionNoise: sc.executionNoise ?? 0, perceptionError: sc.perceptionError ?? 0, enforcement: sc.enforcement ?? null, samples });
+export function runScenario(sc, strategyIds = STRATEGIES.map((s) => s.id), { samples = 24, generations = GENERATIONS, newcomers = NEWCOMERS, detail = true } = {}) {
+  const field = runField(strategyIds, { rounds: sc.rounds ?? 1000, executionNoise: sc.executionNoise ?? 0, perceptionError: sc.perceptionError ?? 0, enforcement: sc.enforcement ?? null, samples, detail });
   const hist = evolve(field.matrix, generations, null, newcomers, sc.assortment ?? 0);
   const fin = hist[generations];
   const order = fin.map((_, i) => i).sort((a, b) => fin[b] - fin[a]);

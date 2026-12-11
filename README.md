@@ -1,6 +1,6 @@
 # Civic Signal
 
-A free scoreboard of how every country treats the others, scored the same way for everyone from thirteen years of news events, with projections that have been tested against the past, and the sources behind every chart. It asks one question: **is the world learning to cooperate?**
+A free scoreboard of what governments and politicians actually do, scored the same way for everyone from more than a decade of news events, with projections that have been tested against the past, and the sources behind every chart. It asks one question: **is the world learning to cooperate?**
 
 It describes what countries did, not why, and is not a verdict on intent or legitimacy. It cannot guarantee that anyone will not deceive the public or replace independent reporting.
 
@@ -9,7 +9,7 @@ It describes what countries did, not why, and is not a verdict on intent or legi
 - **Overview:** the question, and a deeds scoreboard: the twelve most-covered countries on one measure (second chances, breaks the peace, walks the talk), each showing a year ago, now and the tested projection a year ahead with its range. Click a row for the country's scores. The world's three habits follow as one chart with three lines (each with its tested projection) and a plain-words explanation of every line. Game theory is named on the first screen.
 - **World behaviour:** six plain measures per country (second chances, breaks the peace, walks the talk, tit-for-tat reflex, steadiness, tone), a chart in which **every dot opens an explanation**, a tested one-year projection with its error range, a leaderboard of all countries, recent machine-read reports and documented events with word-for-word verified source quotes.
 - **Organizations:** do members of NATO, the EU, BRICS and others treat each other better than they treat outsiders? Associations with intervals, not claims of proof.
-- **Game Lab:** graphics first, nothing to press. Seven real-world conditions (a long and stable relationship, no second meeting, a referee, accidents, bad intelligence, strong courts in a foggy world, a tight alliance) each show which of ten strategies takes over a population, from simulations of 1,000-round matches. Below the tiles: a race of the chosen world, the winner against every rival with move-by-move strips and score lines, and how much time each strategy spends in peace or in feud. It includes strategies invented for the lab (apologising tit-for-tat, trust but verify, tests the limits) and a prompt plus GitHub link for anyone who wants to submit their own ([docs/ADD_A_STRATEGY.md](docs/ADD_A_STRATEGY.md)). Simulation only.
+- **Game Lab:** graphics first, nothing to press. A race of ten strategies in a world where accidents happen shows which one takes over a population (simulated 1,000-round matches), including strategies invented for the lab (apologising tit-for-tat, trust but verify, tests the limits). Below it, "The same game among real countries": the countries in the verified landmark events, each with a friendliness band, a second-chances line (the measured counterpart of forgiveness) and badges for documented events that open the verified source sentence. Last, a prompt to copy and the official GitHub repository for anyone who wants to submit a strategy ([docs/ADD_A_STRATEGY.md](docs/ADD_A_STRATEGY.md)). Seven conditions (no second meeting, a referee, bad intelligence, strong courts, an alliance...) are defined in the engine and tested; the page shows the accidents world.
 - **What if?:** pick two countries (Russia and Ukraine by default). The site measures how each side has really reacted in the news record, then draws seven scenarios for the next 52 weeks side by side (nothing changes, either or both sides forgive more, both answer in kind, either side turns hostile) as bars of weeks in conflict and in cooperation, plus one line chart of the chance of conflict week by week. Nothing switches by itself. A scenario model with stated limits, not a forecast.- **Footer pages:** the ideas behind it (a small tree of seven findings with readings), sources and coverage, method and limits.
 
 Everything on the site is real data produced by the pipelines below. There are no demonstration records on the site.
@@ -27,21 +27,20 @@ site/                 Deployed to GitHub Pages as-is
   index.html, css/, img/
   js/ui/              Router pages (home, world, organizations, ideas, sources, method), charts (viz.js), deeds scoreboard, popup, effects
   js/game/            Game Lab: engine (strategies, long round-robin, replicator dynamics with newcomers), graphics-first UI
-  js/lib, js/schemas/ Browser-safe logic and dependency-free validators (live layer is re-validated in the browser)
+  js/lib, js/schemas/ Browser-safe logic (KPI helpers, what-if model, language lint) and dependency-free validators (live layer is re-validated in the browser)
   data/live/          kpis.json, orgs.json, landmarks.json, signals.json: produced by research/, never typed by hand
   c/, sitemap.xml, robots.txt   Generated by research/seo.py: one static page per country for search engines
 research/             Server-side pipeline: GDELT download, aggregation, KPIs, organizations, landmark verification,
                       Gemini runs, local article reader, SEO pages, nightly runner (see research/README.md)
 data/landmarks/       Landmark events and their verified source excerpts (sidecars record URL, retrieval time, method, sha256)
 data/gemini/          Saved prompts, the last checked date, and each Gemini answer exactly as pasted
-config/               organizations.json (Wikidata ids), civic-signal.config.json (legacy evidence-library config)
-tools/                serve.ps1, run-tests.ps1/.sh, og.html (social card), publish.* (evidence-library publisher)
-tests/                Browser-run test suites + axe-core accessibility pass; tests/fixtures holds the synthetic test data
+config/               organizations.json (Wikidata ids)
+tools/                serve.ps1, run-tests.ps1/.sh, og.html (social card)
+tests/                Browser-run test suites + axe-core accessibility pass
 docs/                 Architecture, source policy, deployment
 AGENTS.md             Rules for AI agents that work in this repository
 ```
 
-The earlier **evidence-library toolchain** (reviewed records, publication gate, human-review approvals, correction records; `data/reviewed/`, `tools/pipeline/`) is kept for future real records. Its only data is synthetic and lives in `tests/fixtures/` for testing. It is not deployed and nothing from it appears on the site.
 
 ## Run locally
 
@@ -60,7 +59,7 @@ powershell -ExecutionPolicy Bypass -File tools\run-tests.ps1      # Windows; -Ch
 CHROME=/usr/bin/google-chrome tools/run-tests.sh                   # Linux/macOS (CI); unverified on Linux
 ```
 
-Verified run (Windows, Chrome headless): `tests/run.html: RESULT total=243 passed=243 failed=0` and `tests/app.html: RESULT total=118 passed=118 failed=0` (axe-core 4.14.1, WCAG 2.0/2.1 A/AA and best practices, including colour contrast, on every route and on a generated country page). This does not replace manual keyboard and screen-reader testing.
+Verified run (Windows, Chrome headless): `tests/run.html: RESULT total=111 passed=111 failed=0` and `tests/app.html: RESULT total=126 passed=126 failed=0` (axe-core 4.14.1, WCAG 2.0/2.1 A/AA and best practices, including colour contrast, on every route and on a generated country page). This does not replace manual keyboard and screen-reader testing.
 
 ## How the data is produced
 
@@ -75,7 +74,7 @@ Verified run (Windows, Chrome headless): `tests/run.html: RESULT total=243 passe
 - Sources that block automated access are skipped or read from an archive copy with its snapshot date; access controls are never bypassed.
 - Missing data (feed outages) is excluded and flagged, never filled in.
 - The page ships a strict Content-Security-Policy (`connect-src 'self'`); there are no secrets and no external requests in browser code.
-- Game Lab code cannot import real-world code and vice versa; the Game Lab is labelled simulation-only.
+- Game Lab code cannot import real-world code and vice versa (only the router mounts the real-countries section on the Game Lab page); the race is described as a simulation, not evidence, in the page's "How this is simulated" note.
 
 ## Deployment (GitHub Pages)
 
@@ -90,4 +89,4 @@ See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Settings > Pages > Source must be 
 
 ## License
 
-Code: MIT (see `LICENSE`). Test fixtures: CC0 (synthetic, no third-party rights). Data derived from third-party sources keeps its own terms (see Sources and coverage). Vendored `tests/vendor/axe.min.js` is MPL-2.0 (`tests/vendor/axe-core.LICENSE`).
+Code: MIT (see `LICENSE`). Data derived from third-party sources keeps its own terms (see Sources and coverage). Vendored `tests/vendor/axe.min.js` is MPL-2.0 (`tests/vendor/axe-core.LICENSE`).

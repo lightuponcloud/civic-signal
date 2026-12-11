@@ -1,6 +1,5 @@
-# Raw ingestion store (never deployed)
-data/raw/*
-!data/raw/README.md
+# Local scratch downloads (never deployed)
+data/raw/
 .DS_Store
 Thumbs.db
 *.log

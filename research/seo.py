@@ -58,8 +58,9 @@ HEAD_NAV = ('<a class="brand" href="{root}#/" aria-label="Civic Signal home"><sp
             '<li><a href="{root}#/organizations">Organizations</a></li><li><a href="{root}#/game-lab">Game Lab</a></li><li><a href="{root}#/what-if">What if?</a></li></ul></nav>')
 FOOT = ('<footer class="site-foot"><div class="foot-grid"><div><h2>About</h2><p>Civic Signal scores how countries behave toward each other, from machine-coded news events. '
         'Scores describe what countries did, not why, and are not verdicts on intent or legitimacy.</p></div>'
-        '<nav aria-label="Footer"><h2>Learn more</h2><ul><li><a href="{root}#/ideas">The ideas behind it</a></li><li><a href="{root}#/sources">Sources and coverage</a></li>'
-        '<li><a href="{root}#/method">Method and limits</a></li></ul></nav></div></footer>')
+        '<div><nav aria-label="Footer"><h2>Learn more</h2><ul><li><a href="{root}#/ideas">The ideas behind it</a></li><li><a href="{root}#/sources">Sources and coverage</a></li>'
+        '<li><a href="{root}#/method">Method and limits</a></li></ul></nav>'
+        '<p class="foot-author">Built by <strong>Vitalii Boiko</strong> &middot; <a href="https://www.linkedin.com/in/python-java-erlang-ai-ml-developer/" target="_blank" rel="noopener noreferrer">LinkedIn</a></p></div></div></footer>')
 
 
 def country_page(c, kpis, meta, peers, site_url, slug):
