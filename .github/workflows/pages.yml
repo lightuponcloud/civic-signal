@@ -72,4 +72,4 @@ jobs:
         with:
           path: site        # only the site folder is deployed; research/, data/ and config/ are not
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
