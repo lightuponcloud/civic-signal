@@ -65,7 +65,7 @@ if [ ! -d "$LIVE_DIR/.git" ]; then
 fi
 git -C "$LIVE_DIR" fetch --quiet origin live-data 2>/dev/null && git -C "$LIVE_DIR" reset --quiet --hard origin/live-data || true
 mkdir -p "$LIVE_DIR/site/data/live"
-cp "$WORK/out/kpis.json" "$WORK/out/orgs.json" "$WORK/out/landmarks.json" "$LIVE_DIR/site/data/live/"
+cp "$WORK/out/kpis.json" "$WORK/out/dyads.json" "$WORK/out/orgs.json" "$WORK/out/landmarks.json" "$LIVE_DIR/site/data/live/"
 [ -f "$WORK/out/signals.json" ] && cp "$WORK/out/signals.json" "$LIVE_DIR/site/data/live/"
 git -C "$LIVE_DIR" add site/data/live
 if git -C "$LIVE_DIR" diff --cached --quiet; then log "no change"; else

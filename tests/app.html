@@ -13,8 +13,8 @@
   <iframe id="f" title="site under test"></iframe>
   <script src="vendor/axe.min.js"></script>
   <script type="module">
-    const routes = ['/', '/world', '/organizations', '/game-lab', '/ideas', '/sources', '/method'];
-    const mainNav = ['/', '/world', '/organizations', '/game-lab'];
+    const routes = ['/', '/world', '/organizations', '/game-lab', '/what-if', '/ideas', '/sources', '/method'];
+    const mainNav = ['/', '/world', '/organizations', '/game-lab', '/what-if'];
     const base = new URL('../site/index.html', location.href).href;
     const frame = document.getElementById('f');
     const results = [];
@@ -34,6 +34,7 @@
     const key = (el, k, w) => el.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true }));
 
     for (const route of routes) {
+      try {
       frame.src = 'about:blank';
       await wait(50);
       const w = await load(route);
@@ -54,7 +55,7 @@
         record('/: three headline numbers, each a percentage', doc.querySelectorAll('.stat-card').length === 3 && [...doc.querySelectorAll('.stat-num')].every((e) => /^\d+%$/.test(e.textContent.trim())));
         record('/: animated network of countries with an accessible description', doc.querySelector('.net-wrap canvas')?.getAttribute('aria-label')?.startsWith('Network of') === true);
         record('/: does not repeat the explorer (no chart, no leaderboard on the overview)', doc.querySelectorAll('svg.kchart').length === 0 && doc.querySelectorAll('table.report').length === 0);
-        record('/: three things to do, each linking to a page', doc.querySelectorAll('.cards .card .btn').length === 3);
+        record('/: four things to do, each linking to a page', doc.querySelectorAll('.cards .card .btn').length === 4);
         const cv = doc.querySelector('.net-wrap canvas');
         cv.focus(); key(cv, 'ArrowRight', w); key(cv, 'Enter', w); await wait(200);
         const dlg = doc.querySelector('dialog[open]');
@@ -98,24 +99,38 @@
         record('/game-lab: labelled simulation only, and explains it is not evidence', /SIMULATION ONLY/.test(main.textContent) && /not evidence about any real country/.test(main.textContent));
         record('/game-lab: two rows of seven strategies, two sliders, no payoff fields', doc.querySelectorAll('.g-chips').length === 2 && [...doc.querySelectorAll('.g-chips')].every((g) => g.querySelectorAll('button').length === 7) && doc.querySelectorAll('input[type="range"]').length === 2 && doc.querySelectorAll('input[type="number"]').length === 0);
         record('/game-lab: an animated arena canvas with an accessible description', doc.querySelector('canvas.g-canvas')?.getAttribute('aria-label')?.startsWith('Arena') === true);
-        const res0 = doc.querySelector('.g-result').textContent;
+        const rect = (el) => el.getBoundingClientRect();
+        record('/game-lab: the Play button and the live score are visible without scrolling', rect([...doc.querySelectorAll('.g-controls button')][0]).bottom < 900 && rect(doc.querySelector('.g-score')).bottom < 900);
+        record('/game-lab: the match and the tournament sit side by side, so the page has no large empty areas', Math.abs(rect(doc.querySelector('.g-stage')).top - rect(doc.querySelector('.g-tour')).top) < 40);
+        record('/game-lab: a match is already playing and the tournament has already run, with no clicks', /Playing|wins by|A tie/.test(doc.querySelector('.g-verdict').textContent) && doc.querySelectorAll('svg.g-evo path[fill]').length === 7 && doc.querySelectorAll('.g-rank li').length === 7);
         [...doc.querySelectorAll('.g-chips')[1].querySelectorAll('button')].find((b) => /Always defect/.test(b.textContent)).click();
         doc.getElementById('g-speed').value = '10'; doc.getElementById('g-speed').dispatchEvent(new w.Event('change', { bubbles: true }));
-        [...doc.querySelectorAll('.g-stage button')].find((b) => /Play/.test(b.textContent)).click(); await wait(6000);
-        const res1 = doc.querySelector('.g-result').textContent;
-        record('/game-lab: playing a match ends with a plain-language result naming both strategies and their scores', /^After \d+ rounds?: /.test(res1) && /Tit-for-tat \d+/.test(res1) && res1 !== res0, res1);
-        const sh = doc.getElementById('g-shadow'); sh.value = '0'; sh.dispatchEvent(new w.Event('input', { bubbles: true })); await wait(100);
-        record('/game-lab: sliding the chance of meeting again to zero resets the match and updates the readout', /about 1\.0 rounds/.test(doc.querySelector('output[for="g-shadow"]').textContent) && doc.querySelector('.g-result').textContent !== res1);
-        [...doc.querySelectorAll('button')].find((b) => /Run the tournament/.test(b.textContent)).click(); await wait(4500);
-        const paths = doc.querySelectorAll('svg.g-evo path[fill]');
-        const text0 = doc.body.textContent;
-        record('/game-lab: the tournament animates seven strategy areas and names the winner', paths.length === 7 && /After 70 generations/.test(text0) && doc.querySelectorAll('.g-legend li').length === 7);
-        record('/game-lab: with no chance of meeting again, defection wins the tournament', /Always defect holds [4-9]\d%|Always defect holds 100%/.test(text0), text0.match(/Always defect holds \d+%/)?.[0]);
-        sh.value = '95'; sh.dispatchEvent(new w.Event('input', { bubbles: true })); await wait(100);
-        [...doc.querySelectorAll('button')].find((b) => /Run the tournament/.test(b.textContent)).click(); await wait(4500);
-        record('/game-lab: with a long shadow of the future, strategies that cooperate first take over', /Strategies that cooperate first hold [5-9]\d%|Strategies that cooperate first hold 100%/.test(doc.body.textContent), doc.body.textContent.match(/Strategies that cooperate first hold \d+%/)?.[0]);
+        await wait(5000);
+        const v1 = doc.querySelector('.g-verdict').textContent;
+        record('/game-lab: the match ends by itself with a bold winner line, the combined score and what cooperating would have earned', /(wins by \d+|A tie)\. Together they earned \d+ of the \d+ they could have shared/.test(v1), v1);
+        record('/game-lab: the live score shows both totals', /^\d+$/.test(doc.querySelector('.g-sa').textContent) && /^\d+$/.test(doc.querySelector('.g-sb').textContent) && doc.querySelector('.g-round').textContent.startsWith('after'));
+        const sh = doc.getElementById('g-shadow'); sh.value = '0'; sh.dispatchEvent(new w.Event('input', { bubbles: true })); await wait(1500);
+        record('/game-lab: sliding the chance of meeting again to zero restarts the match and updates the readout', /about 1\.0 rounds/.test(doc.querySelector('output[for="g-shadow"]').textContent));
+        const winner0 = doc.querySelector('.g-winner').textContent;
+        record('/game-lab: with no chance of meeting again, Always defect wins the tournament', /Always defect (takes over|leads)/.test(winner0), winner0);
+        sh.value = '95'; sh.dispatchEvent(new w.Event('input', { bubbles: true })); await wait(5500);
+        const winner1 = doc.querySelector('.g-winner').textContent;
+        record('/game-lab: with a long shadow of the future, a strategy that cooperates first wins, and the ranking shows seven bars', !/Always defect/.test(winner1) && /(takes over|leads) with \d+%/.test(winner1) && doc.querySelectorAll('.g-rank li').length === 7, winner1);
       }
-      if (route === '/ideas') {
+      if (route === '/what-if') {
+        record('/what-if: opens on Russia and Ukraine with an automatic tour already running', /Russia/.test(main.querySelector('.lead').textContent) && /Auto-explore \d of 8/.test(main.textContent));
+        record('/what-if: says what the model expects, in numbers, and that it is not a forecast', /Weeks of mutual conflict/.test(main.textContent) && /not a forecast/.test(main.textContent) && doc.querySelectorAll('.wi-tile').length === 3);
+        record('/what-if: shows the timeline, the strategy bars and the map of every combination', !!doc.querySelector('svg.wi-area') && doc.querySelectorAll('.wi-bar-row').length === 14 && doc.querySelectorAll('.wi-cell button').length === 49);
+        doc.querySelector('button[data-fk="chip-sb-always_cooperate"]').click(); await wait(300);
+        record('/what-if: choosing a strategy takes over from the tour and re-runs the scenario at once', !/Auto-explore \d of 8/.test(main.textContent) && /plays always cooperate/.test(main.querySelector('.wi-headline').textContent));
+        const g0 = main.querySelector('.wi-headline').textContent;
+        doc.querySelector('button[data-fk="cell-0-0"]').click(); await wait(300);
+        record('/what-if: clicking the first cell of the map sets both sides back to "as measured"', /reacting as they have/.test(main.querySelector('.wi-headline').textContent) && main.querySelector('.wi-headline').textContent !== g0);
+        doc.querySelector('button[data-fk="chip-sa-generous_tit_for_tat"]').click(); doc.querySelector('button[data-fk="chip-sb-generous_tit_for_tat"]').click(); await wait(300);
+        record('/what-if: if both sides forgive, the model shows the conflict ending and says so', /helps clearly/.test(main.textContent) && /This clearly helps/.test(main.querySelector('.wi-headline').textContent));
+        doc.getElementById('wi-a').value = 'IRN'; doc.getElementById('wi-a').dispatchEvent(new w.Event('change', { bubbles: true })); await wait(400);
+        record('/what-if: choosing another first country moves to a valid pair', /Iran/.test(main.querySelector('.lead').textContent) && !!doc.querySelector('.wi-tile'));
+      }      if (route === '/ideas') {
         record('/ideas: a question and seven ideas, the first open', doc.querySelectorAll('.idea').length === 7 && doc.querySelectorAll('.idea-head[aria-expanded="true"]').length === 1);
         doc.querySelectorAll('.idea-head')[1].click(); await wait(100);
         record('/ideas: opening an idea reveals its plain explanation, where it shows on the site, and a reading', doc.querySelectorAll('.idea-head[aria-expanded="true"]').length === 2 && /Read:/.test(doc.querySelectorAll('.idea')[1].textContent) && !!doc.querySelectorAll('.idea')[1].querySelector('a[href^="#/"]'));
@@ -131,6 +146,7 @@
       const r = await w.axe.run(doc, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } });
       const bad = r.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(', ')}`);
       record(`${route}: axe-core finds no violations (${r.passes.length} rules passed)`, bad.length === 0, bad.join(' | '));
+      } catch (e) { record(route + ': test crashed', false, String(e && e.stack || e).slice(0, 400)); }
     }
 
     // a generated country page opens without any JavaScript state and passes the same accessibility checks

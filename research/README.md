@@ -45,7 +45,7 @@ python3 analyze.py /data/gdelt --watch watch-cameo.json
 
 | Script | Purpose | Output |
 |---|---|---|
-| `kpi.py DEST --out DIR` | Six behaviour KPIs per country and for the world over trailing 52-week windows; rolling-origin backtest; projections with empirical error bands; GDELT gap handling | `kpis.json` |
+| `kpi.py DEST --out DIR` | Six behaviour KPIs per country and for the world over trailing 52-week windows; rolling-origin backtest; projections with empirical error bands; GDELT gap handling; the country network; and each side's weekly reaction counts for every busy pair (memory-one model inputs) | `kpis.json`, `dyads.json` |
 | `orgs.py DEST --orgs config/organizations.json --out DIR` | Insider premium per organization and accession event studies (Wikidata membership) | `orgs.json` |
 | `landmarks.py --manifest ... --events ... --sources-dir ... --meta-dir ... --out ...` | Retrieves landmark source documents through open interfaces, records sidecars, verifies quotes word for word | `landmarks.json` (verified events) and `data/landmarks/sources/*.meta.json` |
 | `validate_live.py DIR` | Publication gate: stale, inconsistent or malformed data is refused | exit code |

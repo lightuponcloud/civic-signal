@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+﻿#!/usr/bin/env bash
 # Runs the browser-based test pages in headless Chrome/Chromium. No Node.js, no npm.
 # Needs: a Chrome/Chromium binary (CHROME=...) and any static file server (python3 here, as a convenience).
 set -euo pipefail
@@ -18,10 +18,11 @@ sleep 1
 status=0
 for page in tests/run.html tests/app.html; do
   profile="$(mktemp -d)"
-  dom="$("$CHROME" --headless=new --no-sandbox --disable-gpu --virtual-time-budget=120000 --user-data-dir="$profile" --dump-dom "http://127.0.0.1:$PORT/$page" 2>/dev/null || true)"
+  dom="$("$CHROME" --headless=new --no-sandbox --disable-gpu --virtual-time-budget=300000 --user-data-dir="$profile" --dump-dom "http://127.0.0.1:$PORT/$page" 2>/dev/null || true)"
   summary="$(printf '%s' "$dom" | grep -o 'RESULT total=[0-9]* passed=[0-9]* failed=[0-9]*' | head -1 || true)"
   echo "$page: ${summary:-NO RESULT (page did not finish)}"
   printf '%s' "$dom" | grep -o '<li class="fail">[^<]*' | sed 's/<li class="fail">/  /' || true
   case "$summary" in *"failed=0"*) ;; *) status=1 ;; esac
 done
 exit $status
+

@@ -55,7 +55,7 @@ def esc(s):
 
 HEAD_NAV = ('<a class="brand" href="{root}#/" aria-label="Civic Signal home"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">CIVIC SIGNAL</span></a>'
             '<nav id="site-nav" aria-label="Main"><ul><li><a href="{root}#/">Overview</a></li><li><a href="{root}#/world">World behaviour</a></li>'
-            '<li><a href="{root}#/organizations">Organizations</a></li><li><a href="{root}#/game-lab">Game Lab</a></li></ul></nav>')
+            '<li><a href="{root}#/organizations">Organizations</a></li><li><a href="{root}#/game-lab">Game Lab</a></li><li><a href="{root}#/what-if">What if?</a></li></ul></nav>')
 FOOT = ('<footer class="site-foot"><div class="foot-grid"><div><h2>About</h2><p>Civic Signal scores how countries behave toward each other, from machine-coded news events. '
         'Scores describe what countries did, not why, and are not verdicts on intent or legitimacy.</p></div>'
         '<nav aria-label="Footer"><h2>Learn more</h2><ul><li><a href="{root}#/ideas">The ideas behind it</a></li><li><a href="{root}#/sources">Sources and coverage</a></li>'

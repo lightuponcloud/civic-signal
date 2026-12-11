@@ -1,7 +1,7 @@
 // Loads the live layer (machine-derived JSON served next to the site). Every file is re-validated in the browser; anything that fails is not shown.
 // This is the only module that makes network requests, and only to same-origin static files.
 import { validate } from '../schemas/s.js';
-import { KpiFile, LandmarkFile, OrgFile, SignalFile } from '../schemas/live.js';
+import { KpiFile, LandmarkFile, OrgFile, SignalFile, DyadFile } from '../schemas/live.js';
 import { lintLanguage } from '../lib/language.js';
 
 export const LIVE_BASE = new URL('../../data/live/', import.meta.url); // resolves under any GitHub Pages base path
@@ -36,6 +36,15 @@ export async function loadOrgs(fetchFn = (u) => fetch(u, { cache: 'no-cache' }))
   if (!v.ok) throw new Error(`orgs.json failed validation: ${v.issues[0].path}: ${v.issues[0].message}`);
   return raw;
 }
+
+export async function loadDyads(fetchFn = (u) => fetch(u, { cache: 'no-cache' })) {
+  const raw = await getLive('dyads.json', fetchFn);
+  const v = validate(DyadFile, raw);
+  if (!v.ok) throw new Error(`dyads.json failed validation: ${v.issues[0].path}: ${v.issues[0].message}`);
+  return raw;
+}
+let dyadsPromise = null;
+export const dyadsOnce = () => (dyadsPromise ??= loadDyads().catch((e) => { dyadsPromise = null; throw e; }));
 
 let orgsPromise = null;
 export const orgsOnce = () => (orgsPromise ??= loadOrgs().catch((e) => { orgsPromise = null; throw e; }));

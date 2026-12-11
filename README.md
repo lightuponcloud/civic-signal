@@ -9,7 +9,8 @@ It describes what countries did, not why, and is not a verdict on intent or legi
 - **Overview:** the question, three headline numbers, and an animated network of countries (click one for its scores).
 - **World behaviour:** six plain measures per country (second chances, breaks the peace, walks the talk, tit-for-tat reflex, steadiness, tone), a chart in which **every dot opens an explanation**, a tested one-year projection with its error range, a leaderboard of all countries, recent machine-read reports and documented events with word-for-word verified source quotes.
 - **Organizations:** do members of NATO, the EU, BRICS and others treat each other better than they treat outsiders? Associations with intervals, not claims of proof.
-- **Game Lab:** an animated prisoner's dilemma arena: pick two strategies, slide the chance of meeting again, then let seven strategies compete and watch who takes over. Simulation only.
+- **Game Lab:** an animated prisoner's dilemma arena that plays by itself: pick two strategies, slide the chance of meeting again, and watch the match and a tournament of seven strategies. Simulation only.
+- **What if?:** pick two countries (Russia and Ukraine by default). The site measures how each side has really reacted in the news record, then replays the next 52 weeks with one side playing a different strategy (tit-for-tat, forgiving, never forgiving...), with a tour that tries scenarios automatically. A scenario model with stated limits, not a forecast.
 - **Footer pages:** the ideas behind it (a small tree of seven findings with readings), sources and coverage, method and limits.
 
 Everything on the site is real data produced by the pipelines below. There are no demonstration records on the site.

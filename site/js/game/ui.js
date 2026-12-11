@@ -1,11 +1,10 @@
 // Game Lab: a small animated arena for the prisoner's dilemma. Two players choose to cooperate or defect, round after round.
-// Pick two strategies, slide the chance of meeting again, press play, then let every strategy compete and watch who takes over.
-// Simulation only: nothing here is evidence about any real country. Imports only game modules and the generic DOM helpers.
+// Everything runs by itself: choose a player or slide the chance of meeting again and the match replays at once, and a tournament of all
+// strategies runs beside it. Simulation only: nothing here is evidence about any real country. Imports only game modules and the generic DOM helpers.
 import { h, svg } from '../ui/dom.js';
 import { STRATEGIES, DEFAULT_PAYOFFS, defaultScenario, playMatch, expectedMatrix, evolve, summarizeRun } from './engine.js';
 
 const reduced = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-const LABEL = Object.fromEntries(STRATEGIES.map((s) => [s.id, s.label]));
 const SHORT = { always_cooperate: 'Always cooperate', always_defect: 'Always defect', tit_for_tat: 'Tit-for-tat', generous_tit_for_tat: 'Generous tit-for-tat', grim_trigger: 'Grim trigger', win_stay_lose_shift: 'Win-stay, lose-shift', random: 'Random' };
 const BLURB = {
   always_cooperate: 'Always plays nice, whatever happens.', always_defect: 'Always takes the quick win.', tit_for_tat: 'Starts nice, then copies the other side.',
@@ -13,74 +12,81 @@ const BLURB = {
 };
 const COLORS = ['#5ce1ff', '#ff6fb1', '#ffc861', '#7cf2b0', '#b9a3ff', '#ff9d5c', '#9fb4ff'];
 const ICON = {
-  always_cooperate: 'M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 11c0 5.500-7 10-7 10z',
-  always_defect: 'M12 2l2.500 7.500L22 12l-7.500 2.500L12 22l-2.500-7.500L2 12l7.500-2.500z',
+  always_cooperate: 'M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 11c0 5.5-7 10-7 10z',
+  always_defect: 'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z',
   tit_for_tat: 'M4 9h13M13 5l4 4-4 4M20 15H7M11 11l-4 4 4 4',
-  generous_tit_for_tat: 'M4 8h12M12 4l4 4-4 4M20 14H8M12 10l-4 4 4 4M19 4v3M17.500 5.500h3',
+  generous_tit_for_tat: 'M4 8h12M12 4l4 4-4 4M20 14H8M12 10l-4 4 4 4M19 4v3M17.5 5.5h3',
   grim_trigger: 'M6 11V8a6 6 0 0 1 12 0v3M5 11h14v10H5zM12 15v3',
   win_stay_lose_shift: 'M20 8a8 8 0 0 0-14-3M4 4v4h4M4 16a8 8 0 0 0 14 3M20 20v-4h-4',
   random: 'M5 5h14v14H5zM9 9h.01M15 15h.01M9 15h.01M15 9h.01M12 12h.01',
 };
 const icon = (id) => svg('svg', { class: 'g-icon', viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }, svg('path', { d: ICON[id] }));
+const clamp01 = (x) => Math.max(0, Math.min(1, x));
+const ease = (x) => 1 - Math.pow(1 - x, 3);
 
 export function render() {
   const st = { a: 'tit_for_tat', b: 'always_defect', shadow: 0.9, mistakes: 0, seed: 7, run: null, k: 0, t: 0, playing: false, speed: 1 };
   const say = h('div', { class: 'visually-hidden', 'aria-live': 'polite' });
-  const result = h('p', { class: 'g-result' }, 'Choose two players, then press play.');
-  const canvas = h('canvas', { class: 'g-canvas', role: 'img', 'aria-label': 'Arena: two players choose to cooperate or defect each round. Use the table below the arena for the exact rounds.' });
+  const nameA = h('span', { class: 'g-name' }), nameB = h('span', { class: 'g-name' });
+  const scoreA = h('span', { class: 'g-score g-sa' }, '0'), scoreB = h('span', { class: 'g-score g-sb' }, '0');
+  const roundOut = h('span', { class: 'g-round' });
+  const verdict = h('p', { class: 'g-verdict' }, 'Starting the match\u2026');
+  const result = h('p', { class: 'g-result' });
+  const canvas = h('canvas', { class: 'g-canvas', role: 'img', 'aria-label': 'Arena: two players choose to cooperate or defect each round. The scores above and the table below give the exact rounds.' });
   const ctx = canvas.getContext('2d');
-  const playBtn = h('button', { class: 'btn', type: 'button' }, '\u25B6 Play');
+  const playBtn = h('button', { class: 'btn', type: 'button' }, '\u275A\u275A Pause');
   const resetBtn = h('button', { class: 'btn btn-ghost', type: 'button' }, 'New match');
   const skipBtn = h('button', { class: 'btn btn-ghost', type: 'button' }, 'Show result');
   const speedSel = h('select', { id: 'g-speed', 'aria-label': 'Speed' }, [['1', 'Normal'], ['3', 'Fast'], ['10', 'Very fast']].map(([v, l]) => h('option', { value: v }, l)));
-  const shadowOut = h('output', { for: 'g-shadow', class: 'g-out' });
-  const mistakeOut = h('output', { for: 'g-mistakes', class: 'g-out' });
+  const shadowOut = h('output', { for: 'g-shadow', class: 'g-out' }), mistakeOut = h('output', { for: 'g-mistakes', class: 'g-out' });
   const shadow = h('input', { id: 'g-shadow', type: 'range', min: '0', max: '95', step: '5', value: '90' });
   const mistakes = h('input', { id: 'g-mistakes', type: 'range', min: '0', max: '10', step: '1', value: '0' });
   const rowsBody = h('tbody');
 
   // ---- strategy pickers ----
-  const pickers = {};
   function picker(which, title) {
     const group = h('div', { class: 'g-chips', role: 'group', 'aria-label': title });
     const refresh = () => group.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === st[which])));
-    for (const s of STRATEGIES) {
-      group.append(h('button', { type: 'button', class: 'g-chip', 'data-id': s.id, 'aria-pressed': String(st[which] === s.id), title: BLURB[s.id], onclick: () => { st[which] = s.id; refresh(); newMatch(); } }, icon(s.id), h('span', null, SHORT[s.id])));
-    }
-    pickers[which] = refresh;
+    for (const s of STRATEGIES) group.append(h('button', { type: 'button', class: 'g-chip', 'data-id': s.id, 'aria-pressed': String(st[which] === s.id), title: BLURB[s.id], onclick: () => { st[which] = s.id; refresh(); newMatch(); } }, icon(s.id), h('span', null, SHORT[s.id])));
     return h('div', { class: 'g-pick' }, h('h2', null, title), group);
   }
 
   // ---- match ----
   const expectedRounds = () => 1 / (1 - st.shadow);
+  function updateScores() {
+    const n = st.run.rounds.length, done = st.k >= n ? n : st.k;
+    scoreA.textContent = String(done ? st.run.rounds[done - 1].cumulativeA : 0); scoreB.textContent = String(done ? st.run.rounds[done - 1].cumulativeB : 0);
+    roundOut.textContent = st.k >= n ? `after ${n} round${n === 1 ? '' : 's'}` : `round ${Math.min(done + 1, n)} of ${n}`;
+  }
   function newMatch() {
     st.seed = (st.seed * 1103515245 + 12345) >>> 0;
-    const scn = defaultScenario({ strategyA: st.a, strategyB: st.b, continuationProbability: st.shadow, executionNoise: st.mistakes, rounds: 200, seed: st.seed });
-    st.run = playMatch(scn, { now: '1970-01-01T00:00:00Z' });
-    st.k = 0; st.t = 0; st.playing = false; playBtn.textContent = '\u25B6 Play';
-    result.textContent = `${SHORT[st.a]} against ${SHORT[st.b]}. Press play.`;
-    fillTable(); draw();
+    st.run = playMatch(defaultScenario({ strategyA: st.a, strategyB: st.b, continuationProbability: st.shadow, executionNoise: st.mistakes, rounds: 200, seed: st.seed }), { now: '1970-01-01T00:00:00Z' });
+    st.k = 0; st.t = 0; st.playing = !reduced(); playBtn.textContent = st.playing ? '\u275A\u275A Pause' : '\u25B6 Play';
+    nameA.textContent = SHORT[st.a]; nameB.textContent = SHORT[st.b];
+    verdict.textContent = 'Playing\u2026'; result.textContent = '';
+    fillTable(); updateScores(); draw();
     if (reduced()) finish();
   }
   function fillTable() {
     rowsBody.replaceChildren(...st.run.rounds.map((r) => h('tr', null, h('td', null, String(r.round)), h('td', null, r.actualA === 'C' ? 'cooperate' : 'defect'), h('td', null, r.actualB === 'C' ? 'cooperate' : 'defect'), h('td', null, String(r.payoffA)), h('td', null, String(r.payoffB)), h('td', null, String(r.cumulativeA)), h('td', null, String(r.cumulativeB)))));
   }
   function finish() {
-    st.k = st.run.rounds.length; st.t = 1; st.playing = false; playBtn.textContent = '\u25B6 Play again'; draw();
+    st.k = st.run.rounds.length; st.t = 1; st.playing = false; playBtn.textContent = '\u25B6 Play again'; draw(); updateScores();
     const sm = summarizeRun(st.run), n = sm.rounds, A = st.run.totals.A, B = st.run.totals.B;
-    const win = A === B ? 'It was a tie' : `${SHORT[A > B ? st.a : st.b]} scored more`;
+    const ideal = n * 2 * DEFAULT_PAYOFFS.R, got = A + B;
+    const lead = A === B ? 'A tie.' : `${SHORT[A > B ? st.a : st.b]} wins by ${Math.abs(A - B)}.`;
+    verdict.replaceChildren(h('strong', null, lead), ` Together they earned ${got} of the ${ideal} they could have shared by cooperating every round (${Math.round((got / ideal) * 100)}%).`);
     const why = sm.mutualCooperation > n / 2 ? 'Most rounds were mutual cooperation, which pays both sides steadily.' : sm.mutualDefection > n / 2 ? 'Most rounds were mutual defection: both sides were stuck taking the small payoff.' : 'The match mixed cooperation and defection.';
     const pureDefector = st.a === 'always_defect' || st.b === 'always_defect';
     const tip = st.shadow < 0.35 ? 'With so little chance of meeting again, grabbing the quick win is tempting.'
       : sm.mutualCooperation > n / 2 ? 'Both sides kept cooperating, which pays more over many rounds than trading betrayals.'
-      : pureDefector && st.shadow > 0.6 ? 'A pure defector can win a single match by a little, yet it loses ground when it keeps meeting reciprocators. Run the tournament below.' : '';
-    result.textContent = `After ${n} round${n === 1 ? '' : 's'}: ${SHORT[st.a]} ${A}, ${SHORT[st.b]} ${B}. ${win}. ${why} ${tip}`.trim();
-    say.textContent = result.textContent;
+        : pureDefector && st.shadow > 0.6 ? 'A pure defector can win a single match by a little, yet it loses ground when it keeps meeting reciprocators: see the tournament.' : '';
+    result.textContent = `${why} ${tip}`.trim();
+    say.textContent = `${lead} ${SHORT[st.a]} ${A}, ${SHORT[st.b]} ${B}.`;
   }
   playBtn.addEventListener('click', () => {
-    if (st.k >= st.run.rounds.length) { newMatch(); }
-    st.playing = !st.playing; playBtn.textContent = st.playing ? '\u275A\u275A Pause' : '\u25B6 Play';
-    if (reduced() && st.playing) finish();
+    if (st.k >= st.run.rounds.length) newMatch();
+    else { st.playing = !st.playing; playBtn.textContent = st.playing ? '\u275A\u275A Pause' : '\u25B6 Play'; if (reduced() && st.playing) finish(); }
   });
   resetBtn.addEventListener('click', newMatch);
   skipBtn.addEventListener('click', finish);
@@ -91,8 +97,9 @@ export function render() {
     mistakeOut.textContent = `${mistakes.value}% of moves slip`;
     shadow.setAttribute('aria-valuetext', shadowOut.textContent); mistakes.setAttribute('aria-valuetext', mistakeOut.textContent);
   };
-  shadow.addEventListener('input', () => { sync(); newMatch(); clearEvolution(); });
-  mistakes.addEventListener('input', () => { sync(); newMatch(); clearEvolution(); });
+  let evoDelay = 0;
+  const onSlider = () => { sync(); newMatch(); clearTimeout(evoDelay); evoDelay = setTimeout(runEvolution, 450); };
+  shadow.addEventListener('input', onSlider); mistakes.addEventListener('input', onSlider);
 
   // ---- arena drawing ----
   let W = 0, H = 0;
@@ -100,8 +107,6 @@ export function render() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     W = canvas.clientWidth; H = canvas.clientHeight; canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); draw();
   }
-  const clamp01 = (x) => Math.max(0, Math.min(1, x));
-  const ease = (x) => 1 - Math.pow(1 - x, 3);
   function orb(x, y, r, coop, glow = 1) {
     const g = ctx.createRadialGradient(x, y, 0, x, y, r * 2.6);
     g.addColorStop(0, coop ? `rgba(92,225,255,${0.7 * glow})` : `rgba(255,111,177,${0.7 * glow})`); g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -114,78 +119,67 @@ export function render() {
   function draw() {
     if (!W || !st.run) return;
     ctx.clearRect(0, 0, W, H);
-    const ax = W * 0.13, bx = W * 0.87, cy = H * 0.42, cx = W / 2, R0 = Math.min(W, H) * 0.095;
-    const rounds = st.run.rounds, n = rounds.length, k = Math.min(st.k, n - 1), cur = rounds[k];
-    const finished = st.k >= n;
-    // centre line and players
-    ctx.strokeStyle = 'rgba(110,190,255,.25)'; ctx.setLineDash([4, 8]); ctx.beginPath(); ctx.moveTo(cx, H * 0.08); ctx.lineTo(cx, H * 0.62); ctx.stroke(); ctx.setLineDash([]);
+    const ax = W * 0.12, bx = W * 0.88, cy = H * 0.46, cx = W / 2, R0 = Math.min(W * 0.5, H * 1.4) * 0.12;
+    const rounds = st.run.rounds, n = rounds.length, k = Math.min(st.k, n - 1), cur = rounds[k], finished = st.k >= n;
+    ctx.strokeStyle = 'rgba(110,190,255,.25)'; ctx.setLineDash([4, 8]); ctx.beginPath(); ctx.moveTo(cx, H * 0.06); ctx.lineTo(cx, H * 0.78); ctx.stroke(); ctx.setLineDash([]);
     [[ax, st.a, '#5ce1ff', 'A'], [bx, st.b, '#ffc861', 'B']].forEach(([x, id, col, who]) => {
       ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, cy, R0 * 1.25, 0, 6.283); ctx.stroke();
       ctx.fillStyle = 'rgba(8,17,29,.9)'; ctx.beginPath(); ctx.arc(x, cy, R0 * 1.2, 0, 6.283); ctx.fill();
       ctx.fillStyle = col; ctx.font = `700 ${Math.max(14, R0 * 0.8)}px ui-monospace, Consolas, monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(who, x, cy);
       ctx.font = `600 ${Math.max(11, Math.min(15, W / 48))}px system-ui, sans-serif`; ctx.fillStyle = '#eaf2fc'; ctx.textBaseline = 'alphabetic'; ctx.fillText(SHORT[id], x, cy - R0 * 1.55);
     });
-    // the round in progress
     if (!finished || st.t > 0) {
       const t = finished ? 1 : st.t, travel = ease(clamp01(t / 0.45)), impact = clamp01((t - 0.45) / 0.3), after = clamp01((t - 0.55) / 0.45);
       const coopA = cur.actualA === 'C', coopB = cur.actualB === 'C';
       const xa = ax + (cx - 40 - ax) * travel, xb = bx - (bx - cx - 40) * travel;
-      if (t < 0.6 || finished === false) { orb(xa, cy, R0 * 0.55, coopA); orb(xb, cy, R0 * 0.55, coopB); }
-      if (impact > 0) {
+      if (!finished && t < 0.6) { orb(xa, cy, R0 * 0.55, coopA); orb(xb, cy, R0 * 0.55, coopB); }
+      if (impact > 0 && !finished) {
         const both = coopA && coopB, none = !coopA && !coopB;
         ctx.lineWidth = 3; ctx.strokeStyle = both ? `rgba(92,225,255,${1 - impact})` : none ? `rgba(255,111,177,${1 - impact})` : `rgba(255,200,97,${1 - impact})`;
         ctx.beginPath(); ctx.arc(cx, cy, 10 + impact * R0 * 3, 0, 6.283); ctx.stroke();
       }
-      if (after > 0) {
+      if (after > 0 && !finished) {
         ctx.font = `800 ${Math.max(18, R0 * 0.95)}px ui-monospace, Consolas, monospace`; ctx.textAlign = 'center';
-        [[ax, cur.payoffA, coopA], [bx, cur.payoffB, coopB]].forEach(([x, p]) => {
+        [[ax, cur.payoffA], [bx, cur.payoffB]].forEach(([x, p]) => {
           ctx.fillStyle = p >= 5 ? `rgba(255,200,97,${1 - after * 0.6})` : p >= 3 ? `rgba(124,242,176,${1 - after * 0.6})` : p >= 1 ? `rgba(255,111,177,${1 - after * 0.6})` : `rgba(169,187,208,${1 - after * 0.6})`;
           ctx.fillText(`+${p}`, x, cy + R0 * 2.4 - after * 18);
         });
       }
     }
-    // score bars
-    const doneRounds = finished ? n : st.k, scoreA = doneRounds ? rounds[doneRounds - 1].cumulativeA : 0, scoreB = doneRounds ? rounds[doneRounds - 1].cumulativeB : 0;
-    const maxTot = Math.max(st.run.totals.A, st.run.totals.B, 1), bw = W * 0.34, by = H * 0.74;
-    [[W * 0.05, scoreA, '#5ce1ff', 'A'], [W * 0.61, scoreB, '#ffc861', 'B']].forEach(([x, sc, col]) => {
-      ctx.fillStyle = 'rgba(110,190,255,.12)'; ctx.fillRect(x, by, bw, 12);
-      ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 10; ctx.fillRect(x, by, bw * (sc / maxTot), 12); ctx.shadowBlur = 0;
-      ctx.fillStyle = '#eaf2fc'; ctx.font = '600 13px ui-monospace, Consolas, monospace'; ctx.textAlign = 'left'; ctx.fillText(`score ${sc}`, x, by + 30);
-    });
-    ctx.textAlign = 'center'; ctx.fillStyle = '#a9bbd0'; ctx.font = '12px ui-monospace, Consolas, monospace';
-    ctx.fillText(`round ${Math.min(doneRounds + (finished ? 0 : 1), n)}${finished ? ` of ${n}` : ''}`, cx, by + 30);
-    // history strip: one pip per finished round, cyan = cooperate, magenta = defect
-    const pip = Math.min(10, (W - 40) / Math.max(n, 1)), x0 = 20, shown = Math.min(doneRounds, Math.floor((W - 40) / pip));
+    // history strip: one pip per finished round, cyan = cooperate, magenta = defect (top row A, bottom row B)
+    const done = finished ? n : st.k, pip = Math.min(12, (W - 40) / Math.max(n, 1)), x0 = 20, shown = Math.min(done, Math.floor((W - 40) / pip));
     for (let i = 0; i < shown; i++) {
-      const r = rounds[doneRounds - shown + i];
-      ctx.fillStyle = r.actualA === 'C' ? '#5ce1ff' : '#ff6fb1'; ctx.beginPath(); ctx.arc(x0 + i * pip + pip / 2, H * 0.89, Math.max(1.5, pip * 0.32), 0, 6.283); ctx.fill();
-      ctx.fillStyle = r.actualB === 'C' ? '#5ce1ff' : '#ff6fb1'; ctx.beginPath(); ctx.arc(x0 + i * pip + pip / 2, H * 0.89 + Math.max(7, pip * 0.8), Math.max(1.5, pip * 0.32), 0, 6.283); ctx.fill();
+      const r = rounds[done - shown + i], rr = Math.max(1.8, pip * 0.34);
+      ctx.fillStyle = r.actualA === 'C' ? '#5ce1ff' : '#ff6fb1'; ctx.beginPath(); ctx.arc(x0 + i * pip + pip / 2, H * 0.86, rr, 0, 6.283); ctx.fill();
+      ctx.fillStyle = r.actualB === 'C' ? '#5ce1ff' : '#ff6fb1'; ctx.beginPath(); ctx.arc(x0 + i * pip + pip / 2, H * 0.86 + Math.max(8, pip * 0.85), rr, 0, 6.283); ctx.fill();
     }
   }
-  let last = 0, raf = 0;
+  let last = 0, loop = 0;
   function tick(now) {
     const dt = Math.min(64, now - last); last = now;
     if (st.playing && st.run) {
       st.t += (dt / 900) * st.speed;
       while (st.t >= 1 && st.k < st.run.rounds.length) { st.k++; st.t -= 1; }
+      updateScores();
       if (st.k >= st.run.rounds.length) finish(); else draw();
     }
   }
 
-  // ---- evolution ----
+  // ---- tournament ----
   const evoHost = h('div', { class: 'g-evo-chart' });
-  const evoText = h('p', { class: 'g-result' }, 'Press the button to put all seven strategies in one population.');
-  const evoBtn = h('button', { class: 'btn', type: 'button' }, 'Run the tournament');
+  const winner = h('p', { class: 'g-winner' }, 'Running the tournament\u2026');
+  const evoText = h('p', { class: 'g-result' });
+  const rank = h('ul', { class: 'g-rank' });
+  const evoBtn = h('button', { class: 'btn btn-ghost', type: 'button' }, 'Run it again');
   let evoRaf = 0;
-  function clearEvolution() { clearInterval(evoRaf); evoHost.replaceChildren(); evoText.textContent = 'Settings changed. Run the tournament again.'; }
-  evoBtn.addEventListener('click', () => {
+  function runEvolution() {
     clearInterval(evoRaf);
     const ids = STRATEGIES.map((s) => s.id);
     const hist = evolve(expectedMatrix(ids, { continuationProbability: st.shadow, executionNoise: st.mistakes, samples: 16 }), 70);
-    const w = 900, hgt = 320, ml = 44, mb = 28, gens = hist.length - 1;
+    const w = 900, hgt = 300, ml = 44, mb = 28, gens = hist.length - 1;
     const sx = (g) => ml + (g / gens) * (w - ml - 10), sy = (v) => hgt - mb - v * (hgt - mb - 12);
     const root = svg('svg', { viewBox: `0 0 ${w} ${hgt}`, class: 'g-evo', role: 'img', 'aria-label': 'Share of the population held by each strategy over 70 generations' });
-    const paths = ids.map((id, i) => { const p = svg('path', { fill: COLORS[i], 'fill-opacity': '0.78', stroke: '#04070d', 'stroke-width': '1' }); root.append(p); return p; });
+    const paths = ids.map((id, i) => { const p = svg('path', { fill: COLORS[i], 'fill-opacity': '0.8', stroke: '#04070d', 'stroke-width': '1' }); root.append(p); return p; });
     [0, 0.5, 1].forEach((v) => root.append(svg('text', { x: ml - 8, y: sy(v) + 4, class: 'kc-label', 'text-anchor': 'end' }, `${v * 100}%`), svg('line', { x1: ml, x2: w - 10, y1: sy(v), y2: sy(v), class: 'kc-grid' })));
     root.append(svg('text', { x: ml, y: hgt - 6, class: 'kc-label' }, 'generation 0'), svg('text', { x: w - 10, y: hgt - 6, class: 'kc-label', 'text-anchor': 'end' }, `generation ${gens}`));
     const render = (upto) => {
@@ -200,38 +194,44 @@ export function render() {
     };
     const fin = hist[gens];
     const order = ids.map((id, i) => ({ id, share: fin[i], c: COLORS[i] })).sort((x, y) => y.share - x.share);
-    const legend = h('ul', { class: 'g-legend' }, order.map((o) => h('li', null, h('i', { class: 'g-sw', 'data-c': o.c }), `${SHORT[o.id]} `, h('strong', null, `${Math.round(o.share * 100)}%`))));
-    evoHost.replaceChildren(root, legend);
-    const coop = ['tit_for_tat', 'generous_tit_for_tat', 'win_stay_lose_shift', 'grim_trigger', 'always_cooperate'].reduce((a, id) => a + fin[ids.indexOf(id)], 0);
-    evoText.textContent = `After ${gens} generations, ${SHORT[order[0].id]} holds ${Math.round(order[0].share * 100)}% and ${SHORT[order[1].id]} ${Math.round(order[1].share * 100)}%. Strategies that cooperate first hold ${Math.round(coop * 100)}% of the population and Always defect holds ${Math.round(fin[ids.indexOf('always_defect')] * 100)}%. ${st.shadow < 0.35 ? 'With so little chance of meeting again, defection tends to win.' : st.shadow > 0.8 ? 'With a long shadow of the future, reciprocal strategies tend to take over.' : 'Try sliding the chance of meeting again to the extremes.'}`;
+    rank.replaceChildren(...order.map((o) => h('li', null, svg('svg', { class: 'g-sw', viewBox: '0 0 10 10', width: '12', height: '12', 'aria-hidden': 'true' }, svg('rect', { width: '10', height: '10', rx: '2', fill: o.c })),
+      h('span', { class: 'g-rank-name' }, SHORT[o.id]), svg('svg', { class: 'g-rank-bar', viewBox: '0 0 100 8', preserveAspectRatio: 'none', 'aria-hidden': 'true' }, svg('rect', { width: 100, height: 8, fill: 'rgba(110,190,255,.12)' }), svg('rect', { width: Math.max(0.6, o.share * 100), height: 8, fill: o.c })), h('strong', null, `${Math.round(o.share * 100)}%`))));
+    evoHost.replaceChildren(root);
+    const coop = ['tit_for_tat', 'generous_tit_for_tat', 'win_stay_lose_shift', 'grim_trigger', 'always_cooperate'].reduce((a, id) => a + fin[ids.indexOf(id)], 0), dfs = fin[ids.indexOf('always_defect')];
+    winner.replaceChildren(h('strong', null, `${SHORT[order[0].id]} ${order[0].share >= 0.5 ? 'takes over' : 'leads'}`), ` with ${Math.round(order[0].share * 100)}% of the population after ${gens} generations.`);
+    evoText.textContent = `Strategies that cooperate first hold ${Math.round(coop * 100)}% and Always defect holds ${Math.round(dfs * 100)}%. ${st.shadow < 0.35 ? 'With so little chance of meeting again, defection tends to win.' : st.shadow > 0.8 ? 'With a long shadow of the future, reciprocal strategies tend to take over.' : 'Slide the chance of meeting again to the extremes to see it flip.'}`;
     if (reduced()) { render(gens); return; }
     const t0 = performance.now();
     evoRaf = setInterval(() => { const p = clamp01((performance.now() - t0) / 3600); render(Math.round(p * gens)); if (p >= 1) clearInterval(evoRaf); }, 30);
-  });
+  }
+  evoBtn.addEventListener('click', runEvolution);
 
   sync();
   const page = h('div', { class: 'game' },
     h('header', { class: 'page-head' }, h('h1', { id: 'page-title', tabindex: '-1' }, 'Game Lab: the dilemma arena'),
-      h('p', { class: 'lead' }, 'Two players each choose to cooperate or defect, round after round. Who comes out ahead depends on one thing above all: the chance they meet again.')),
+      h('p', { class: 'lead' }, 'Two players each choose to cooperate or defect, round after round. Pick who plays and how likely they are to meet again; everything below replays by itself. ', h('a', { href: '#/what-if' }, 'Want the real thing? Try it on Russia and Ukraine.'))),
     h('p', { class: 'g-badge' }, h('span', { 'aria-hidden': 'true' }, '\u25B2 '), 'SIMULATION ONLY: teaching models, not evidence about any real country.'),
-    h('section', { class: 'panel', 'aria-labelledby': 'g-h1' }, h('h2', { id: 'g-h1' }, 'Pick two players'),
+    h('section', { class: 'panel g-setup', 'aria-label': 'Choose the players' },
       h('div', { class: 'g-picks' }, picker('a', 'Player A'), picker('b', 'Player B')),
       h('div', { class: 'g-sliders' },
         h('div', { class: 'field' }, h('label', { for: 'g-shadow' }, 'Chance of meeting again (the shadow of the future)'), shadow, shadowOut),
         h('div', { class: 'field' }, h('label', { for: 'g-mistakes' }, 'Mistakes (moves that slip by accident)'), mistakes, mistakeOut))),
-    h('section', { class: 'panel g-stage', 'aria-labelledby': 'g-h2' }, h('h2', { id: 'g-h2' }, 'The match'),
-      canvas, h('div', { class: 'g-legend-row', 'aria-hidden': 'true' }, h('span', null, h('i', { class: 'i-cyan' }), 'cooperate'), h('span', null, h('i', { class: 'i-mag' }), 'defect'), h('span', null, `payoffs: both cooperate ${DEFAULT_PAYOFFS.R} each, both defect ${DEFAULT_PAYOFFS.P} each, lone defector ${DEFAULT_PAYOFFS.T}, betrayed ${DEFAULT_PAYOFFS.S}`)),
-      h('div', { class: 'cta-row' }, playBtn, skipBtn, resetBtn, h('label', { class: 'g-speed', for: 'g-speed' }, 'Speed ', speedSel)), result, say,
-      h('details', null, h('summary', null, 'Show every round as a table'), h('div', { class: 'table-wrap', tabindex: '0' }, h('table', null, h('caption', null, 'Rounds of this match'), h('thead', null, h('tr', null, ['Round', 'A plays', 'B plays', 'A earns', 'B earns', 'A total', 'B total'].map((x) => h('th', { scope: 'col' }, x)))), rowsBody)))),
-    h('section', { class: 'panel', 'aria-labelledby': 'g-h3' }, h('h2', { id: 'g-h3' }, 'Now let them all compete'),
-      h('p', { class: 'muted' }, 'Seven strategies start in equal numbers. Each generation, strategies that score better grow and the rest shrink. Uses the same two sliders.'),
-      h('div', { class: 'cta-row' }, evoBtn), evoHost, evoText),
-    h('p', { class: 'muted small' }, 'Why this matters for real countries: ', h('a', { href: '#/ideas' }, 'the ideas behind the scoreboard'), '.'));
+    h('div', { class: 'g-main' },
+      h('section', { class: 'panel g-stage', 'aria-labelledby': 'g-h2' }, h('h2', { id: 'g-h2' }, 'The match'),
+        h('div', { class: 'g-controls' }, playBtn, skipBtn, resetBtn, h('label', { class: 'g-speed', for: 'g-speed' }, 'Speed ', speedSel)),
+        h('div', { class: 'g-board', 'aria-hidden': 'true' }, h('div', { class: 'g-side' }, nameA, scoreA), h('div', { class: 'g-mid' }, 'vs', roundOut), h('div', { class: 'g-side g-right' }, nameB, scoreB)),
+        canvas, h('div', { class: 'g-legend-row', 'aria-hidden': 'true' }, h('span', null, h('i', { class: 'i-cyan' }), 'cooperate'), h('span', null, h('i', { class: 'i-mag' }), 'defect'), h('span', null, `both cooperate ${DEFAULT_PAYOFFS.R} each \u00B7 both defect ${DEFAULT_PAYOFFS.P} each \u00B7 lone defector ${DEFAULT_PAYOFFS.T}, betrayed ${DEFAULT_PAYOFFS.S}`)),
+        verdict, result, say,
+        h('details', null, h('summary', null, 'Show every round as a table'), h('div', { class: 'table-wrap', tabindex: '0' }, h('table', null, h('caption', null, 'Rounds of this match'), h('thead', null, h('tr', null, ['Round', 'A plays', 'B plays', 'A earns', 'B earns', 'A total', 'B total'].map((x) => h('th', { scope: 'col' }, x)))), rowsBody)))),
+      h('section', { class: 'panel g-tour', 'aria-labelledby': 'g-h3' }, h('h2', { id: 'g-h3' }, 'Now let all seven compete'),
+        h('p', { class: 'muted' }, 'Equal numbers at the start. Each generation, strategies that score better grow and the rest shrink. Uses the same two sliders.'),
+        winner, evoHost, rank, evoText, h('div', { class: 'g-controls' }, evoBtn))),
+    h('p', { class: 'muted small' }, 'Why this matters for real countries: ', h('a', { href: '#/ideas' }, 'the ideas behind the scoreboard'), ' \u00B7 ', h('a', { href: '#/what-if' }, 'the what-if scenarios')));
   queueMicrotask(() => {
-    newMatch();
+    newMatch(); runEvolution();
     const ro = new ResizeObserver(resize); ro.observe(canvas);
-    last = performance.now(); raf = setInterval(() => tick(performance.now()), 30);
-    const stop = new MutationObserver(() => { if (!document.body.contains(canvas)) { clearInterval(raf); clearInterval(evoRaf); ro.disconnect(); stop.disconnect(); } });
+    last = performance.now(); loop = setInterval(() => tick(performance.now()), 30);
+    const stop = new MutationObserver(() => { if (!document.body.contains(canvas)) { clearInterval(loop); clearInterval(evoRaf); clearTimeout(evoDelay); ro.disconnect(); stop.disconnect(); } });
     stop.observe(document.body, { childList: true, subtree: true });
   });
   return page;

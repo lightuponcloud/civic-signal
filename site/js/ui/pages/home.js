@@ -20,6 +20,7 @@ const icon = (...paths) => svg('svg', { class: 'card-icon', viewBox: '0 0 32 32'
 const ICONS = {
   globe: () => icon('M16 3a13 13 0 1 0 0 26 13 13 0 0 0 0-26z', 'M3 16h26', 'M16 3c4 4 6 8.5 6 13s-2 9-6 13c-4-4-6-8.5-6-13s2-9 6-13z'),
   org: () => icon('M4 27h24', 'M6 27V13l10-7 10 7v14', 'M12 27v-8h8v8', 'M16 6v-3'),
+  whatif: () => icon('M5 26V12M12 26V6M19 26V16M26 26V9', 'M3 26h26'),
   play: () => icon('M5 9h22a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3z', 'M9 13v6M6 16h6', 'M21 14.5h.01M24 17.5h.01'),
 };
 
@@ -82,7 +83,8 @@ export async function render() {
       h('div', { class: 'cards' },
         h('article', { class: 'card' }, h('h3', null, ICONS.globe(), 'Check any country'), h('p', null, `Six plain scores for ${countries.length} countries, each with a tested projection for the next year. Click any point on a chart to see what it means.`), h('a', { class: 'btn btn-ghost', href: '#/world' }, 'Open the scoreboard')),
         h('article', { class: 'card' }, h('h3', null, ICONS.org(), 'Test the big alliances'), h('p', null, 'Do members of NATO, the EU or BRICS treat each other better than they treat everyone else? See the evidence, with its margin of error.'), h('a', { class: 'btn btn-ghost', href: '#/organizations' }, 'Compare organizations')),
-        h('article', { class: 'card' }, h('h3', null, ICONS.play(), 'Play the dilemma'), h('p', null, 'Why do rivals sometimes cooperate? Watch strategies compete and change the chance of meeting again to see when trust wins.'), h('a', { class: 'btn btn-ghost', href: '#/game-lab' }, 'Open the Game Lab')))),
+        h('article', { class: 'card' }, h('h3', null, ICONS.play(), 'Play the dilemma'), h('p', null, 'Why do rivals sometimes cooperate? Watch strategies compete and change the chance of meeting again to see when trust wins.'), h('a', { class: 'btn btn-ghost', href: '#/game-lab' }, 'Open the Game Lab')),
+        h('article', { class: 'card' }, h('h3', null, ICONS.whatif(), 'Ask \u201Cwhat if?\u201D'), h('p', null, 'Take Russia and Ukraine, or any other pair. See how each side has really reacted, then replay the next year if one side played tit-for-tat, forgave more, or never forgave.'), h('a', { class: 'btn btn-ghost', href: '#/what-if' }, 'Try a scenario')))),
     h('section', { class: 'panel band', 'aria-labelledby': 'h-idea' },
       h('div', null, h('h2', { id: 'h-idea' }, 'The idea in one line'), h('p', { class: 'big-quote' }, 'Cooperation survives when ', h('span', null, 'the future matters'), ': when forgiveness is real, promises become deeds, and leaders expect to meet again.')),
       h('div', null, h('p', null, 'Political scientists found this by running tournaments of strategies for the prisoner\u2019s dilemma. Civic Signal turns those findings into scores you can check for any country, so nobody has to take a politician\u2019s word for it.'),

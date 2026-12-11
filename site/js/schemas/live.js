@@ -64,3 +64,17 @@ export const SignalFile = s.object({
     article: s.object({ url: s.string({ pattern: /^https?:\/\/[^\s]{4,}$/, max: 800 }), title: s.text(1, 300), domain: s.text(1, 120), textSha256: s.string({ min: 64, max: 64 }) }),
   }), { max: 3000 }),
 });
+const side = s.object({ n: s.array(s.number({ int: true, min: 0 }), { min: 4, max: 4 }), c: s.array(s.number({ int: true, min: 0 }), { min: 4, max: 4 }), m: s.number({ min: 0, max: 1 }) });
+const calib = s.nullable(s.object({
+  from: s.date(), weeks: s.number({ int: true, min: 1 }), transitions: s.number({ int: true, min: 1 }), observed: s.array(s.number({ min: 0, max: 1 }), { min: 4, max: 4 }),
+  last: s.object({ state: s.number({ int: true, min: 0, max: 3 }), weekEnd: s.date() }), sideA: side, sideB: side, tone: s.number(),
+}));
+export const DyadFile = s.object({
+  meta: s.object({ to: s.date(), recentWeeks: s.number({ int: true, min: 1 }), states: s.array(s.string({ min: 2, max: 2 }), { min: 4, max: 4 }), note: s.text(1, 500) }),
+  pairs: s.array(s.object({ a: s.string({ min: 3, max: 3 }), b: s.string({ min: 3, max: 3 }), recent: calib, all: calib }), { min: 1, max: 3000 }),
+}, (v, _p, _i, fail) => {
+  for (const [i, pr] of v.pairs.entries()) for (const k of ['recent', 'all']) {
+    const c = pr[k]; if (!c) continue;
+    for (const sd of ['sideA', 'sideB']) c[sd].c.forEach((x, j) => { if (x > c[sd].n[j]) fail(['pairs', i, k, sd], 'cooperations cannot exceed observations'); });
+  }
+});

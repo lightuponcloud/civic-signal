@@ -33,6 +33,9 @@ NET_NODES = 36
 # Codes in the event data that are broad groupings, not countries. They are left out of every country list.
 EXCLUDE = {"AFR", "WST"}
 NET_MIN_EVENTS = 300
+DYAD_WEEKS = 156
+DYAD_MIN_WEEKS = 60
+DYAD_MIN_TRANSITIONS = 50
 EPOCH = np.datetime64("1970-01-01")
 
 NAMES = {
@@ -269,6 +272,43 @@ def main():
             tone_bef = ((gs[a_, b_, p0_:p1_ + 1].sum() + gs[b_, a_, p0_:p1_ + 1].sum()) / n_bef) if n_bef >= NET_MIN_EVENTS else None
             edges.append({"a": str(top[a_]), "b": str(top[b_]), "tone": r3(tone_now), "toneYearAgo": r3(tone_bef), "events": int(n_now)})
     network = {"windowEnd": dates[-1], "nodes": [str(top[c]) for c in net_idx], "edges": edges}
+
+    # Memory-one behaviour of each side in every busy pair: how often a side cooperates in week t given what both sides did in week t-1.
+    # Two calibration windows: the last three years (most relevant, but sparse) and the whole record (more weeks, older behavior).
+    def memory_one(a_, b_, t0, t1):
+        ga, gb = G[a_, b_, t0:t1 + 1], G[b_, a_, t0:t1 + 1]
+        ok = np.isfinite(ga) & np.isfinite(gb)
+        if ok.sum() < DYAD_MIN_WEEKS:
+            return None
+        ca, cb = (ga > 0).astype(int), (gb > 0).astype(int)
+        both = ok[:-1] & ok[1:]
+        if both.sum() < DYAD_MIN_TRANSITIONS:
+            return None
+        sa_prev = ((1 - ca) * 2 + (1 - cb))[:-1][both]   # (own, other) as seen by a: 0 CC, 1 CD, 2 DC, 3 DD
+        sb_prev = ((1 - cb) * 2 + (1 - ca))[:-1][both]
+        na = np.bincount(sa_prev, minlength=4); ncoop_a = np.bincount(sa_prev, weights=ca[1:][both], minlength=4)
+        nb = np.bincount(sb_prev, minlength=4); ncoop_b = np.bincount(sb_prev, weights=cb[1:][both], minlength=4)
+        joint = ((1 - ca) * 2 + (1 - cb))[ok]
+        share = np.bincount(joint, minlength=4) / max(len(joint), 1)
+        last = int(np.nonzero(ok)[0][-1])
+        return {"from": iso(d0 + 7 * t0 + 6), "weeks": int(ok.sum()), "transitions": int(both.sum()), "observed": [r3(x) for x in share],
+                "last": {"state": int(joint[-1]), "weekEnd": iso(d0 + 7 * (t0 + last) + 6)},
+                "sideA": {"n": [int(x) for x in na], "c": [int(x) for x in ncoop_a], "m": r3(ca[ok].mean())},
+                "sideB": {"n": [int(x) for x in nb], "c": [int(x) for x in ncoop_b], "m": r3(cb[ok].mean())},
+                "tone": r3(((ga[ok] + gb[ok]) / 2).mean())}
+    t1m = ends[-1]
+    pair_rows = []
+    for ai, a_ in enumerate(net_idx):
+        for b_ in net_idx[ai + 1:]:
+            rec, full = memory_one(a_, b_, t1m - DYAD_WEEKS + 1, t1m), memory_one(a_, b_, 0, t1m)
+            if rec is None and full is None:
+                continue
+            pair_rows.append({"a": str(top[a_]), "b": str(top[b_]), "recent": rec, "all": full})
+    dyads = {"meta": {"to": dates[-1], "recentWeeks": DYAD_WEEKS, "states": ["CC", "CD", "DC", "DD"],
+                      "note": "State = (this side, the other side) in the previous week, C = cooperative (mean Goldstein score above zero), D otherwise. c/n = how often this side cooperated the next week."}, "pairs": pair_rows}
+    with open(os.path.join(out_dir, "dyads.json"), "w", encoding="utf-8") as f:
+        json.dump(dyads, f, separators=(",", ":"))
+    print("dyads:", len(pair_rows), "pairs")
     result = {
         "meta": {"generatedAtUtc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "source": "GDELT 1.0 daily event files (machine-coded news events)",
                  "dataFrom": iso(d0), "dataTo": iso(d1), "windowWeeks": WINDOW, "stepWeeks": STEP, "countriesAnalysed": int(M), "dataGaps": gaps,

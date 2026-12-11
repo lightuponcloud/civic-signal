@@ -53,6 +53,14 @@ def main():
     for key, b in k["world"].items():
         if sum(v is not None for v in b["series"]) < n * 0.9:
             fail(f"world series {key} has too many gaps")
+    dy = json.load(open(os.path.join(a.dir, "dyads.json"), encoding="utf-8"))
+    if len(dy["pairs"]) < 50:
+        fail("too few country pairs in dyads.json")
+    for pr in dy["pairs"]:
+        for k in ("recent", "all"):
+            c = pr[k]
+            if c and any(x > y for sd in ("sideA", "sideB") for x, y in zip(c[sd]["c"], c[sd]["n"])):
+                fail(f"{pr['a']}-{pr['b']}: more cooperations than observations")
     o = json.load(open(os.path.join(a.dir, "orgs.json"), encoding="utf-8"))
     if len(o["organizations"]) < 5:
         fail("too few organizations")
