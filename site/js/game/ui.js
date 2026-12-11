@@ -1,16 +1,22 @@
-// Game Lab: a small animated arena for the prisoner's dilemma. Two players choose to cooperate or defect, round after round.
-// Everything runs by itself: choose a player or slide the chance of meeting again and the match replays at once, and a tournament of all
-// strategies runs beside it. Simulation only: nothing here is evidence about any real country. Imports only game modules and the generic DOM helpers.
+// Game Lab: seven strategies meet again and again, and the page shows what happens, graphics first.
+//   1. Who takes over: a population of the seven strategies, generation by generation (the line race plays by itself on load).
+//   2. The winner against every rival: 1,000 rounds against each strategy, who cooperated when, and how the scores built up.
+//   3. Peace or feud: how much of the time each strategy spends in lasting cooperation and in mutual defection.
+// Every number comes from engine.js (playMatch, runField, evolve). Simulation only: nothing here is evidence about any real country.
+// Imports only game modules and the generic DOM helpers.
 import { h, svg } from '../ui/dom.js';
-import { STRATEGIES, DEFAULT_PAYOFFS, defaultScenario, playMatch, expectedMatrix, evolve, summarizeRun } from './engine.js';
+import { STRATEGIES, DEFAULT_PAYOFFS, runField, evolve } from './engine.js';
 
 const reduced = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+const IDS = STRATEGIES.map((s) => s.id);
 const SHORT = { always_cooperate: 'Always cooperate', always_defect: 'Always defect', tit_for_tat: 'Tit-for-tat', generous_tit_for_tat: 'Generous tit-for-tat', grim_trigger: 'Grim trigger', win_stay_lose_shift: 'Win-stay, lose-shift', random: 'Random' };
 const BLURB = {
   always_cooperate: 'Always plays nice, whatever happens.', always_defect: 'Always takes the quick win.', tit_for_tat: 'Starts nice, then copies the other side.',
-  generous_tit_for_tat: 'Like tit-for-tat, but sometimes forgives.', grim_trigger: 'Nice until betrayed once, then never again.', win_stay_lose_shift: 'Repeats what worked, switches what did not.', random: 'Flips a coin every round.',
+  generous_tit_for_tat: 'Like tit-for-tat, but sometimes forgives.', grim_trigger: 'Nice until betrayed once, then never again.',
+  win_stay_lose_shift: 'Keeps a move that paid, switches after one that did not.', random: 'Flips a coin every round.',
 };
 const COLORS = ['#5ce1ff', '#ff6fb1', '#ffc861', '#7cf2b0', '#b9a3ff', '#ff9d5c', '#9fb4ff'];
+const COOP = '#5ce1ff', DEFECT = '#ff6fb1', ONESIDED = '#ffc861';
 const ICON = {
   always_cooperate: 'M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 11c0 5.5-7 10-7 10z',
   always_defect: 'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z',
@@ -20,252 +26,242 @@ const ICON = {
   win_stay_lose_shift: 'M20 8a8 8 0 0 0-14-3M4 4v4h4M4 16a8 8 0 0 0 14 3M20 20v-4h-4',
   random: 'M5 5h14v14H5zM9 9h.01M15 15h.01M9 15h.01M15 9h.01M12 12h.01',
 };
-const icon = (id) => svg('svg', { class: 'g-icon', viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }, svg('path', { d: ICON[id] }));
-const clamp01 = (x) => Math.max(0, Math.min(1, x));
-const ease = (x) => 1 - Math.pow(1 - x, 3);
+const svgIcon = (d, cls) => svg('svg', { class: cls, viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }, svg('path', { d }));
+const icon = (id) => svgIcon(ICON[id], 'g-icon');
+const CROWN = 'M3 8l4 4 5-7 5 7 4-4-2 11H5z';
+
+// How long every match runs, how often it is repeated, and how long the population contest lasts.
+const ROUNDS = 1000, SAMPLES = 12, GENERATIONS = 120, NEWCOMERS = 0.01, PLAY_MS = 5200;
+// "Mistakes": the share of moves that go wrong by accident (a misread signal, an incident), for both sides.
+const WORLDS = [
+  { id: 'calm', label: 'No mistakes', noise: 0, path: 'M3 12h18' },
+  { id: 'rare', label: 'Rare mistakes', noise: 0.02, path: 'M3 14h7l2-8 2 8h7' },
+  { id: 'often', label: 'Frequent mistakes', noise: 0.05, path: 'M3 13l3-7 3 12 3-12 3 12 3-7h3' },
+];
+
+const pct = (x) => Math.round(x * 100);
+const list = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+const cache = new Map();   // one long contest per world, computed once (the same inputs always give the same result)
+function contest(world) {
+  if (cache.has(world.id)) return cache.get(world.id);
+  const field = runField(IDS, { rounds: ROUNDS, executionNoise: world.noise, samples: SAMPLES });
+  const hist = evolve(field.matrix, GENERATIONS, null, NEWCOMERS);
+  const fin = hist[GENERATIONS];
+  const order = IDS.map((_, i) => i).sort((a, b) => fin[b] - fin[a]);
+  const out = { field, hist, order, champion: order[0], clear: fin[order[0]] >= 1.5 * fin[order[1]] };
+  cache.set(world.id, out);
+  return out;
+}
 
 export function render() {
-  const st = { a: 'tit_for_tat', b: 'always_defect', shadow: 0.9, mistakes: 0, seed: 7, run: null, k: 0, t: 0, playing: false, speed: 1 };
+  const st = { world: 1, hero: null, g: 0, playing: false };
+  let cur = null;
   const say = h('div', { class: 'visually-hidden', 'aria-live': 'polite' });
-  const nameA = h('span', { class: 'g-name' }), nameB = h('span', { class: 'g-name' });
-  const scoreA = h('span', { class: 'g-score g-sa' }, '0'), scoreB = h('span', { class: 'g-score g-sb' }, '0');
-  const roundOut = h('span', { class: 'g-round' });
-  const verdict = h('p', { class: 'g-verdict' }, 'Starting the match\u2026');
-  const result = h('p', { class: 'g-result' });
-  const canvas = h('canvas', { class: 'g-canvas', role: 'img', 'aria-label': 'Arena: two players choose to cooperate or defect each round. The scores above and the table below give the exact rounds.' });
-  const ctx = canvas.getContext('2d');
-  const playBtn = h('button', { class: 'btn', type: 'button' }, '\u275A\u275A Pause');
-  const resetBtn = h('button', { class: 'btn btn-ghost', type: 'button' }, 'New match');
-  const skipBtn = h('button', { class: 'btn btn-ghost', type: 'button' }, 'Show result');
-  const speedSel = h('select', { id: 'g-speed', 'aria-label': 'Speed' }, [['1', 'Normal'], ['3', 'Fast'], ['10', 'Very fast']].map(([v, l]) => h('option', { value: v }, l)));
-  const shadowOut = h('output', { for: 'g-shadow', class: 'g-out' }), mistakeOut = h('output', { for: 'g-mistakes', class: 'g-out' });
-  const shadow = h('input', { id: 'g-shadow', type: 'range', min: '0', max: '95', step: '5', value: '90' });
-  const mistakes = h('input', { id: 'g-mistakes', type: 'range', min: '0', max: '10', step: '1', value: '0' });
-  const rowsBody = h('tbody');
 
-  // ---- strategy pickers ----
-  const pickers = {};
-  function picker(which, title) {
-    const group = h('div', { class: 'g-chips', role: 'group', 'aria-label': title });
-    const refresh = () => group.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === st[which])));
-    for (const s of STRATEGIES) group.append(h('button', { type: 'button', class: 'g-chip', 'data-id': s.id, 'aria-pressed': String(st[which] === s.id), title: BLURB[s.id], onclick: () => { st[which] = s.id; refresh(); newMatch(); } }, icon(s.id), h('span', null, SHORT[s.id])));
-    pickers[which] = refresh;
-    return h('div', { class: 'g-pick' }, h('h2', null, title), group);
-  }
+  // ---- world switch (mistakes) ----
+  const worldBtns = WORLDS.map((w, i) => h('button', { type: 'button', 'aria-pressed': String(i === st.world), 'data-world': w.id, onclick: () => setWorld(i) },
+    svgIcon(w.path, 'g-wicon'), h('span', null, w.label)));
+  const worldGroup = h('div', { class: 'g-seg', role: 'group', 'aria-label': 'How often a move goes wrong by accident' }, worldBtns);
 
-  // ---- match ----
-  const expectedRounds = () => 1 / (1 - st.shadow);
-  function updateScores() {
-    const n = st.run.rounds.length, done = st.k >= n ? n : st.k;
-    scoreA.textContent = String(done ? st.run.rounds[done - 1].cumulativeA : 0); scoreB.textContent = String(done ? st.run.rounds[done - 1].cumulativeB : 0);
-    roundOut.textContent = st.k >= n ? `after ${n} round${n === 1 ? '' : 's'}` : `round ${Math.min(done + 1, n)} of ${n}`;
-  }
-  function newMatch() {
-    st.seed = (st.seed * 1103515245 + 12345) >>> 0;
-    st.run = playMatch(defaultScenario({ strategyA: st.a, strategyB: st.b, continuationProbability: st.shadow, executionNoise: st.mistakes, rounds: 200, seed: st.seed }), { now: '1970-01-01T00:00:00Z' });
-    st.k = 0; st.t = 0; st.playing = !reduced(); playBtn.textContent = st.playing ? '\u275A\u275A Pause' : '\u25B6 Play';
-    nameA.textContent = SHORT[st.a]; nameB.textContent = SHORT[st.b];
-    verdict.textContent = 'Playing\u2026'; result.textContent = '';
-    fillTable(); updateScores(); draw();
-    if (reduced()) finish();
-  }
-  function fillTable() {
-    rowsBody.replaceChildren(...st.run.rounds.map((r) => h('tr', null, h('td', null, String(r.round)), h('td', null, r.actualA === 'C' ? 'cooperate' : 'defect'), h('td', null, r.actualB === 'C' ? 'cooperate' : 'defect'), h('td', null, String(r.payoffA)), h('td', null, String(r.payoffB)), h('td', null, String(r.cumulativeA)), h('td', null, String(r.cumulativeB)))));
-  }
-  function finish() {
-    st.k = st.run.rounds.length; st.t = 1; st.playing = false; playBtn.textContent = '\u25B6 Play again'; draw(); updateScores();
-    const sm = summarizeRun(st.run), n = sm.rounds, A = st.run.totals.A, B = st.run.totals.B;
-    const ideal = n * 2 * DEFAULT_PAYOFFS.R, got = A + B;
-    const lead = A === B ? 'A tie.' : `${SHORT[A > B ? st.a : st.b]} wins by ${Math.abs(A - B)}.`;
-    verdict.replaceChildren(h('strong', null, lead), ` Together they earned ${got} of the ${ideal} they could have shared by cooperating every round (${Math.round((got / ideal) * 100)}%).`);
-    const why = sm.mutualCooperation > n / 2 ? 'Most rounds were mutual cooperation, which pays both sides steadily.' : sm.mutualDefection > n / 2 ? 'Most rounds were mutual defection: both sides were stuck taking the small payoff.' : 'The match mixed cooperation and defection.';
-    const pureDefector = st.a === 'always_defect' || st.b === 'always_defect';
-    const tip = st.shadow < 0.35 ? 'With so little chance of meeting again, grabbing the quick win is tempting.'
-      : sm.mutualCooperation > n / 2 ? 'Both sides kept cooperating, which pays more over many rounds than trading betrayals.'
-        : pureDefector && st.shadow > 0.6 ? 'A pure defector can win a single match by a little, yet it loses ground when it keeps meeting reciprocators: see the tournament.' : '';
-    result.textContent = `${why} ${tip}`.trim();
-    say.textContent = `${lead} ${SHORT[st.a]} ${A}, ${SHORT[st.b]} ${B}.`;
-  }
-  playBtn.addEventListener('click', () => {
-    if (st.k >= st.run.rounds.length) newMatch();
-    else { st.playing = !st.playing; playBtn.textContent = st.playing ? '\u275A\u275A Pause' : '\u25B6 Play'; if (reduced() && st.playing) finish(); }
+  // ---- 1. who takes over ----
+  const W = 900, H = 330, ml = 44, mr = 16, mt = 14, mb = 30;
+  const sx = (g) => ml + (g / GENERATIONS) * (W - ml - mr), sy = (v) => H - mb - v * (H - mb - mt);
+  const evoSvg = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'g-evo', role: 'img', 'aria-label': `Share of a population held by each of seven strategies over ${GENERATIONS} generations. The ranking beside the chart gives the exact shares.` });
+  for (const v of [0, 0.25, 0.5, 0.75, 1]) evoSvg.append(svg('line', { x1: ml, x2: W - mr, y1: sy(v), y2: sy(v), class: 'kc-grid' }), svg('text', { x: ml - 8, y: sy(v) + 4, class: 'kc-label', 'text-anchor': 'end' }, `${v * 100}%`));
+  for (const g of [0, 30, 60, 90, 120]) evoSvg.append(svg('text', { x: sx(g), y: H - 8, class: 'kc-label', 'text-anchor': g === 0 ? 'start' : g === GENERATIONS ? 'end' : 'middle' }, g === GENERATIONS ? `${g} generations` : String(g)));
+  const cursor = svg('line', { y1: mt, y2: H - mb, class: 'g-cursor' });
+  const lines = IDS.map((_, i) => svg('path', { class: 'g-line', stroke: COLORS[i] }));
+  const dots = IDS.map((_, i) => svg('circle', { class: 'g-dot', r: 5, fill: COLORS[i] }));
+  evoSvg.append(cursor, ...lines, ...dots);
+  const rankRows = IDS.map((id, i) => {
+    const bar = svg('rect', { class: 'g-rank-fill', height: 8, fill: COLORS[i], width: 0 });
+    const val = h('strong', null, '');
+    const li = h('li', { 'data-id': id }, h('span', { class: 'g-rank-icon' }, icon(id), svgIcon(CROWN, 'g-crown')), h('span', { class: 'g-rank-name' }, SHORT[id], h('span', { class: 'visually-hidden g-win-word' })),
+      svg('svg', { class: 'g-rank-bar', viewBox: '0 0 100 8', preserveAspectRatio: 'none', 'aria-hidden': 'true' }, svg('rect', { class: 'g-rank-track', width: 100, height: 8 }), bar), val);
+    return { id, i, li, bar, val };
   });
-  resetBtn.addEventListener('click', newMatch);
-  skipBtn.addEventListener('click', finish);
-  speedSel.addEventListener('change', () => { st.speed = +speedSel.value; });
-  const sync = () => {
-    st.shadow = +shadow.value / 100; st.mistakes = +mistakes.value / 100;
-    shadowOut.textContent = `${shadow.value}% \u2192 about ${expectedRounds().toFixed(expectedRounds() < 10 ? 1 : 0)} rounds on average`;
-    mistakeOut.textContent = `${mistakes.value}% of moves slip`;
-    shadow.setAttribute('aria-valuetext', shadowOut.textContent); mistakes.setAttribute('aria-valuetext', mistakeOut.textContent);
-  };
-  let evoDelay = 0, pairingsRan = false;
-  const onSlider = () => { sync(); newMatch(); clearTimeout(evoDelay); evoDelay = setTimeout(() => { runEvolution(); if (pairingsRan) runPairings(); }, 450); };
-  shadow.addEventListener('input', onSlider); mistakes.addEventListener('input', onSlider);
+  const rankList = h('ol', { class: 'g-rank', 'aria-label': 'Share of the population now' }, rankRows.map((r) => r.li));
+  const playBtn = h('button', { class: 'g-round-btn', type: 'button' });
+  const gen = h('input', { id: 'g-gen', type: 'range', min: '0', max: String(GENERATIONS), step: '1', value: '0', 'aria-label': 'Generation' });
+  const genOut = h('output', { for: 'g-gen', class: 'g-out' });
+  const evoTake = h('p', { class: 'g-take' });
 
-  // ---- arena drawing ----
-  let W = 0, H = 0;
-  function resize() {
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    W = canvas.clientWidth; H = canvas.clientHeight; canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); draw();
-  }
-  function orb(x, y, r, coop, glow = 1) {
-    const g = ctx.createRadialGradient(x, y, 0, x, y, r * 2.6);
-    g.addColorStop(0, coop ? `rgba(92,225,255,${0.7 * glow})` : `rgba(255,111,177,${0.7 * glow})`); g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 2.6, 0, 6.283); ctx.fill();
-    ctx.fillStyle = coop ? '#bff4ff' : '#ffc4df'; ctx.beginPath();
-    if (coop) ctx.arc(x, y, r, 0, 6.283);
-    else for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.283, rr = i % 2 ? r * 0.62 : r * 1.25; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
-    ctx.closePath(); ctx.fill();
-  }
-  function draw() {
-    if (!W || !st.run) return;
-    ctx.clearRect(0, 0, W, H);
-    const ax = W * 0.12, bx = W * 0.88, cy = H * 0.46, cx = W / 2, R0 = Math.min(W * 0.5, H * 1.4) * 0.12;
-    const rounds = st.run.rounds, n = rounds.length, k = Math.min(st.k, n - 1), cur = rounds[k], finished = st.k >= n;
-    ctx.strokeStyle = 'rgba(110,190,255,.25)'; ctx.setLineDash([4, 8]); ctx.beginPath(); ctx.moveTo(cx, H * 0.06); ctx.lineTo(cx, H * 0.78); ctx.stroke(); ctx.setLineDash([]);
-    [[ax, st.a, '#5ce1ff', 'A'], [bx, st.b, '#ffc861', 'B']].forEach(([x, id, col, who]) => {
-      ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, cy, R0 * 1.25, 0, 6.283); ctx.stroke();
-      ctx.fillStyle = 'rgba(8,17,29,.9)'; ctx.beginPath(); ctx.arc(x, cy, R0 * 1.2, 0, 6.283); ctx.fill();
-      ctx.fillStyle = col; ctx.font = `700 ${Math.max(14, R0 * 0.8)}px ui-monospace, Consolas, monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(who, x, cy);
-      ctx.font = `600 ${Math.max(11, Math.min(15, W / 48))}px system-ui, sans-serif`; ctx.fillStyle = '#eaf2fc'; ctx.textBaseline = 'alphabetic'; ctx.fillText(SHORT[id], x, cy - R0 * 1.55);
+  // ---- 2. the winner against every rival ----
+  const chips = h('div', { class: 'g-chips', role: 'group', 'aria-label': 'Strategy to compare with all the others' });
+  const chipBtns = IDS.map((id) => h('button', { type: 'button', class: 'g-chip', 'data-id': id, title: BLURB[id], 'aria-pressed': 'false', onclick: () => { if (!cur) return; st.hero = id; drawDuels(); refreshChips(); } },
+    icon(id), h('span', null, SHORT[id]), svgIcon(CROWN, 'g-crown'), h('span', { class: 'visually-hidden g-win-word' })));
+  chips.append(...chipBtns);
+  const duelBody = h('tbody');
+  const duelTake = h('p', { class: 'g-take' });
+
+  // ---- 3. peace or feud ----
+  const feudList = h('ol', { class: 'g-bars', 'aria-label': 'Share of rounds each strategy spends in peace, in one-sided play and in feud' });
+  const feudTake = h('p', { class: 'g-take' });
+
+  const heroId = () => st.hero ?? IDS[cur.champion];
+  function refreshChips() {
+    chipBtns.forEach((b) => {
+      const id = b.dataset.id, win = id === IDS[cur.champion];
+      b.setAttribute('aria-pressed', String(id === heroId()));
+      b.classList.toggle('is-win', win && cur.clear);
+      b.querySelector('.g-win-word').textContent = win && cur.clear ? ' (winner of the contest above)' : '';
     });
-    if (!finished || st.t > 0) {
-      const t = finished ? 1 : st.t, travel = ease(clamp01(t / 0.45)), impact = clamp01((t - 0.45) / 0.3), after = clamp01((t - 0.55) / 0.45);
-      const coopA = cur.actualA === 'C', coopB = cur.actualB === 'C';
-      const xa = ax + (cx - 40 - ax) * travel, xb = bx - (bx - cx - 40) * travel;
-      if (!finished && t < 0.6) { orb(xa, cy, R0 * 0.55, coopA); orb(xb, cy, R0 * 0.55, coopB); }
-      if (impact > 0 && !finished) {
-        const both = coopA && coopB, none = !coopA && !coopB;
-        ctx.lineWidth = 3; ctx.strokeStyle = both ? `rgba(92,225,255,${1 - impact})` : none ? `rgba(255,111,177,${1 - impact})` : `rgba(255,200,97,${1 - impact})`;
-        ctx.beginPath(); ctx.arc(cx, cy, 10 + impact * R0 * 3, 0, 6.283); ctx.stroke();
-      }
-      if (after > 0 && !finished) {
-        ctx.font = `800 ${Math.max(18, R0 * 0.95)}px ui-monospace, Consolas, monospace`; ctx.textAlign = 'center';
-        [[ax, cur.payoffA], [bx, cur.payoffB]].forEach(([x, p]) => {
-          ctx.fillStyle = p >= 5 ? `rgba(255,200,97,${1 - after * 0.6})` : p >= 3 ? `rgba(124,242,176,${1 - after * 0.6})` : p >= 1 ? `rgba(255,111,177,${1 - after * 0.6})` : `rgba(169,187,208,${1 - after * 0.6})`;
-          ctx.fillText(`+${p}`, x, cy + R0 * 2.4 - after * 18);
-        });
-      }
-    }
-    // history strip: one pip per finished round, cyan = cooperate, magenta = defect (top row A, bottom row B)
-    const done = finished ? n : st.k, pip = Math.min(12, (W - 40) / Math.max(n, 1)), x0 = 20, shown = Math.min(done, Math.floor((W - 40) / pip));
-    for (let i = 0; i < shown; i++) {
-      const r = rounds[done - shown + i], rr = Math.max(1.8, pip * 0.34);
-      ctx.fillStyle = r.actualA === 'C' ? '#5ce1ff' : '#ff6fb1'; ctx.beginPath(); ctx.arc(x0 + i * pip + pip / 2, H * 0.86, rr, 0, 6.283); ctx.fill();
-      ctx.fillStyle = r.actualB === 'C' ? '#5ce1ff' : '#ff6fb1'; ctx.beginPath(); ctx.arc(x0 + i * pip + pip / 2, H * 0.86 + Math.max(8, pip * 0.85), rr, 0, 6.283); ctx.fill();
-    }
-  }
-  let last = 0, loop = 0;
-  function tick(now) {
-    const dt = Math.min(64, now - last); last = now;
-    if (st.playing && st.run) {
-      st.t += (dt / 900) * st.speed;
-      while (st.t >= 1 && st.k < st.run.rounds.length) { st.k++; st.t -= 1; }
-      updateScores();
-      if (st.k >= st.run.rounds.length) finish(); else draw();
-    }
   }
 
-  // ---- tournament ----
-  const evoHost = h('div', { class: 'g-evo-chart' });
-  const winner = h('p', { class: 'g-winner' }, 'Running the tournament\u2026');
-  const evoText = h('p', { class: 'g-result' });
-  const rank = h('ul', { class: 'g-rank' });
-  const evoBtn = h('button', { class: 'btn btn-ghost', type: 'button' }, 'Run it again');
-  let evoRaf = 0;
-  function runEvolution() {
-    clearInterval(evoRaf);
-    const ids = STRATEGIES.map((s) => s.id);
-    const hist = evolve(expectedMatrix(ids, { continuationProbability: st.shadow, executionNoise: st.mistakes, samples: 16 }), 70);
-    const w = 900, hgt = 300, ml = 44, mb = 28, gens = hist.length - 1;
-    const sx = (g) => ml + (g / gens) * (w - ml - 10), sy = (v) => hgt - mb - v * (hgt - mb - 12);
-    const root = svg('svg', { viewBox: `0 0 ${w} ${hgt}`, class: 'g-evo', role: 'img', 'aria-label': 'Share of the population held by each strategy over 70 generations' });
-    const paths = ids.map((id, i) => { const p = svg('path', { fill: COLORS[i], 'fill-opacity': '0.8', stroke: '#04070d', 'stroke-width': '1' }); root.append(p); return p; });
-    [0, 0.5, 1].forEach((v) => root.append(svg('text', { x: ml - 8, y: sy(v) + 4, class: 'kc-label', 'text-anchor': 'end' }, `${v * 100}%`), svg('line', { x1: ml, x2: w - 10, y1: sy(v), y2: sy(v), class: 'kc-grid' })));
-    root.append(svg('text', { x: ml, y: hgt - 6, class: 'kc-label' }, 'generation 0'), svg('text', { x: w - 10, y: hgt - 6, class: 'kc-label', 'text-anchor': 'end' }, `generation ${gens}`));
-    const render = (upto) => {
-      for (let i = 0; i < ids.length; i++) {
-        let top = '', bot = '';
-        for (let g = 0; g <= upto; g++) {
-          const below = hist[g].slice(0, i).reduce((a, b) => a + b, 0), up = below + hist[g][i];
-          top += `${g ? 'L' : 'M'}${sx(g).toFixed(1)},${sy(up).toFixed(1)}`; bot = `L${sx(g).toFixed(1)},${sy(below).toFixed(1)}` + bot;
-        }
-        paths[i].setAttribute('d', top + bot + 'Z');
-      }
-    };
-    const fin = hist[gens];
-    const order = ids.map((id, i) => ({ id, share: fin[i], c: COLORS[i] })).sort((x, y) => y.share - x.share);
-    rank.replaceChildren(...order.map((o) => h('li', null, svg('svg', { class: 'g-sw', viewBox: '0 0 10 10', width: '12', height: '12', 'aria-hidden': 'true' }, svg('rect', { width: '10', height: '10', rx: '2', fill: o.c })),
-      h('span', { class: 'g-rank-name' }, SHORT[o.id]), svg('svg', { class: 'g-rank-bar', viewBox: '0 0 100 8', preserveAspectRatio: 'none', 'aria-hidden': 'true' }, svg('rect', { width: 100, height: 8, fill: 'rgba(110,190,255,.12)' }), svg('rect', { width: Math.max(0.6, o.share * 100), height: 8, fill: o.c })), h('strong', null, `${Math.round(o.share * 100)}%`))));
-    evoHost.replaceChildren(root);
-    const coop = ['tit_for_tat', 'generous_tit_for_tat', 'win_stay_lose_shift', 'grim_trigger', 'always_cooperate'].reduce((a, id) => a + fin[ids.indexOf(id)], 0), dfs = fin[ids.indexOf('always_defect')];
-    winner.replaceChildren(h('strong', null, `${SHORT[order[0].id]} ${order[0].share >= 0.5 ? 'takes over' : 'leads'}`), ` with ${Math.round(order[0].share * 100)}% of the population after ${gens} generations.`);
-    evoText.textContent = `Strategies that cooperate first hold ${Math.round(coop * 100)}% and Always defect holds ${Math.round(dfs * 100)}%. ${st.shadow < 0.35 ? 'With so little chance of meeting again, defection tends to win.' : st.shadow > 0.8 ? 'With a long shadow of the future, reciprocal strategies tend to take over.' : 'Slide the chance of meeting again to the extremes to see it flip.'}`;
-    if (reduced()) { render(gens); return; }
-    const t0 = performance.now();
-    evoRaf = setInterval(() => { const p = clamp01((performance.now() - t0) / 3600); render(Math.round(p * gens)); if (p >= 1) clearInterval(evoRaf); }, 30);
-  }
-  evoBtn.addEventListener('click', runEvolution);
-
-  // ---- every pairing at once: a compact league table, no animation ----
-  const pairHost = h('div', { class: 'g-pairs-host' });
-  const pairHead = h('p', { class: 'g-winner' }, 'Press the button to play every strategy against every other, all at once.');
-  const pairBtn = h('button', { class: 'btn', type: 'button' }, 'Run all 49 pairings');
-  function runPairings() {
-    pairingsRan = true;
-    const ids = STRATEGIES.map((s) => s.id);
-    const m = expectedMatrix(ids, { continuationProbability: st.shadow, executionNoise: st.mistakes, samples: 24, seed: 3 });   // m[i][j]: average score per round of i against j
-    const avg = m.map((row) => row.reduce((a, b) => a + b, 0) / row.length);
-    const wins = m.map((row, i) => row.filter((v, j) => j !== i && v > m[j][i] + 0.005).length);
-    const byAvg = ids.map((_, i) => i).sort((x, y) => avg[y] - avg[x]), byWins = ids.map((_, i) => i).sort((x, y) => wins[y] - wins[x] || avg[y] - avg[x]);
-    const heat = (v) => `g-h${Math.min(4, Math.floor(v))}`;
-    const cells = (i) => ids.map((_, j) => {
-      const win = i !== j && m[i][j] > m[j][i] + 0.005, lose = i !== j && m[i][j] < m[j][i] - 0.005;
-      return h('td', { class: `g-pcell ${heat(m[i][j])}` }, h('button', { type: 'button', class: win ? 'g-win' : '', 'aria-label': `${SHORT[ids[i]]} against ${SHORT[ids[j]]}: ${m[i][j].toFixed(2)} per round${win ? ', wins this pairing' : lose ? ', loses this pairing' : ''}. Press to watch this match.`,
-        onclick: () => { st.a = ids[i]; st.b = ids[j]; pickers.a?.(); pickers.b?.(); newMatch(); document.getElementById('g-h2')?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }); } }, m[i][j].toFixed(2), win ? h('span', { 'aria-hidden': 'true' }, ' \u25B2') : null));
+  // ---- drawing 1: the race ----
+  function drawEvo(g) {
+    const hist = cur.hist, x = sx(g);
+    IDS.forEach((_, i) => {
+      let d = '';
+      for (let k = 0; k <= g; k++) d += `${k ? 'L' : 'M'}${sx(k).toFixed(1)},${sy(hist[k][i]).toFixed(1)}`;
+      lines[i].setAttribute('d', d); dots[i].setAttribute('cx', x.toFixed(1)); dots[i].setAttribute('cy', sy(hist[g][i]).toFixed(1));
     });
-    const table = h('div', { class: 'table-wrap', tabindex: '0' }, h('table', { class: 'g-ptable' },
-      h('caption', null, `Average score per round of the row strategy against the column strategy (most possible 5, mutual cooperation 3, mutual defection 1). \u25B2 marks a pairing the row strategy wins. Chance of meeting again ${Math.round(st.shadow * 100)}%, mistakes ${Math.round(st.mistakes * 100)}%. Press a cell to watch that match.`),
-      h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Row vs column'), ids.map((id) => h('th', { scope: 'col' }, SHORT[id])), h('th', { scope: 'col' }, 'Average'), h('th', { scope: 'col' }, 'Pairings won'))),
-      h('tbody', null, ids.map((id, i) => h('tr', null, h('th', { scope: 'row' }, SHORT[id]), cells(i), h('td', { class: 'g-avg' }, avg[i].toFixed(2)), h('td', { class: 'g-avg' }, `${wins[i]} of ${ids.length - 1}`))))));
-    const best = byAvg[0], most = byWins[0];
-    pairHead.replaceChildren(h('strong', null, `${SHORT[ids[best]]} earns the most overall`), ` (${avg[best].toFixed(2)} per round). ${best === most ? `It also wins the most head-to-head pairings (${wins[most]} of ${ids.length - 1}).` : `But ${SHORT[ids[most]]} wins the most head-to-head pairings (${wins[most]} of ${ids.length - 1}) and averages only ${avg[most].toFixed(2)}: beating each rival one-on-one is not the same as doing best overall.`}`);
-    pairHost.replaceChildren(table);
-    say.textContent = pairHead.textContent;
+    cursor.setAttribute('x1', x.toFixed(1)); cursor.setAttribute('x2', x.toFixed(1));
+    const order = rankRows.slice().sort((a, b) => hist[g][b.i] - hist[g][a.i] || a.i - b.i);
+    const done = g >= GENERATIONS;
+    order.forEach((r, k) => {
+      const v = hist[g][r.i];
+      r.bar.setAttribute('width', (v * 100).toFixed(1)); r.val.textContent = `${pct(v)}%`;
+      const win = done && cur.clear && r.i === cur.champion;
+      r.li.classList.toggle('is-win', win); r.li.querySelector('.g-win-word').textContent = win ? ' (winner)' : '';
+      if (rankList.children[k] !== r.li) rankList.insertBefore(r.li, rankList.children[k] ?? null);
+    });
+    evoSvg.classList.toggle('is-final', done && cur.clear);
+    lines.forEach((l, i) => l.classList.toggle('is-win', done && cur.clear && i === cur.champion));
+    dots.forEach((d, i) => d.classList.toggle('is-win', done && cur.clear && i === cur.champion));
+    gen.value = String(g); genOut.textContent = `generation ${g} of ${GENERATIONS}`; gen.setAttribute('aria-valuetext', genOut.textContent);
   }
-  pairBtn.addEventListener('click', runPairings);
 
-  sync();
+  // ---- animation ----
+  let timer = 0, startAt = 0, fromG = 0;
+  const stop = () => { clearInterval(timer); timer = 0; st.playing = false; syncBtn(); };
+  function syncBtn() {
+    const done = st.g >= GENERATIONS, label = st.playing ? 'Pause' : done ? 'Watch again' : 'Play';
+    playBtn.replaceChildren(svgIcon(st.playing ? 'M8 5v14M16 5v14' : done ? 'M20 12a8 8 0 1 1-3-6.2M20 4v5h-5' : 'M7 5l12 7-12 7z', 'g-icon'));
+    playBtn.setAttribute('aria-label', label); playBtn.setAttribute('title', label);
+  }
+  function setG(g) {
+    st.g = g; drawEvo(g);
+    if (g >= GENERATIONS) { const c = IDS[cur.champion], fin = cur.hist[GENERATIONS]; say.textContent = cur.clear ? `${SHORT[c]} takes over with ${pct(fin[cur.champion])}% after ${GENERATIONS} generations.` : `No clear winner after ${GENERATIONS} generations.`; }
+  }
+  function play(from = 0) {
+    stop(); fromG = from;
+    if (reduced()) { setG(GENERATIONS); syncBtn(); return; }
+    st.playing = true; startAt = performance.now();
+    timer = setInterval(() => {
+      const g = Math.min(GENERATIONS, fromG + Math.round(((performance.now() - startAt) / PLAY_MS) * GENERATIONS));
+      setG(g); if (g >= GENERATIONS) stop();
+    }, 33);
+    setG(from); syncBtn();
+  }
+  playBtn.addEventListener('click', () => { if (st.playing) stop(); else play(st.g >= GENERATIONS ? 0 : st.g); });
+  gen.addEventListener('input', () => { stop(); setG(+gen.value); syncBtn(); });
+
+  // ---- drawing 2: the winner against every rival ----
+  const LOGS = [...new Set(Array.from({ length: 70 }, (_, k) => Math.max(1, Math.min(ROUNDS, Math.round(10 ** ((3 * k) / 69)))))) ];
+  const lx = (r) => 3 + (Math.log10(r) / 3) * 154, ly = (v) => 46 - (v / 5) * 42;
+  const curve = (cum) => LOGS.map((r, k) => `${k ? 'L' : 'M'}${lx(r).toFixed(1)},${ly(cum[r - 1] / r).toFixed(1)}`).join('');
+  function strips(a, b) {
+    const n = a.length, root = svg('svg', { class: 'g-strips', viewBox: `0 0 ${n * 2} 22`, preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' });
+    [a, b].forEach((arr, row) => { for (let k = 0; k < n; k++) { const c = arr[k]; root.append(svg('rect', { x: k * 2, y: row * 12, width: 2.05, height: 10, fill: c >= 0.5 ? COOP : DEFECT, 'fill-opacity': (0.16 + 0.84 * Math.abs(2 * c - 1)).toFixed(2) })); } });
+    return root;
+  }
+  function drawDuels() {
+    const f = cur.field, hI = IDS.indexOf(heroId()), tally = { ahead: 0, level: 0, behind: 0 };
+    const rows = IDS.map((rid, j) => {
+      const a = f.matrix[hI][j], b = f.matrix[j][hI], state = Math.abs(a - b) < 0.05 ? 'level' : a > b ? 'ahead' : 'behind';
+      tally[state]++;
+      const word = { ahead: 'ahead', level: 'level', behind: 'behind' }[state], glyph = { ahead: '\u25B2', level: '=', behind: '\u25BC' }[state];
+      const lineSvg = svg('svg', { class: 'g-lines', viewBox: '0 0 160 50', 'aria-hidden': 'true', focusable: 'false' },
+        svg('line', { x1: 3, x2: 157, y1: ly(3), y2: ly(3), class: 'g-ref' }), svg('line', { x1: 3, x2: 157, y1: ly(1), y2: ly(1), class: 'g-ref' }),
+        svg('path', { d: curve(f.cum[j][hI]), class: 'g-score-line g-rival-line', stroke: COLORS[j] }), svg('path', { d: curve(f.cum[hI][j]), class: 'g-score-line', stroke: COLORS[hI] }));
+      return h('tr', null,
+        h('th', { scope: 'row', class: 'g-rival' }, h('span', { class: 'g-rival-name' }, icon(rid), h('span', null, j === hI ? `${SHORT[rid]} (itself)` : SHORT[rid]))),
+        h('td', null, strips(f.coop[hI][j], f.coop[j][hI])),
+        h('td', null, lineSvg),
+        h('td', { class: 'g-final' }, h('strong', null, `${a.toFixed(1)} : ${b.toFixed(1)}`), h('span', { class: `g-state g-${state}` }, h('span', { 'aria-hidden': 'true' }, `${glyph} `), word),
+          h('span', { class: 'visually-hidden' }, `. ${SHORT[IDS[hI]]} against ${SHORT[rid]} over ${ROUNDS} rounds: ${a.toFixed(2)} to ${b.toFixed(2)} points per round. Both cooperated in ${pct(f.cc[hI][j])}% of rounds and both defected in ${pct(f.dd[hI][j])}%.`)));
+    });
+    duelBody.replaceChildren(...rows);
+    const mean = (xs) => xs.reduce((s, v) => s + v, 0) / xs.length;
+    const score = mean(f.matrix[hI]), peace = mean(Array.from(f.cc[hI])), feud = mean(Array.from(f.dd[hI]));
+    const name = SHORT[IDS[hI]], n = IDS.length;
+    duelTake.replaceChildren(h('strong', null, name), ` earns ${score.toFixed(1)} points per round across the field (3 is lasting peace, 1 lasting feud): ahead of ${tally.ahead} of ${n} opponents, level with ${tally.level}, behind ${tally.behind}. It spends ${pct(peace)}% of its rounds in mutual cooperation and ${pct(feud)}% in mutual defection.`,
+      hI === cur.champion && cur.clear && tally.behind > tally.ahead ? ' Winning the population contest is not the same as beating each rival one-on-one: it is the best all-round performer, not the winner of most one-on-one matches.' : '');
+  }
+
+  // ---- drawing 3: peace or feud ----
+  function drawFeud() {
+    const f = cur.field, mean = (xs) => xs.reduce((s, v) => s + v, 0) / xs.length;
+    const stats = IDS.map((id, i) => { const cc = mean(Array.from(f.cc[i])), dd = mean(Array.from(f.dd[i])); return { id, i, cc, dd, mid: Math.max(0, 1 - cc - dd) }; }).sort((a, b) => b.cc - a.cc || a.dd - b.dd);
+    feudList.replaceChildren(...stats.map((s) => h('li', null,
+      h('span', { class: 'g-rank-icon' }, icon(s.id)), h('span', { class: 'g-rank-name' }, SHORT[s.id]),
+      svg('svg', { class: 'g-bar-svg', viewBox: '0 0 100 10', preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' },
+        svg('rect', { x: 0, y: 0, width: (s.cc * 100).toFixed(2), height: 10, fill: COOP }), svg('rect', { x: (s.cc * 100).toFixed(2), y: 0, width: (s.mid * 100).toFixed(2), height: 10, fill: ONESIDED }),
+        svg('rect', { x: ((s.cc + s.mid) * 100).toFixed(2), y: 0, width: (s.dd * 100).toFixed(2), height: 10, fill: DEFECT })),
+      h('span', { class: 'g-bar-num' }, h('span', { class: 'g-n-peace' }, `${pct(s.cc)}%`), ' ', h('span', { class: 'g-n-feud' }, `${pct(s.dd)}%`),
+        h('span', { class: 'visually-hidden' }, `: ${pct(s.cc)}% of rounds in mutual cooperation, ${pct(s.dd)}% in mutual defection`)))));
+    const worst = stats.slice().sort((a, b) => b.dd - a.dd)[0], best = stats[0], w = WORLDS[st.world];
+    feudTake.replaceChildren(h('strong', null, `${SHORT[worst.id]} ends up in feud ${pct(worst.dd)}% of the time`), ` and ${SHORT[best.id]} keeps the peace ${pct(best.cc)}% of the time. `,
+      w.noise > 0 ? 'A feud starts with one accidental defection: a strategy that never forgives, or that answers every slight in kind, cannot find its way back.' : 'With no mistakes, feuds only start when a strategy defects on purpose.');
+  }
+
+  // ---- the first graphic ----
+  function drawTake() {
+    const fin = cur.hist[GENERATIONS], top = cur.order[0], second = cur.order[1];
+    if (!cur.clear) { evoTake.replaceChildren(h('strong', null, 'No clear winner. '), `${SHORT[IDS[top]]} (${pct(fin[top])}%) and ${SHORT[IDS[second]]} (${pct(fin[second])}%) are close: strategies that start nice score the same against each other. Switch mistakes on to watch them separate.`); return; }
+    const gone = cur.order.filter((i) => fin[i] < 0.03).map((i) => SHORT[IDS[i]]);
+    evoTake.replaceChildren(h('strong', null, `${SHORT[IDS[top]]} wins`), ` and holds ${pct(fin[top])}% of the population after ${GENERATIONS} generations.`,
+      gone.length ? ` ${list(gone)} almost ${gone.length === 1 ? 'disappears' : 'disappear'}.` : '', WORLDS[st.world].noise > 0 ? ' Mistakes decide it: strategies that cannot forgive get stuck in feuds, and those that forgive too much get exploited.' : '');
+  }
+
+  function setWorld(i) {
+    st.world = i; cur = contest(WORLDS[i]);
+    worldBtns.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+    drawTake(); drawDuels(); drawFeud(); refreshChips();
+    play(0);
+  }
+  function start() { setWorld(st.world); }
+
+  const how = h('details', { class: 'g-how' }, h('summary', null, 'How this is simulated'),
+    h('ul', null,
+      h('li', null, `Every strategy plays every strategy, itself included, for ${ROUNDS.toLocaleString('en')} rounds, repeated ${SAMPLES} times and averaged. Each round both choose to cooperate or defect: both cooperate ${DEFAULT_PAYOFFS.R} points each, both defect ${DEFAULT_PAYOFFS.P} each, a lone defector ${DEFAULT_PAYOFFS.T} and the betrayed side ${DEFAULT_PAYOFFS.S}.`),
+      h('li', null, 'A mistake flips a move the player meant to make; the other side sees what really happened and may answer it.'),
+      h('li', null, `The population contest starts with equal shares. Each generation a strategy grows in proportion to how well it scores against the current mix, and ${pct(NEWCOMERS)}% of every generation are newcomers who pick a strategy at random, so nobody disappears for good.`)),
+    h('ul', { class: 'g-strategy-list' }, STRATEGIES.map((s) => h('li', null, icon(s.id), h('span', null, h('strong', null, SHORT[s.id]), ': ', s.description)))));
+
   const page = h('div', { class: 'game' },
-    h('header', { class: 'page-head' }, h('h1', { id: 'page-title', tabindex: '-1' }, 'Game Lab: the dilemma arena'),
-      h('p', { class: 'lead' }, 'Two players each choose to cooperate or defect, round after round. Pick who plays and how likely they are to meet again; everything below replays by itself. ', h('a', { href: '#/what-if' }, 'Want the real thing? Try it on Russia and Ukraine.'))),
-    h('p', { class: 'g-badge' }, h('span', { 'aria-hidden': 'true' }, '\u25B2 '), 'SIMULATION ONLY: teaching models, not evidence about any real country.'),
-    h('section', { class: 'panel g-setup', 'aria-label': 'Choose the players' },
-      h('div', { class: 'g-picks' }, picker('a', 'Player A'), picker('b', 'Player B')),
-      h('div', { class: 'g-sliders' },
-        h('div', { class: 'field' }, h('label', { for: 'g-shadow' }, 'Chance of meeting again (the shadow of the future)'), shadow, shadowOut),
-        h('div', { class: 'field' }, h('label', { for: 'g-mistakes' }, 'Mistakes (moves that slip by accident)'), mistakes, mistakeOut))),
-    h('div', { class: 'g-main' },
-      h('section', { class: 'panel g-stage', 'aria-labelledby': 'g-h2' }, h('h2', { id: 'g-h2' }, 'The match'),
-        h('div', { class: 'g-controls' }, playBtn, skipBtn, resetBtn, h('label', { class: 'g-speed', for: 'g-speed' }, 'Speed ', speedSel)),
-        h('div', { class: 'g-board', 'aria-hidden': 'true' }, h('div', { class: 'g-side' }, nameA, scoreA), h('div', { class: 'g-mid' }, 'vs', roundOut), h('div', { class: 'g-side g-right' }, nameB, scoreB)),
-        canvas, h('div', { class: 'g-legend-row', 'aria-hidden': 'true' }, h('span', null, h('i', { class: 'i-cyan' }), 'cooperate'), h('span', null, h('i', { class: 'i-mag' }), 'defect'), h('span', null, `both cooperate ${DEFAULT_PAYOFFS.R} each \u00B7 both defect ${DEFAULT_PAYOFFS.P} each \u00B7 lone defector ${DEFAULT_PAYOFFS.T}, betrayed ${DEFAULT_PAYOFFS.S}`)),
-        verdict, result, say,
-        h('details', null, h('summary', null, 'Show every round as a table'), h('div', { class: 'table-wrap', tabindex: '0' }, h('table', null, h('caption', null, 'Rounds of this match'), h('thead', null, h('tr', null, ['Round', 'A plays', 'B plays', 'A earns', 'B earns', 'A total', 'B total'].map((x) => h('th', { scope: 'col' }, x)))), rowsBody)))),
-      h('section', { class: 'panel g-tour', 'aria-labelledby': 'g-h3' }, h('h2', { id: 'g-h3' }, 'Now let all seven compete'),
-        h('p', { class: 'muted' }, 'Equal numbers at the start. Each generation, strategies that score better grow and the rest shrink. Uses the same two sliders.'),
-        winner, evoHost, rank, evoText, h('div', { class: 'g-controls' }, evoBtn))),
-    h('section', { class: 'panel g-pairs', 'aria-labelledby': 'g-h4' }, h('h2', { id: 'g-h4' }, 'Every pairing at once'),
-      h('p', { class: 'muted' }, 'No animation: all 49 matches are played in one go with the same two sliders, and the result is one table.'),
-      h('div', { class: 'g-controls' }, pairBtn), pairHead, pairHost),
-    h('p', { class: 'muted small' }, 'Why this matters for real countries: ', h('a', { href: '#/ideas' }, 'the ideas behind the scoreboard'), ' \u00B7 ', h('a', { href: '#/what-if' }, 'the what-if scenarios')));
-  queueMicrotask(() => {
-    newMatch(); runEvolution();
-    const ro = new ResizeObserver(resize); ro.observe(canvas);
-    last = performance.now(); loop = setInterval(() => tick(performance.now()), 30);
-    const stop = new MutationObserver(() => { if (!document.body.contains(canvas)) { clearInterval(loop); clearInterval(evoRaf); clearTimeout(evoDelay); ro.disconnect(); stop.disconnect(); } });
-    stop.observe(document.body, { childList: true, subtree: true });
-  });
+    h('h1', { id: 'page-title', class: 'visually-hidden', tabindex: '-1' }, 'Game Lab: which strategy wins when rivals meet again and again?'),
+    h('div', { class: 'g-bar' }, worldGroup, h('p', { class: 'g-badge' }, h('span', { 'aria-hidden': 'true' }, '\u25B2 '), 'SIMULATION ONLY: teaching models, not evidence about any real country.')),
+    h('section', { class: 'panel g-panel', 'aria-labelledby': 'g-h1' }, h('h2', { id: 'g-h1' }, 'Who takes over'),
+      h('div', { class: 'g-evo-grid' }, evoSvg, rankList),
+      h('div', { class: 'g-scrub' }, playBtn, gen, genOut), evoTake),
+    h('section', { class: 'panel g-panel', 'aria-labelledby': 'g-h2' },
+      h('div', { class: 'g-head' }, h('h2', { id: 'g-h2' }, `The winner against every rival, ${ROUNDS.toLocaleString('en')} rounds each`), chips),
+      h('div', { class: 'table-wrap', tabindex: '0' }, h('table', { class: 'g-duels' },
+        h('caption', { class: 'visually-hidden' }, 'The chosen strategy against each of the seven strategies: who cooperated when, how the average score built up, and the final average score per round.'),
+        h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Rival'), h('th', { scope: 'col' }, 'Moves, round 1 to 1,000 (top: chosen, bottom: rival)'), h('th', { scope: 'col' }, 'Average score so far (log scale)'), h('th', { scope: 'col' }, 'Final'))),
+        duelBody)),
+      h('div', { class: 'g-key', 'aria-hidden': 'true' }, h('span', null, h('i', { class: 'k-coop' }), 'cooperates'), h('span', null, h('i', { class: 'k-defect' }), 'defects'), h('span', null, h('i', { class: 'k-mixed' }), 'faded: mixed'),
+        h('span', null, h('i', { class: 'k-line' }), 'thick line: chosen; thin dashed: rival'), h('span', null, 'dotted lines: 3 = lasting peace, 1 = lasting feud')),
+      duelTake),
+    h('section', { class: 'panel g-panel', 'aria-labelledby': 'g-h3' },
+      h('div', { class: 'g-head' }, h('h2', { id: 'g-h3' }, 'Peace or feud'),
+        h('div', { class: 'g-key', 'aria-hidden': 'true' }, h('span', null, h('i', { class: 'k-coop' }), 'both cooperate'), h('span', null, h('i', { class: 'k-one' }), 'one side exploits'), h('span', null, h('i', { class: 'k-defect' }), 'both defect'))),
+      feudList, feudTake),
+    how,
+    h('p', { class: 'muted small' }, 'Why this matters for real countries: ', h('a', { href: '#/ideas' }, 'the ideas behind the scoreboard'), ' \u00B7 ', h('a', { href: '#/what-if' }, 'the what-if scenarios on real country pairs')),
+    say);
+  syncBtn();
+  page.__start = start; page.__stop = stop;
   return page;
+}
+
+// Called by the router once the page is in the document. The long contest is computed here, after the page frame has been painted.
+export function afterRender(main) {
+  const page = main?.querySelector?.('.game');
+  if (!page) return;
+  const t = setTimeout(() => page.__start?.(), 30);
+  const stopWatch = new MutationObserver(() => { if (!document.body.contains(page)) { clearTimeout(t); stopWatch.disconnect(); page.__stop?.(); } });
+  stopWatch.observe(document.body, { childList: true, subtree: true });
 }

@@ -17,10 +17,10 @@ const ROUTES = [
 ];
 const ALIASES = { '/trends': '/world' };
 const DESCRIPTIONS = {
-  '/': 'A free scoreboard of how every country treats the others: second chances, broken peace, words versus deeds. Thirteen years of news events, the same rules for everyone.',
+  '/': 'A free scoreboard of what politicians and governments actually do: who keeps the peace, whose words become deeds, and where the trends point. Years of news events, the same rules for everyone.',
   '/world': 'Compare how countries behave: second chances, breaking the peace, words versus deeds, tit-for-tat reflex and steadiness, with tested one-year projections.',
   '/organizations': 'Do members of NATO, the EU, BRICS and other organizations treat each other better than they treat outsiders? Evidence with ranges, not slogans.',
-  '/game-lab': 'Play the prisoner\u2019s dilemma: watch strategies like tit-for-tat compete, and see how the chance of meeting again decides whether cooperation survives.',
+  '/game-lab': 'Watch seven strategies compete for a thousand rounds, with and without mistakes: which one takes over, how the winner fares against each rival, and which get stuck in feuds.',
   '/what-if': 'Pick two countries and replay the next year with one side playing a different strategy, calibrated on how each side has really reacted in the news record.',
   '/ideas': 'The ideas behind the scoreboard: the prisoner\u2019s dilemma, tit-for-tat, forgiveness and the shadow of the future, in plain words.',
   '/sources': 'Where the data comes from, what it covers and what is missing.',

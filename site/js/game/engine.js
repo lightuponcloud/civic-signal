@@ -10,7 +10,7 @@ export const STRATEGIES = [
   { namespace: SIM_NAMESPACE, id: 'tit_for_tat', label: 'Tit-for-tat', description: 'Cooperates first, then repeats what it believes the other player did last round.', simplification: 'Reciprocity reduced to one rule. Real decisions involve many more factors.' },
   { namespace: SIM_NAMESPACE, id: 'generous_tit_for_tat', label: 'Generous tit-for-tat', description: 'Like tit-for-tat, but after a perceived defection it still cooperates with a set "generosity" probability.', simplification: 'Forgiveness modelled as a single probability.' },
   { namespace: SIM_NAMESPACE, id: 'grim_trigger', label: 'Grim trigger', description: 'Cooperates until it perceives one defection, then defects for the rest of the run (permanent retaliation).', simplification: 'An extreme retaliation rule used to illustrate the shadow of the future.' },
-  { namespace: SIM_NAMESPACE, id: 'win_stay_lose_shift', label: 'Win-stay, lose-shift', description: 'Repeats its last move if the last round went well (both cooperated, or both defected), and switches if it did not.', simplification: 'A one-rule learner (also called Pavlov); a teaching model, not a description of any real actor.' },
+  { namespace: SIM_NAMESPACE, id: 'win_stay_lose_shift', label: 'Win-stay, lose-shift', description: 'Cooperates when both players made the same move last round (both cooperated, or both defected) and defects when they differed: it repeats a move that paid well and switches after one that did not.', simplification: 'A one-rule learner (also called Pavlov); a teaching model, not a description of any real actor.' },
   { namespace: SIM_NAMESPACE, id: 'random', label: 'Random / noisy', description: 'Cooperates with a fixed probability each round, independent of history.', simplification: 'Randomness stands in for unmodelled behaviour; it is not a claim that real actors behave randomly.' },
 ];
 
@@ -171,7 +171,9 @@ export function expectedMatrix(strategyIds, { continuationProbability = 0.9, exe
 
 // Discrete replicator dynamics: a strategy's share grows in proportion to how well it scores against the current population.
 // Returns the share of every strategy at every generation (generation 0 is the starting population).
-export function evolve(matrix, generations = 80, start = null) {
+// `mutation` (default 0) is the share of each generation that re-picks a strategy at random (newcomers, experiments): it stops any strategy from
+// disappearing for good, so a strategy that was wiped out can come back and a population that has become too trusting can be exploited again.
+export function evolve(matrix, generations = 80, start = null, mutation = 0) {
   const n = matrix.length;
   let x = start ? [...start] : Array.from({ length: n }, () => 1 / n);
   const history = [x];
@@ -180,8 +182,45 @@ export function evolve(matrix, generations = 80, start = null) {
     const mean = fit.reduce((acc, f, i) => acc + f * x[i], 0);
     x = x.map((xi, i) => (mean > 0 ? (xi * fit[i]) / mean : xi));
     const s = x.reduce((a, b) => a + b, 0);
-    x = x.map((v) => v / s);
+    x = x.map((v) => (1 - mutation) * (v / s) + mutation / n);
     history.push(x);
   }
   return history;
+}
+
+// A long round-robin in the style of Axelrod's contest: every strategy plays every strategy (itself included) for `rounds` rounds, `samples` times
+// with different seeds, and the results are averaged. Deterministic for the same inputs. Built on playMatch, so it follows exactly the same rules.
+// Returns, for the ordered pair (i, j) meaning "strategy i against strategy j":
+//   cum[i][j]   Float32Array(rounds): average total score of i after each round
+//   coop[i][j]  Float32Array(bins):   how often i cooperated in each slice of the match (0 to 1)
+//   cc[i][j], dd[i][j]                share of all rounds in which both cooperated / both defected
+//   matrix[i][j]                      average score per round of i against j over the whole match
+//   byRound[i]  Float32Array(rounds): average score per round of i, against the whole field, up to and including each round
+export function runField(strategyIds, { rounds = 1000, executionNoise = 0, samples = 12, seed = 1, bins = 100 } = {}) {
+  const n = strategyIds.length;
+  const base = defaultScenario({ rounds, executionNoise, continuationProbability: null });
+  const grid = (len) => Array.from({ length: n }, () => Array.from({ length: n }, () => new Float32Array(len)));
+  const cum = grid(rounds), coop = grid(bins);
+  const cc = Array.from({ length: n }, () => new Float64Array(n)), dd = Array.from({ length: n }, () => new Float64Array(n));
+  const binOf = (r) => Math.min(bins - 1, Math.floor((r * bins) / rounds));
+  const binSize = Array.from({ length: bins }, () => 0);
+  for (let r = 0; r < rounds; r++) binSize[binOf(r)]++;
+  for (let i = 0; i < n; i++) for (let j = i; j < n; j++) {
+    const w = (i === j ? 0.5 : 1) / samples;                                   // against itself both seats feed the same entry
+    for (let k = 0; k < samples; k++) {
+      const run = playMatch({ ...base, strategyA: strategyIds[i], strategyB: strategyIds[j], seed: (seed + i * 7919 + j * 104729 + k * 15485863) >>> 0 }, { now: '1970-01-01T00:00:00Z' });
+      for (let r = 0; r < rounds; r++) {
+        const x = run.rounds[r], b = binOf(r);
+        cum[i][j][r] += x.cumulativeA * w; cum[j][i][r] += x.cumulativeB * w;
+        if (x.actualA === 'C') coop[i][j][b] += w / binSize[b];
+        if (x.actualB === 'C') coop[j][i][b] += w / binSize[b];
+        if (x.actualA === 'C' && x.actualB === 'C') { cc[i][j] += 1 / (rounds * samples); }
+        else if (x.actualA === 'D' && x.actualB === 'D') { dd[i][j] += 1 / (rounds * samples); }
+      }
+    }
+    cc[j][i] = cc[i][j]; dd[j][i] = dd[i][j];
+  }
+  const matrix = cum.map((row) => row.map((c) => c[rounds - 1] / rounds));
+  const byRound = cum.map((row) => { const out = new Float32Array(rounds); for (let r = 0; r < rounds; r++) { let s = 0; for (let j = 0; j < n; j++) s += row[j][r]; out[r] = s / n / (r + 1); } return out; });
+  return { ids: [...strategyIds], rounds, samples, executionNoise, bins, cum, coop, cc, dd, matrix, byRound };
 }

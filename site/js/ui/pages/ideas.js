@@ -7,7 +7,7 @@ const BRANCHES = [
     where: [['Play the trap yourself', '#/game-lab']], read: 'Nash, J. (1950). Equilibrium points in n-person games. Proceedings of the National Academy of Sciences, 36(1), 48-49.' },
   { id: 'future', title: 'The future matters', tag: 'The shadow of the future',
     plain: 'If the same two sides will meet again, today\u2019s betrayal can be punished tomorrow, and trust can pay. The longer the shadow of the future, the more cooperation survives. When a leader is about to leave office, or a deal is about to expire, the shadow shortens.',
-    where: [['Slide the chance of meeting again', '#/game-lab'], ['Not yet measured here', '#/world']], read: 'Axelrod, R. (1984). The Evolution of Cooperation. Basic Books.' },
+    where: [['See which strategies take over', '#/game-lab'], ['Not yet measured here', '#/world']], read: 'Axelrod, R. (1984). The Evolution of Cooperation. Basic Books.' },
   { id: 'habits', title: 'Four habits that win', tag: 'What the tournaments found',
     plain: 'In computer tournaments run by Robert Axelrod, the winner was the simplest entry, tit-for-tat. The best strategies were nice (never the first to turn hostile), forgiving (quick to cooperate again), provocable (they answer hostility at once) and clear (easy to read). Each habit has a score on this site.',
     where: [['Breaks the peace (nice)', '#/world?kpi=breaks_peace'], ['Second chances (forgiving)', '#/world?kpi=second_chances'], ['Tit-for-tat reflex (provocable)', '#/world?kpi=reciprocity'], ['Steadiness (clear)', '#/world?kpi=steadiness']], read: 'Axelrod, R. (1984). The Evolution of Cooperation. Basic Books.' },

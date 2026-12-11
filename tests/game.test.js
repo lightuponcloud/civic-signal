@@ -1,5 +1,5 @@
 import { describe, it, expect } from './harness.js';
-import { DEFAULT_PAYOFFS, STRATEGIES, checkPayoffs, defaultScenario, playMatch, summarizeRun, explainRun, tournament, makeRng, expectedMatrix, evolve } from '../site/js/game/engine.js';
+import { DEFAULT_PAYOFFS, STRATEGIES, checkPayoffs, defaultScenario, playMatch, summarizeRun, explainRun, tournament, makeRng, expectedMatrix, evolve, runField } from '../site/js/game/engine.js';
 import { GameRun, GameScenario, SIM_NAMESPACE, SIM_DISCLAIMER } from '../site/js/game/schema.js';
 import { validate } from '../site/js/schemas/s.js';
 
@@ -143,5 +143,55 @@ describe('Game Lab: win-stay lose-shift and population dynamics', () => {
     expect(short[ix('always_defect')] > 0.4).toBe(true);
     expect(coop.reduce((s, id) => s + long[ix(id)], 0) > 0.5).toBe(true);
     expect(long[ix('always_defect')] < short[ix('always_defect')]).toBe(true);
+  });
+});
+
+describe('Game Lab: the long contest (runField) and the population contest with newcomers', () => {
+  const ids = STRATEGIES.map((s) => s.id);
+  const ix = (id) => ids.indexOf(id);
+  const calm = runField(ids, { rounds: 300, executionNoise: 0, samples: 3 });
+  it('is deterministic and follows the same rules as a single match (a pure defector earns 5 per round against a pure cooperator)', () => {
+    const again = runField(ids, { rounds: 300, executionNoise: 0, samples: 3 });
+    expect(again.matrix).toEqual(calm.matrix);
+    expect(calm.matrix[ix('always_defect')][ix('always_cooperate')]).toBe(5);
+    expect(calm.matrix[ix('always_cooperate')][ix('always_defect')]).toBe(0);
+    expect(calm.matrix[ix('tit_for_tat')][ix('tit_for_tat')]).toBe(3);
+  });
+  it('matches playMatch for the same seed: its average score for one sample equals the match total over the rounds', () => {
+    const one = runField(['tit_for_tat', 'always_defect'], { rounds: 200, executionNoise: 0.05, samples: 1, seed: 5 });
+    const run = playMatch(defaultScenario({ strategyA: 'tit_for_tat', strategyB: 'always_defect', rounds: 200, executionNoise: 0.05, seed: (5 + 0 * 7919 + 1 * 104729) >>> 0 }), { now: T });
+    expect(Math.abs(one.matrix[0][1] - run.totals.A / 200) < 1e-4).toBe(true);
+    expect(Math.abs(one.matrix[1][0] - run.totals.B / 200) < 1e-4).toBe(true);
+  });
+  it('reports shares of mutual cooperation and defection that are valid, and a cooperation strip with one value per slice', () => {
+    for (let i = 0; i < ids.length; i++) for (let j = 0; j < ids.length; j++) { expect(calm.cc[i][j] + calm.dd[i][j] <= 1 + 1e-9).toBe(true); expect(calm.coop[i][j]).toHaveLength(100); }
+    expect(calm.cc[ix('tit_for_tat')][ix('generous_tit_for_tat')] > 0.99).toBe(true);
+    expect(Math.abs(calm.dd[ix('always_defect')][ix('always_defect')] - 1) < 1e-9).toBe(true);
+  });
+  it('mistakes lock grim trigger into feud with itself and tit-for-tat stays out of it much more often', () => {
+    const noisy = runField(ids, { rounds: 500, executionNoise: 0.03, samples: 6 });
+    expect(noisy.dd[ix('grim_trigger')][ix('grim_trigger')] > 0.7).toBe(true);
+    expect(noisy.dd[ix('generous_tit_for_tat')][ix('generous_tit_for_tat')] < noisy.dd[ix('grim_trigger')][ix('grim_trigger')] - 0.3).toBe(true);
+  });
+  it('with rare mistakes and a few newcomers, generous tit-for-tat clearly takes over the population and no strategy is ever extinct', () => {
+    const f = runField(ids, { rounds: 1000, executionNoise: 0.02, samples: 12 });
+    const fin = evolve(f.matrix, 120, null, 0.01)[120];
+    const sorted = [...fin].sort((a, b) => b - a);
+    expect(fin[ix('generous_tit_for_tat')]).toBe(sorted[0]);
+    expect(sorted[0] > 1.5 * sorted[1]).toBe(true);
+    expect(Math.min(...fin) > 0).toBe(true);
+    expect(Math.abs(fin.reduce((a, b) => a + b, 0) - 1) < 1e-9).toBe(true);
+  });
+  it('with no mistakes the strategies that start nice score the same against each other, so none pulls clearly ahead', () => {
+    const f = runField(ids, { rounds: 1000, executionNoise: 0, samples: 12 });
+    const fin = evolve(f.matrix, 120, null, 0.01)[120];
+    const sorted = [...fin].sort((a, b) => b - a);
+    expect(sorted[0] < 1.5 * sorted[1]).toBe(true);
+    expect(fin[ix('always_defect')] < 0.02).toBe(true);
+  });
+  it('describes win-stay, lose-shift as it behaves: cooperate when both made the same move', () => {
+    const d = STRATEGIES.find((s) => s.id === 'win_stay_lose_shift').description;
+    expect(d).toContain('same move');
+    expect(d).toContain('differed');
   });
 });

@@ -3,7 +3,7 @@ import { h, svg } from '../dom.js';
 import { liveOnce } from '../data.js';
 import { sparkline } from '../viz.js';
 import { stateBox } from '../components.js';
-import { mountNetwork } from '../network.js';
+import { mountDeeds } from '../deeds.js';
 import { openPopup } from '../popup.js';
 import { countUp } from '../fx.js';
 import { lastFinite, previous, formatKpi, trendVerdict, grade } from '../../lib/kpis.js';
@@ -62,20 +62,19 @@ export async function render() {
   try { live = await liveOnce(); } catch (e) {
     return h('div', null, h('h1', { id: 'page-title', tabindex: '-1' }, 'Is the world learning to cooperate?'), stateBox('error', 'The data could not be loaded.', e.message));
   }
-  const { kpis, meta, world, countries, network } = live.kpis;
+  const { kpis, meta, world, countries } = live.kpis;
   const byId = Object.fromEntries(kpis.map((k) => [k.id, k]));
-  const names = Object.fromEntries(countries.map((c) => [c.code, c.name]));
   const years = Math.round((Date.parse(meta.dataTo) - Date.parse(meta.dataFrom)) / 31557600000);
-  const netBox = h('div', { class: 'net-wrap' }, h('span', { class: 'net-hint', 'aria-hidden': 'true' }, 'click a country'),
-    h('div', { class: 'net-legend', 'aria-hidden': 'true' }, h('span', null, h('i', { class: 'i-cyan' }), 'friendly'), h('span', null, h('i', { class: 'i-mag' }), 'hostile'), h('span', null, 'last 52 weeks')));
+  const netBox = h('div', { class: 'dd-wrap' });
   const page = h('div', { class: 'home' },
     h('section', { class: 'hero', 'aria-labelledby': 'page-title' },
       h('div', { class: 'hero-text' },
-        h('p', { class: 'eyebrow' }, 'A scoreboard for how nations behave'),
+        h('p', { class: 'eyebrow' }, 'A scoreboard for what leaders and governments do'),
         h('h1', { id: 'page-title', tabindex: '-1' }, 'Is the world learning to ', h('em', null, 'cooperate'), '?'),
-        h('p', { class: 'hero-sub' }, 'See how every country really treats the others, scored the same way for everyone from ', h('strong', null, `${years} years`), ' of news. Know whether peace is holding, whether words become deeds, and where things are heading.'),
-        h('div', { class: 'cta-row' }, h('a', { class: 'btn', href: '#/world' }, 'Explore the countries'), h('a', { class: 'btn btn-ghost', href: '#/game-lab' }, 'Play the dilemma')),
-        h('p', { class: 'hero-note' }, 'Free. No sign-up. Every number comes with the way it was made and how far to trust it.')),
+        h('p', { class: 'hero-sub' }, 'Politicians make promises. The news records what they actually do. We score those deeds the same way for everyone, from ', h('strong', null, `${years} years`), ' of reports: who keeps the peace, who answers hostility with talks, whose words become deeds.'),
+        h('p', { class: 'hero-sub' }, 'The trends show where today\u2019s actions are heading, so wars, crises and trade breakdowns can be seen coming while there is still time to act.'),
+        h('div', { class: 'cta-row' }, h('a', { class: 'btn', href: '#/world' }, 'See who keeps their word'), h('a', { class: 'btn btn-ghost', href: '#/game-lab' }, 'Watch what wins')),
+        h('p', { class: 'hero-note' }, 'Free. No sign-up. Every number comes with how it was made and how far to trust it. It describes what was done, not why.')),
       netBox),
     h('section', { 'aria-labelledby': 'h-now' }, h('h2', { id: 'h-now' }, 'The world right now'),
       h('div', { class: 'stats' }, HERO.map(([id, label, line]) => heroCard(byId[id], label, line, world[id], byId[id].backtest?.['4']?.q80)))),
@@ -83,7 +82,7 @@ export async function render() {
       h('div', { class: 'cards' },
         h('article', { class: 'card' }, h('h3', null, ICONS.globe(), 'Check any country'), h('p', null, `Six plain scores for ${countries.length} countries, each with a tested projection for the next year. Click any point on a chart to see what it means.`), h('a', { class: 'btn btn-ghost', href: '#/world' }, 'Open the scoreboard')),
         h('article', { class: 'card' }, h('h3', null, ICONS.org(), 'Test the big alliances'), h('p', null, 'Do members of NATO, the EU or BRICS treat each other better than they treat everyone else? See the evidence, with its margin of error.'), h('a', { class: 'btn btn-ghost', href: '#/organizations' }, 'Compare organizations')),
-        h('article', { class: 'card' }, h('h3', null, ICONS.play(), 'Play the dilemma'), h('p', null, 'Why do rivals sometimes cooperate? Watch strategies compete and change the chance of meeting again to see when trust wins.'), h('a', { class: 'btn btn-ghost', href: '#/game-lab' }, 'Open the Game Lab')),
+        h('article', { class: 'card' }, h('h3', null, ICONS.play(), 'See what wins'), h('p', null, 'Why do rivals sometimes cooperate? Watch seven strategies compete for a thousand rounds, with and without mistakes, and see which one takes over and which get stuck in feuds.'), h('a', { class: 'btn btn-ghost', href: '#/game-lab' }, 'Open the Game Lab')),
         h('article', { class: 'card' }, h('h3', null, ICONS.whatif(), 'Ask \u201Cwhat if?\u201D'), h('p', null, 'Take Russia and Ukraine, or any other pair. See how each side has really reacted, then replay the next year if one side played tit-for-tat, forgave more, or never forgave.'), h('a', { class: 'btn btn-ghost', href: '#/what-if' }, 'Try a scenario')))),
     h('section', { class: 'panel band', 'aria-labelledby': 'h-idea' },
       h('div', null, h('h2', { id: 'h-idea' }, 'The idea in one line'), h('p', { class: 'big-quote' }, 'Cooperation survives when ', h('span', null, 'the future matters'), ': when forgiveness is real, promises become deeds, and leaders expect to meet again.')),
@@ -92,7 +91,7 @@ export async function render() {
     h('p', { class: 'muted small' }, `Based on machine-coded news events from ${meta.dataFrom} to ${meta.dataTo}. These describe what countries did, not why, and are not verdicts on intent or legitimacy.`));
   pendingMount = () => {
     net?.destroy();
-    net = mountNetwork(netBox, { nodes: network.nodes, edges: network.edges, names, onSelect: (code, opener) => countryPopup(code, live, opener) });
+    net = mountDeeds(netBox, { measures: HERO.map(([id, label, line]) => ({ id, label, line })), countries, defs: byId, onSelect: (code, opener) => countryPopup(code, live, opener) });
   };
   return page;
 }
