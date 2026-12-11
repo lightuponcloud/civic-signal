@@ -59,7 +59,7 @@ powershell -ExecutionPolicy Bypass -File tools\run-tests.ps1      # Windows; -Ch
 CHROME=/usr/bin/google-chrome tools/run-tests.sh                   # Linux/macOS (CI); unverified on Linux
 ```
 
-Verified run (Windows, Chrome headless): `tests/run.html: RESULT total=111 passed=111 failed=0` and `tests/app.html: RESULT total=126 passed=126 failed=0` (axe-core 4.14.1, WCAG 2.0/2.1 A/AA and best practices, including colour contrast, on every route and on a generated country page). This does not replace manual keyboard and screen-reader testing.
+Verified run (Windows, Chrome headless): `tests/run.html: RESULT total=111 passed=111 failed=0` and `tests/app.html: RESULT total=127 passed=127 failed=0` (axe-core 4.14.1, WCAG 2.0/2.1 A/AA and best practices, including colour contrast, on every route and on a generated country page). This does not replace manual keyboard and screen-reader testing.
 
 ## How the data is produced
 

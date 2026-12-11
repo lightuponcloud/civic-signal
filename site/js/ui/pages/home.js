@@ -97,7 +97,7 @@ export async function render() {
         h('p', { class: 'hero-note' }, 'Free. No sign-up. Every number comes with how it was made and how far to trust it. It describes what was done, not why.')),
       netBox),
     h('section', { class: 'panel band', 'aria-labelledby': 'h-idea' },
-      h('div', null, h('h2', { id: 'h-idea' }, 'The idea in one line'), h('p', { class: 'big-quote' }, 'Cooperation survives when ', h('span', null, 'the future matters'), ': when forgiveness is real, promises become deeds, and leaders expect to meet again.')),
+      h('div', null, h('h2', { id: 'h-idea' }, 'Why cooperation survives'), h('p', { class: 'big-quote' }, 'Cooperation survives when ', h('span', null, 'the future matters'), ': when forgiveness is real, promises become deeds, and leaders expect to meet again.')),
       h('div', null, h('p', null, 'Political scientists found this by running tournaments of strategies for the prisoner\u2019s dilemma. Civic Signal turns those findings into scores you can check for any country, so nobody has to take a politician\u2019s word for it.'),
         h('p', null, h('a', { href: '#/ideas' }, 'Read the ideas behind it'), ' \u00B7 ', h('a', { href: '#/method' }, 'How we measure')))),
     worldSection(live, byId),
