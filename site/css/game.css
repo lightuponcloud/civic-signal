@@ -33,4 +33,11 @@
 .g-rank-bar { width: 100%; height: .6rem; display: block; } .g-rank strong { text-align: right; font-family: var(--mono); }
 .g-legend { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; padding: 0; margin: .7rem 0 0; font-size: .92rem; } .g-legend li { display: inline-flex; align-items: center; gap: .35rem; }
 .g-sw { flex: none; }
-@media (max-width: 66rem) { .g-main { grid-template-columns: 1fr; } }
+@media (max-width: 66rem) { .g-main { grid-template-columns: 1fr; } }.g-pairs { margin-top: 1rem; }
+.g-ptable { font-size: .86rem; } .g-ptable th, .g-ptable td { padding: .3rem .5rem; white-space: nowrap; }
+.g-pcell { padding: 0 !important; text-align: center; }
+.g-pcell button { width: 100%; min-height: 2.3rem; border: 0; border-radius: 0; background: none; font-family: var(--mono); cursor: pointer; }
+.g-pcell button:hover { outline: 2px solid var(--accent); outline-offset: -2px; }
+.g-pcell .g-win { font-weight: 800; }
+.g-h0 { background: rgba(255, 111, 177, .30); } .g-h1 { background: rgba(255, 111, 177, .14); } .g-h2 { background: rgba(255, 200, 97, .12); } .g-h3 { background: rgba(124, 242, 176, .14); } .g-h4 { background: rgba(124, 242, 176, .30); }
+.g-avg { font-family: var(--mono); font-weight: 700; text-align: right; }

@@ -44,10 +44,12 @@ export function render() {
   const rowsBody = h('tbody');
 
   // ---- strategy pickers ----
+  const pickers = {};
   function picker(which, title) {
     const group = h('div', { class: 'g-chips', role: 'group', 'aria-label': title });
     const refresh = () => group.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === st[which])));
     for (const s of STRATEGIES) group.append(h('button', { type: 'button', class: 'g-chip', 'data-id': s.id, 'aria-pressed': String(st[which] === s.id), title: BLURB[s.id], onclick: () => { st[which] = s.id; refresh(); newMatch(); } }, icon(s.id), h('span', null, SHORT[s.id])));
+    pickers[which] = refresh;
     return h('div', { class: 'g-pick' }, h('h2', null, title), group);
   }
 
@@ -97,8 +99,8 @@ export function render() {
     mistakeOut.textContent = `${mistakes.value}% of moves slip`;
     shadow.setAttribute('aria-valuetext', shadowOut.textContent); mistakes.setAttribute('aria-valuetext', mistakeOut.textContent);
   };
-  let evoDelay = 0;
-  const onSlider = () => { sync(); newMatch(); clearTimeout(evoDelay); evoDelay = setTimeout(runEvolution, 450); };
+  let evoDelay = 0, pairingsRan = false;
+  const onSlider = () => { sync(); newMatch(); clearTimeout(evoDelay); evoDelay = setTimeout(() => { runEvolution(); if (pairingsRan) runPairings(); }, 450); };
   shadow.addEventListener('input', onSlider); mistakes.addEventListener('input', onSlider);
 
   // ---- arena drawing ----
@@ -206,6 +208,34 @@ export function render() {
   }
   evoBtn.addEventListener('click', runEvolution);
 
+  // ---- every pairing at once: a compact league table, no animation ----
+  const pairHost = h('div', { class: 'g-pairs-host' });
+  const pairHead = h('p', { class: 'g-winner' }, 'Press the button to play every strategy against every other, all at once.');
+  const pairBtn = h('button', { class: 'btn', type: 'button' }, 'Run all 49 pairings');
+  function runPairings() {
+    pairingsRan = true;
+    const ids = STRATEGIES.map((s) => s.id);
+    const m = expectedMatrix(ids, { continuationProbability: st.shadow, executionNoise: st.mistakes, samples: 24, seed: 3 });   // m[i][j]: average score per round of i against j
+    const avg = m.map((row) => row.reduce((a, b) => a + b, 0) / row.length);
+    const wins = m.map((row, i) => row.filter((v, j) => j !== i && v > m[j][i] + 0.005).length);
+    const byAvg = ids.map((_, i) => i).sort((x, y) => avg[y] - avg[x]), byWins = ids.map((_, i) => i).sort((x, y) => wins[y] - wins[x] || avg[y] - avg[x]);
+    const heat = (v) => `g-h${Math.min(4, Math.floor(v))}`;
+    const cells = (i) => ids.map((_, j) => {
+      const win = i !== j && m[i][j] > m[j][i] + 0.005, lose = i !== j && m[i][j] < m[j][i] - 0.005;
+      return h('td', { class: `g-pcell ${heat(m[i][j])}` }, h('button', { type: 'button', class: win ? 'g-win' : '', 'aria-label': `${SHORT[ids[i]]} against ${SHORT[ids[j]]}: ${m[i][j].toFixed(2)} per round${win ? ', wins this pairing' : lose ? ', loses this pairing' : ''}. Press to watch this match.`,
+        onclick: () => { st.a = ids[i]; st.b = ids[j]; pickers.a?.(); pickers.b?.(); newMatch(); document.getElementById('g-h2')?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }); } }, m[i][j].toFixed(2), win ? h('span', { 'aria-hidden': 'true' }, ' \u25B2') : null));
+    });
+    const table = h('div', { class: 'table-wrap', tabindex: '0' }, h('table', { class: 'g-ptable' },
+      h('caption', null, `Average score per round of the row strategy against the column strategy (most possible 5, mutual cooperation 3, mutual defection 1). \u25B2 marks a pairing the row strategy wins. Chance of meeting again ${Math.round(st.shadow * 100)}%, mistakes ${Math.round(st.mistakes * 100)}%. Press a cell to watch that match.`),
+      h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Row vs column'), ids.map((id) => h('th', { scope: 'col' }, SHORT[id])), h('th', { scope: 'col' }, 'Average'), h('th', { scope: 'col' }, 'Pairings won'))),
+      h('tbody', null, ids.map((id, i) => h('tr', null, h('th', { scope: 'row' }, SHORT[id]), cells(i), h('td', { class: 'g-avg' }, avg[i].toFixed(2)), h('td', { class: 'g-avg' }, `${wins[i]} of ${ids.length - 1}`))))));
+    const best = byAvg[0], most = byWins[0];
+    pairHead.replaceChildren(h('strong', null, `${SHORT[ids[best]]} earns the most overall`), ` (${avg[best].toFixed(2)} per round). ${best === most ? `It also wins the most head-to-head pairings (${wins[most]} of ${ids.length - 1}).` : `But ${SHORT[ids[most]]} wins the most head-to-head pairings (${wins[most]} of ${ids.length - 1}) and averages only ${avg[most].toFixed(2)}: beating each rival one-on-one is not the same as doing best overall.`}`);
+    pairHost.replaceChildren(table);
+    say.textContent = pairHead.textContent;
+  }
+  pairBtn.addEventListener('click', runPairings);
+
   sync();
   const page = h('div', { class: 'game' },
     h('header', { class: 'page-head' }, h('h1', { id: 'page-title', tabindex: '-1' }, 'Game Lab: the dilemma arena'),
@@ -226,6 +256,9 @@ export function render() {
       h('section', { class: 'panel g-tour', 'aria-labelledby': 'g-h3' }, h('h2', { id: 'g-h3' }, 'Now let all seven compete'),
         h('p', { class: 'muted' }, 'Equal numbers at the start. Each generation, strategies that score better grow and the rest shrink. Uses the same two sliders.'),
         winner, evoHost, rank, evoText, h('div', { class: 'g-controls' }, evoBtn))),
+    h('section', { class: 'panel g-pairs', 'aria-labelledby': 'g-h4' }, h('h2', { id: 'g-h4' }, 'Every pairing at once'),
+      h('p', { class: 'muted' }, 'No animation: all 49 matches are played in one go with the same two sliders, and the result is one table.'),
+      h('div', { class: 'g-controls' }, pairBtn), pairHead, pairHost),
     h('p', { class: 'muted small' }, 'Why this matters for real countries: ', h('a', { href: '#/ideas' }, 'the ideas behind the scoreboard'), ' \u00B7 ', h('a', { href: '#/what-if' }, 'the what-if scenarios')));
   queueMicrotask(() => {
     newMatch(); runEvolution();

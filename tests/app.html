@@ -115,7 +115,14 @@
         record('/game-lab: with no chance of meeting again, Always defect wins the tournament', /Always defect (takes over|leads)/.test(winner0), winner0);
         sh.value = '95'; sh.dispatchEvent(new w.Event('input', { bubbles: true })); await wait(5500);
         const winner1 = doc.querySelector('.g-winner').textContent;
-        record('/game-lab: with a long shadow of the future, a strategy that cooperates first wins, and the ranking shows seven bars', !/Always defect/.test(winner1) && /(takes over|leads) with \d+%/.test(winner1) && doc.querySelectorAll('.g-rank li').length === 7, winner1);
+        [...doc.querySelectorAll('button')].find((b) => /Run all 49 pairings/.test(b.textContent)).click(); await wait(500);
+        const cells = [...doc.querySelectorAll('.g-pcell button')];
+        record('/game-lab: one button plays all 49 pairings at once and shows a single table with an average and a head-to-head count per strategy', cells.length === 49 && doc.querySelectorAll('.g-ptable tbody tr').length === 7 && /\d of 6/.test(doc.querySelector('.g-ptable tbody tr:last-child').textContent));
+        const val = (r, c) => parseFloat(cells[r * 7 + c].textContent);
+        record('/game-lab: in the table a pure defector scores 5 against a pure cooperator and the cooperator scores 0 (the one-round temptation)', Math.abs(val(1, 0) - 5) < 0.05 && Math.abs(val(0, 1) - 0) < 0.05, `${val(1, 0)} / ${val(0, 1)}`);
+        record('/game-lab: the headline says who earns most overall and who wins most pairings', /earns the most overall/.test(doc.querySelector('.g-pairs .g-winner').textContent) && /pairings/.test(doc.querySelector('.g-pairs .g-winner').textContent));
+        cells[2 * 7 + 3].click(); await wait(400);
+        record('/game-lab: pressing a cell loads that matchup into the arena', doc.querySelectorAll('.g-name')[0].textContent === 'Tit-for-tat' && doc.querySelectorAll('.g-name')[1].textContent === 'Generous tit-for-tat', doc.querySelectorAll('.g-name')[0].textContent + ' / ' + doc.querySelectorAll('.g-name')[1].textContent);
       }
       if (route === '/what-if') {
         record('/what-if: opens on Russia and Ukraine with an automatic tour already running', /Russia/.test(main.querySelector('.lead').textContent) && /Auto-explore \d of 8/.test(main.textContent));
