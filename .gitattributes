@@ -1,0 +1,2 @@
+# Shell scripts must keep LF line endings: a CRLF shebang ("#!/usr/bin/env bash\r") fails on Linux and macOS.
+*.sh text eol=lf

@@ -45,7 +45,7 @@ export function countUp(el, target, format, ms = 1100) {
   if (prefersReducedMotion() || !Number.isFinite(target)) { el.textContent = format(target); return; }
   const t0 = performance.now();
   const step = (t) => {
-    const k = Math.min(1, (t - t0) / ms);
+    const k = Math.max(0, Math.min(1, (t - t0) / ms));   // the first frame's timestamp can precede t0: never count backwards or below zero
     el.textContent = format(target * (1 - Math.pow(1 - k, 3)));
     if (k < 1) requestAnimationFrame(step);
   };
