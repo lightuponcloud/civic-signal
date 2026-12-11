@@ -68,7 +68,7 @@ jobs:
         env:
           SITE_URL: ${{ vars.SITE_URL }}
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site        # only the site folder is deployed; research/, data/ and config/ are not
       - id: deployment
