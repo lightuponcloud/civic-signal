@@ -28,7 +28,7 @@ const yearTicks = (d0, d1) => {
  * obs: { dates: ISO[], values: (number|null)[], partial: boolean[] }  proj: { dates: ISO[], value[], lo80[], hi80[], lo95[], hi95[] }
  * markers: [{ date: ISO, n: number }]
  */
-export function lineChart({ id, title, desc, obs, obsBand, proj, markers = [], yFmt = (v) => String(v), yLabel = '', width = 900, height = 420 }) {
+export function lineChart({ id, title, desc, obs, obsBand, proj, markers = [], yFmt = (v) => String(v), yLabel = '', width = 900, height = 420, onSelect = null }) {
   const ml = 64, mr = 20, mt = 28, mb = 46;
   const xs = obs.dates.map(dayNumber);
   const px = proj ? proj.dates.map(dayNumber) : [];
@@ -70,16 +70,37 @@ export function lineChart({ id, title, desc, obs, obsBand, proj, markers = [], y
     root.append(svg('polyline', { points: `${sx(xs[xs.length - 1]).toFixed(1)},${sy(obs.values[obs.values.length - 1]).toFixed(1)} ${pts(proj.dates, proj.value)}`, class: 'kc-proj', fill: 'none' }));
   }
   root.append(svg('polyline', { points: pts(obs.dates, obs.values), class: 'kc-obs', fill: 'none' }));
-  obs.dates.forEach((d, i) => {
-    if (obs.partial?.[i] && Number.isFinite(obs.values[i])) root.append(svg('circle', { cx: sx(xs[i]).toFixed(1), cy: sy(obs.values[i]).toFixed(1), r: 4.5, class: 'kc-partial' }));
-  });
   for (const m of markers) {
     const x = sx(dayNumber(m.date));
     if (x < ml || x > width - mr) continue;
     root.append(svg('line', { x1: x.toFixed(1), x2: x.toFixed(1), y1: height - mb - 10, y2: height - mb, class: 'kc-marker-line' }),
       svg('text', { x: x.toFixed(1), y: height - mb - 14, class: 'kc-marker', 'text-anchor': 'middle' }, String(m.n)));
   }
-  return root;
+  // Every window is a clickable dot; hollow dots mark windows with missing data. Arrow keys move between dots, Enter opens the explanation.
+  const items = [];
+  obs.dates.forEach((d, i) => { if (Number.isFinite(obs.values[i])) items.push({ kind: 'obs', i, x: sx(xs[i]), y: sy(obs.values[i]), partial: !!obs.partial?.[i] }); });
+  if (proj) proj.dates.forEach((d, i) => { if (Number.isFinite(proj.value[i])) items.push({ kind: 'proj', i, x: sx(px[i]), y: sy(proj.value[i]), partial: false }); });
+  items.forEach((it, k) => {
+    root.append(svg('circle', { cx: it.x.toFixed(1), cy: it.y.toFixed(1), r: 11, class: 'kc-hit', 'data-k': k }),
+      svg('circle', { cx: it.x.toFixed(1), cy: it.y.toFixed(1), r: it.kind === 'obs' ? 3.2 : 4.6, class: it.kind === 'proj' ? 'kc-dot kc-dot-proj' : it.partial ? 'kc-dot kc-dot-partial' : 'kc-dot', 'aria-hidden': 'true' }));
+  });
+  if (onSelect && items.length) {
+    let cur = Math.max(0, items.findIndex((it) => it.kind === 'proj') - 1);
+    if (cur < 0 || !proj) cur = items.filter((it) => it.kind === 'obs').length - 1;
+    const ring = svg('circle', { r: 8, class: 'kc-focus', cx: items[cur].x.toFixed(1), cy: items[cur].y.toFixed(1), visibility: 'hidden' });
+    root.append(ring);
+    root.setAttribute('tabindex', '0');
+    root.setAttribute('aria-roledescription', 'interactive chart');
+    const move = (k) => { cur = Math.max(0, Math.min(items.length - 1, k)); ring.setAttribute('cx', items[cur].x.toFixed(1)); ring.setAttribute('cy', items[cur].y.toFixed(1)); ring.setAttribute('visibility', 'visible'); };
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { move(cur + 1); e.preventDefault(); } else if (e.key === 'ArrowLeft') { move(cur - 1); e.preventDefault(); }
+      else if (e.key === 'Home') { move(0); e.preventDefault(); } else if (e.key === 'End') { move(items.length - 1); e.preventDefault(); }
+      else if (e.key === 'Enter' || e.key === ' ') { move(cur); onSelect({ kind: items[cur].kind, index: items[cur].i }, root); e.preventDefault(); }
+    });
+    root.addEventListener('focus', () => move(cur));
+    root.addEventListener('blur', () => ring.setAttribute('visibility', 'hidden'));
+    root.addEventListener('click', (e) => { const hit = e.target.closest?.('.kc-hit'); if (hit) { const it = items[+hit.getAttribute('data-k')]; move(+hit.getAttribute('data-k')); onSelect({ kind: it.kind, index: it.i }, root); } });
+  }  return root;
 }
 
 export function sparkline(values, { width = 160, height = 44, label = '' } = {}) {

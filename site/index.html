@@ -3,27 +3,67 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Civic Signal: how countries actually behave toward each other, scored the same way for everyone, with backtested projections and the sources behind every chart." />
+  <title>Civic Signal: is the world learning to cooperate? A scoreboard of how every country behaves</title>
+  <meta name="description" content="A free scoreboard of how every country treats the others: second chances, broken peace, words versus deeds. Thirteen years of news events, the same rules for everyone, projections tested against the past." />
+  <link rel="canonical" href="https://lightuponcloud.github.io/civic-signal/" />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+  <meta name="theme-color" content="#04070d" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Civic Signal" />
+  <meta property="og:title" content="Is the world learning to cooperate?" />
+  <meta property="og:description" content="Every country scored the same way from thirteen years of news events: second chances, broken peace, words versus deeds. Free, sourced, no spin." />
+  <meta property="og:url" content="https://lightuponcloud.github.io/civic-signal/" />
+  <meta property="og:image" content="https://lightuponcloud.github.io/civic-signal/img/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Is the world learning to cooperate?" />
+  <meta name="twitter:description" content="A free scoreboard of how every country treats the others, scored the same way for everyone." />
+  <meta name="twitter:image" content="https://lightuponcloud.github.io/civic-signal/img/og.png" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'" />
   <meta name="referrer" content="no-referrer" />
-  <title>Civic Signal</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/game.css" />
+  <link rel="stylesheet" href="css/ideas.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Civic Signal","url":"https://lightuponcloud.github.io/civic-signal/","description":"A free scoreboard of how every country treats the others, scored the same way for everyone."},{"@type":"Dataset","name":"Country behaviour scores from news events","description":"Six plain measures of how countries treat each other (tone, second chances, breaking the peace, words versus deeds, tit-for-tat reflex, steadiness), computed from machine-coded news events with backtested one-year projections.","creator":{"@type":"Organization","name":"Civic Signal"},"isAccessibleForFree":true,"variableMeasured":["Tone toward others","Second chances","Breaks the peace","Walks the talk","Tit-for-tat reflex","Steadiness"]}]}</script>
 </head>
 <body>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
   <a class="skip" href="#app">Skip to main content</a>
   <header class="site-head">
-    <div class="brand">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <span class="brand-name">CIVIC SIGNAL</span>
-      <span class="brand-sub">how countries actually behave &middot; updated nightly</span>
-    </div>
-    <nav id="site-nav" aria-label="Main"></nav>
+    <a class="brand" href="#/" aria-label="Civic Signal home"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">CIVIC SIGNAL</span></a>
+    <nav id="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="#/">Overview</a></li>
+        <li><a href="#/world">World behaviour</a></li>
+        <li><a href="#/organizations">Organizations</a></li>
+        <li><a href="#/game-lab">Game Lab</a></li>
+      </ul>
+    </nav>
   </header>
-  <main id="app" tabindex="-1"><p data-boot-loading>Loading... This site needs JavaScript. It is a static page with no backend and no tracking.</p></main>
+  <main id="app" tabindex="-1">
+    <div data-boot-loading>
+      <h1>Is the world learning to cooperate?</h1>
+      <p>Civic Signal is a free scoreboard of how every country treats the others. It scores thirteen years of news events with six plain measures, the same for every country: second chances, breaking the peace, words versus deeds, tit-for-tat reflex, steadiness and tone. Every projection is tested against the past. This site needs JavaScript to draw its charts.</p>
+      <!--SEO:COUNTRIES:BEGIN--><p>Countries: <a href="c/afghanistan/">Afghanistan</a> &middot; <a href="c/armenia/">Armenia</a> &middot; <a href="c/australia/">Australia</a> &middot; <a href="c/azerbaijan/">Azerbaijan</a> &middot; <a href="c/bangladesh/">Bangladesh</a> &middot; <a href="c/belgium/">Belgium</a> &middot; <a href="c/brazil/">Brazil</a> &middot; <a href="c/canada/">Canada</a> &middot; <a href="c/china/">China</a> &middot; <a href="c/cuba/">Cuba</a> &middot; <a href="c/denmark/">Denmark</a> &middot; <a href="c/egypt/">Egypt</a> &middot; <a href="c/europe-as-coded-in-the-data/">Europe (as coded in the data)</a> &middot; <a href="c/france/">France</a> &middot; <a href="c/germany/">Germany</a> &middot; <a href="c/greece/">Greece</a> &middot; <a href="c/hungary/">Hungary</a> &middot; <a href="c/india/">India</a> &middot; <a href="c/indonesia/">Indonesia</a> &middot; <a href="c/iran/">Iran</a> &middot; <a href="c/iraq/">Iraq</a> &middot; <a href="c/ireland/">Ireland</a> &middot; <a href="c/israel/">Israel</a> &middot; <a href="c/italy/">Italy</a> &middot; <a href="c/japan/">Japan</a> &middot; <a href="c/jordan/">Jordan</a> &middot; <a href="c/kenya/">Kenya</a> &middot; <a href="c/kuwait/">Kuwait</a> &middot; <a href="c/lebanon/">Lebanon</a> &middot; <a href="c/malaysia/">Malaysia</a> &middot; <a href="c/mexico/">Mexico</a> &middot; <a href="c/netherlands/">Netherlands</a> &middot; <a href="c/new-zealand/">New Zealand</a> &middot; <a href="c/nigeria/">Nigeria</a> &middot; <a href="c/north-korea/">North Korea</a> &middot; <a href="c/norway/">Norway</a> &middot; <a href="c/oman/">Oman</a> &middot; <a href="c/pakistan/">Pakistan</a> &middot; <a href="c/palestinian-territories/">Palestinian territories</a> &middot; <a href="c/philippines/">Philippines</a> &middot; <a href="c/poland/">Poland</a> &middot; <a href="c/qatar/">Qatar</a> &middot; <a href="c/russia/">Russia</a> &middot; <a href="c/saudi-arabia/">Saudi Arabia</a> &middot; <a href="c/singapore/">Singapore</a> &middot; <a href="c/south-korea/">South Korea</a> &middot; <a href="c/spain/">Spain</a> &middot; <a href="c/sweden/">Sweden</a> &middot; <a href="c/switzerland/">Switzerland</a> &middot; <a href="c/syria/">Syria</a> &middot; <a href="c/taiwan/">Taiwan</a> &middot; <a href="c/thailand/">Thailand</a> &middot; <a href="c/turkey/">Turkey</a> &middot; <a href="c/ukraine/">Ukraine</a> &middot; <a href="c/united-arab-emirates/">United Arab Emirates</a> &middot; <a href="c/united-kingdom/">United Kingdom</a> &middot; <a href="c/united-states/">United States</a> &middot; <a href="c/venezuela/">Venezuela</a> &middot; <a href="c/vietnam/">Vietnam</a> &middot; <a href="c/yemen/">Yemen</a></p><!--SEO:COUNTRIES:END-->
+    </div>
+  </main>
   <footer class="site-foot">
-    <p>Civic Signal supports scrutiny of public commitments and actions. It cannot guarantee that anyone will not deceive the public, determine intent, or replace independent reporting. Behaviour measures are computed nightly from machine-coded news events; the evidence library contains demonstration records. See <a href="#/method">Method &amp; limits</a> and <a href="#/sources">Sources &amp; Coverage</a>.</p>
+    <div class="foot-grid">
+      <div>
+        <h2>About</h2>
+        <p>Civic Signal scores how countries behave toward each other, from machine-coded news events, so that anyone can see whether the world is learning to cooperate. Scores describe what countries did, not why, and are not verdicts on intent or legitimacy. Free to use; no tracking.</p>
+      </div>
+      <nav aria-label="Footer">
+        <h2>Learn more</h2>
+        <ul>
+          <li><a href="#/ideas">The ideas behind it</a></li>
+          <li><a href="#/sources">Sources and coverage</a></li>
+          <li><a href="#/method">Method and limits</a></li>
+        </ul>
+      </nav>
+    </div>
   </footer>
-  <noscript><p>Civic Signal needs JavaScript to render its static data.</p></noscript>
+  <noscript><p>Civic Signal needs JavaScript to draw its charts.</p></noscript>
   <script src="js/boot-check.js"></script>
   <script type="module" src="js/main.js"></script>
 </body>

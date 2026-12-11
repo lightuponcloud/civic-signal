@@ -10,6 +10,7 @@ export const STRATEGIES = [
   { namespace: SIM_NAMESPACE, id: 'tit_for_tat', label: 'Tit-for-tat', description: 'Cooperates first, then repeats what it believes the other player did last round.', simplification: 'Reciprocity reduced to one rule. Real decisions involve many more factors.' },
   { namespace: SIM_NAMESPACE, id: 'generous_tit_for_tat', label: 'Generous tit-for-tat', description: 'Like tit-for-tat, but after a perceived defection it still cooperates with a set "generosity" probability.', simplification: 'Forgiveness modelled as a single probability.' },
   { namespace: SIM_NAMESPACE, id: 'grim_trigger', label: 'Grim trigger', description: 'Cooperates until it perceives one defection, then defects for the rest of the run (permanent retaliation).', simplification: 'An extreme retaliation rule used to illustrate the shadow of the future.' },
+  { namespace: SIM_NAMESPACE, id: 'win_stay_lose_shift', label: 'Win-stay, lose-shift', description: 'Repeats its last move if the last round went well (both cooperated, or both defected), and switches if it did not.', simplification: 'A one-rule learner (also called Pavlov); a teaching model, not a description of any real actor.' },
   { namespace: SIM_NAMESPACE, id: 'random', label: 'Random / noisy', description: 'Cooperates with a fixed probability each round, independent of history.', simplification: 'Randomness stands in for unmodelled behaviour; it is not a claim that real actors behave randomly.' },
 ];
 
@@ -48,6 +49,7 @@ export function decide(strategyId, history, params, rng) {
       if (last.theirPerceived === 'C') return 'C';
       return rng() < params.generosity ? 'C' : 'D';
     case 'grim_trigger': return history.some((h) => h.theirPerceived === 'D') ? 'D' : 'C';
+    case 'win_stay_lose_shift': return !last ? 'C' : last.mine === last.theirPerceived ? 'C' : 'D';
     case 'random': return rng() < params.randomCooperateProbability ? 'C' : 'D';
     default: throw new Error(`Unknown strategy: ${strategyId}`);
   }
@@ -151,4 +153,35 @@ export function tournament(scn, strategyIds = STRATEGIES.map((x) => x.id)) {
   }));
   const averages = matrix.map((row) => row.reduce((x, y) => x + y, 0) / row.length);
   return { strategyIds, matrix, averages };
+}
+
+// Average payoff per round of every strategy against every other, when each round is followed by another with probability `continuationProbability`
+// and each intended move is flipped with probability `executionNoise`. Averaged over `samples` seeded runs, so the same inputs give the same matrix.
+export function expectedMatrix(strategyIds, { continuationProbability = 0.9, executionNoise = 0, samples = 24, seed = 1 } = {}) {
+  const base = defaultScenario({ continuationProbability: Math.min(continuationProbability, 0.99), executionNoise, rounds: 200 });
+  return strategyIds.map((a, ia) => strategyIds.map((b, ib) => {
+    let sum = 0;
+    for (let k = 0; k < samples; k++) {
+      const run = playMatch({ ...base, strategyA: a, strategyB: b, seed: (seed + ia * 7919 + ib * 104729 + k * 15485863) >>> 0 }, { now: '1970-01-01T00:00:00Z' });
+      sum += run.totals.A / run.rounds.length;
+    }
+    return sum / samples;
+  }));
+}
+
+// Discrete replicator dynamics: a strategy's share grows in proportion to how well it scores against the current population.
+// Returns the share of every strategy at every generation (generation 0 is the starting population).
+export function evolve(matrix, generations = 80, start = null) {
+  const n = matrix.length;
+  let x = start ? [...start] : Array.from({ length: n }, () => 1 / n);
+  const history = [x];
+  for (let g = 0; g < generations; g++) {
+    const fit = matrix.map((row) => row.reduce((acc, v, j) => acc + v * x[j], 0));
+    const mean = fit.reduce((acc, f, i) => acc + f * x[i], 0);
+    x = x.map((xi, i) => (mean > 0 ? (xi * fit[i]) / mean : xi));
+    const s = x.reduce((a, b) => a + b, 0);
+    x = x.map((v) => v / s);
+    history.push(x);
+  }
+  return history;
 }

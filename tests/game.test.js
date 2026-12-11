@@ -1,5 +1,5 @@
 import { describe, it, expect } from './harness.js';
-import { DEFAULT_PAYOFFS, STRATEGIES, checkPayoffs, defaultScenario, playMatch, summarizeRun, explainRun, tournament, makeRng } from '../site/js/game/engine.js';
+import { DEFAULT_PAYOFFS, STRATEGIES, checkPayoffs, defaultScenario, playMatch, summarizeRun, explainRun, tournament, makeRng, expectedMatrix, evolve } from '../site/js/game/engine.js';
 import { GameRun, GameScenario, SIM_NAMESPACE, SIM_DISCLAIMER } from '../site/js/game/schema.js';
 import { validate } from '../site/js/schemas/s.js';
 
@@ -114,5 +114,34 @@ describe('Game Lab explanation and simulation-data isolation', () => {
   });
   it('every strategy is documented as a simplified model', () => {
     for (const s of STRATEGIES) { expect(s.namespace).toBe('simulation'); expect(s.simplification.length).toBeGreaterThan(10); }
+  });
+});
+
+describe('Game Lab: win-stay lose-shift and population dynamics', () => {
+  const ids = STRATEGIES.map((s) => s.id);
+  const ix = (id) => ids.indexOf(id);
+  it('win-stay, lose-shift starts cooperative, shifts after being exploited and returns after mutual defection', () => {
+    const run = play({ strategyA: 'win_stay_lose_shift', strategyB: 'always_defect', rounds: 6 });
+    expect(run.rounds.map((r) => r.actualA).join('')).toBe('CDCDCD');
+  });
+  it('the expected payoff matrix is deterministic and, with no chance of meeting again, defection beats cooperation', () => {
+    const o = { continuationProbability: 0, samples: 3 };
+    const a = expectedMatrix(ids, o), b = expectedMatrix(ids, o);
+    expect(a).toEqual(b);
+    expect(a[ix('always_defect')][ix('always_cooperate')]).toBe(5);
+    expect(a[ix('always_cooperate')][ix('always_defect')]).toBe(0);
+  });
+  it('population shares always sum to one and never go negative', () => {
+    const hist = evolve(expectedMatrix(ids, { continuationProbability: 0.9, samples: 6 }), 40);
+    expect(hist).toHaveLength(41);
+    for (const x of hist) { expect(Math.abs(x.reduce((p, q) => p + q, 0) - 1) < 1e-9).toBe(true); expect(x.every((v) => v >= 0)).toBe(true); }
+  });
+  it('with no chance of meeting again defection takes over; with a long shadow, strategies that cooperate first take over', () => {
+    const coop = ['tit_for_tat', 'generous_tit_for_tat', 'win_stay_lose_shift', 'grim_trigger', 'always_cooperate'];
+    const last = (p) => { const h = evolve(expectedMatrix(ids, { continuationProbability: p, samples: 8 }), 70); return h[h.length - 1]; };
+    const short = last(0), long = last(0.95);
+    expect(short[ix('always_defect')] > 0.4).toBe(true);
+    expect(coop.reduce((s, id) => s + long[ix(id)], 0) > 0.5).toBe(true);
+    expect(long[ix('always_defect')] < short[ix('always_defect')]).toBe(true);
   });
 });

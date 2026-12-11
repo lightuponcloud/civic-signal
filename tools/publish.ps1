@@ -1,6 +1,6 @@
-# Rebuilds site/data/published/ from data/reviewed/ by running tools/publish.html in headless Chrome. No Node.js, no Python.
+# Rebuilds tests/fixtures/published/ from data/reviewed/ by running tools/publish.html in headless Chrome. No Node.js, no Python.
 # Usage: powershell -ExecutionPolicy Bypass -File tools\publish.ps1 [-Now 2026-12-08T09:00:00Z] [-Chrome path] [-Port 8766]
-# Prints the publication report (withheld records and why). Commit the changed files under site/data/published/ afterwards.
+# Prints the publication report (withheld records and why). Commit the changed files under tests/fixtures/published/ afterwards.
 param(
   [string]$Now = ([DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ')),
   [string]$Chrome = 'C:\Program Files\Google\Chrome\Application\chrome.exe',
@@ -19,7 +19,7 @@ try {
   if (-not $m.Success) { throw 'The publisher page did not produce output.' }
   $result = [System.Net.WebUtility]::HtmlDecode($m.Groups[1].Value) | ConvertFrom-Json
   if (-not $result.ok) { throw "Publish failed: $($result.error)" }
-  $dir = Join-Path $root 'site\data\published'
+  $dir = Join-Path $root 'tests\fixtures\published'
   New-Item -ItemType Directory -Force $dir | Out-Null
   $utf8 = New-Object System.Text.UTF8Encoding($false)
   foreach ($p in $result.files.PSObject.Properties) { [IO.File]::WriteAllText((Join-Path $dir $p.Name), $p.Value, $utf8) }

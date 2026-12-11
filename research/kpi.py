@@ -29,6 +29,10 @@ M_TOP = 120
 MIN_OBS_REG = 150
 MIN_OBS_PROP = 40
 HORIZONS = (1, 2, 3, 4)
+NET_NODES = 36
+# Codes in the event data that are broad groupings, not countries. They are left out of every country list.
+EXCLUDE = {"AFR", "WST"}
+NET_MIN_EVENTS = 300
 EPOCH = np.datetime64("1970-01-01")
 
 NAMES = {
@@ -42,7 +46,7 @@ NAMES = {
     "BLR": "Belarus", "GEO": "Georgia", "ARM": "Armenia", "AZE": "Azerbaijan", "KAZ": "Kazakhstan", "UZB": "Uzbekistan", "MMR": "Myanmar", "BGD": "Bangladesh",
     "LKA": "Sri Lanka", "NPL": "Nepal", "TWN": "Taiwan", "NZL": "New Zealand", "IRL": "Ireland", "PRT": "Portugal", "AUT": "Austria", "DNK": "Denmark", "FIN": "Finland",
     "SRB": "Serbia", "HRV": "Croatia", "BGR": "Bulgaria", "MAR": "Morocco", "DZA": "Algeria", "TUN": "Tunisia", "GHA": "Ghana", "UGA": "Uganda", "TZA": "Tanzania",
-    "ZWE": "Zimbabwe", "MLI": "Mali", "NER": "Niger", "BFA": "Burkina Faso", "CMR": "Cameroon", "HTI": "Haiti", "PSE": "Palestinian territories", "EUR": "European Union (region code)",
+    "ZWE": "Zimbabwe", "MLI": "Mali", "NER": "Niger", "BFA": "Burkina Faso", "CMR": "Cameroon", "HTI": "Haiti", "PSE": "Palestinian territories", "EUR": "Europe (as coded in the data)",
     "ISL": "Iceland", "LTU": "Lithuania", "LVA": "Latvia", "EST": "Estonia", "SVK": "Slovakia", "SVN": "Slovenia", "ALB": "Albania", "MDA": "Moldova", "KGZ": "Kyrgyzstan",
     "TJK": "Tajikistan", "TKM": "Turkmenistan", "MNG": "Mongolia", "KHM": "Cambodia", "LAO": "Laos", "BHR": "Bahrain", "OMN": "Oman", "ECU": "Ecuador", "BOL": "Bolivia",
 }
@@ -60,6 +64,16 @@ KEYS = [k[0] for k in KPIS]
 
 def iso(days):
     return str(EPOCH + int(days))
+
+
+def volume_by_code(allc, a, b, v):
+    """Events per country code, counting an event once for each of its two actors; codes not in `allc` are ignored."""
+    vol = np.zeros(len(allc))
+    for arr in (a, b):
+        idx = np.searchsorted(allc, arr).clip(max=len(allc) - 1)
+        ok = allc[idx] == arr
+        np.add.at(vol, idx[ok], v[ok, 7])
+    return vol
 
 
 def build_arrays(day, a, b, v, codes_top, d0, W):
@@ -196,8 +210,8 @@ def main():
     W = (d1 - d0) // 7 + 1
     # countries by total activity
     allc = np.unique(np.concatenate([a, b]))
-    vol = np.zeros(len(allc))
-    np.add.at(vol, np.searchsorted(allc, a), v[:, 7]); np.add.at(vol, np.searchsorted(allc, b), v[:, 7])
+    allc = allc[~np.isin(allc, list(EXCLUDE))]
+    vol = volume_by_code(allc, a, b, v)
     top = np.sort(allc[np.argsort(-vol)[:M_TOP]])
     M = len(top)
     n, gs, q = build_arrays(day, a, b, v, top, d0, W)
@@ -240,6 +254,21 @@ def main():
     latest_vol = stats[-1][:, 0]
     order = [c for c in np.argsort(-latest_vol) if latest_vol[c] > 0][: args.top_countries]
     dates = [iso(d0 + 7 * e + 6) for e in ends]
+    # Network of the busiest countries: how friendly each pair has been over the latest window versus a year earlier (both directions pooled).
+    net_idx = [int(c) for c in order[:NET_NODES]]
+    t1_ = ends[-1]; t0_ = t1_ - WINDOW + 1
+    p1_ = t0_ - 1; p0_ = p1_ - WINDOW + 1
+    edges = []
+    for ai, a_ in enumerate(net_idx):
+        for b_ in net_idx[ai + 1:]:
+            n_now = n[a_, b_, t0_:t1_ + 1].sum() + n[b_, a_, t0_:t1_ + 1].sum()
+            if n_now < NET_MIN_EVENTS:
+                continue
+            tone_now = (gs[a_, b_, t0_:t1_ + 1].sum() + gs[b_, a_, t0_:t1_ + 1].sum()) / n_now
+            n_bef = (n[a_, b_, p0_:p1_ + 1].sum() + n[b_, a_, p0_:p1_ + 1].sum()) if p0_ >= 0 else 0
+            tone_bef = ((gs[a_, b_, p0_:p1_ + 1].sum() + gs[b_, a_, p0_:p1_ + 1].sum()) / n_bef) if n_bef >= NET_MIN_EVENTS else None
+            edges.append({"a": str(top[a_]), "b": str(top[b_]), "tone": r3(tone_now), "toneYearAgo": r3(tone_bef), "events": int(n_now)})
+    network = {"windowEnd": dates[-1], "nodes": [str(top[c]) for c in net_idx], "edges": edges}
     result = {
         "meta": {"generatedAtUtc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "source": "GDELT 1.0 daily event files (machine-coded news events)",
                  "dataFrom": iso(d0), "dataTo": iso(d1), "windowWeeks": WINDOW, "stepWeeks": STEP, "countriesAnalysed": int(M), "dataGaps": gaps,
@@ -251,6 +280,7 @@ def main():
                   "backtest": {str(h): ({"model": r["best"], "skillVsPersistence": r3(r["skillVsPersistence"]), "q80": r3(r["q80"]), "q95": r3(r["q95"]), "cases": r["cases"], "mae": {m: r3(x) for m, x in r["mae"].items()}} if r else None) for h, r in bts[k].items()}}
                  for k, t, p, d, f in KPIS],
         "world": {k: {"series": [r3(x) for x in world[k]], "projection": {h: {m: r3(x) for m, x in pv.items()} for h, pv in proj_w[k].items()}} for k in KEYS},
+        "network": network,
         "countries": [{"code": str(top[c]), "name": NAMES.get(str(top[c]), str(top[c])), "eventsLatestYear": int(latest_vol[c]),
                        "kpis": {k: {"series": [r3(x) for x in per_country[k][:, c]], "projection": {h: {m: r3(x) for m, x in pv.items()} for h, pv in proj_c[k][c].items()}} for k in KEYS}}
                       for c in order],

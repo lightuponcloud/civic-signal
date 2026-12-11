@@ -312,8 +312,8 @@ describe('coverage manifest', () => {
 describe('end-to-end publish (no Node.js, browser APIs only)', () => {
   it('builds every collection file, a manifest and history; the committed snapshot is current', async () => {
     const config = await fetchJson('../config/civic-signal.config.json');
-    const committed = await fetchJson('../site/data/published/manifest.json');
-    const prev = (await fetchJson('../site/data/published/snapshots-index.json')).snapshots;
+    const committed = await fetchJson('fixtures/published/manifest.json');
+    const prev = (await fetchJson('fixtures/published/snapshots-index.json')).snapshots;
     const out = await buildSnapshot({ data: clone(d), config, now: new Date(committed.generatedAt), previousIndex: prev });
     for (const n of COLLECTION_NAMES) expect(typeof out.files[`${n}.json`]).toBe('string');
     expect(out.report.integrityErrors).toEqual([]);

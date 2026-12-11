@@ -21,7 +21,7 @@
     import { buildSnapshot } from './pipeline/publish.js';
     const config = await (await fetch('../config/civic-signal.config.json')).json();
     let previousIndex = [];
-    try { previousIndex = (await (await fetch('../site/data/published/snapshots-index.json')).json()).snapshots; } catch { /* first publication */ }
+    try { previousIndex = (await (await fetch('../tests/fixtures/published/snapshots-index.json')).json()).snapshots; } catch { /* first publication */ }
     const params = new URLSearchParams(location.search);
     async function run() {
       const nowText = document.getElementById('now').value || params.get('now');

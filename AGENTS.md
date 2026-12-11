@@ -23,7 +23,7 @@ This is a plain static HTML/JavaScript project (no Node.js, no Python, no build 
 1. Make the edit.
 2. `powershell -ExecutionPolicy Bypass -File tools\publish.ps1` and read the output. Integrity errors must be zero; withheld records must be ones you expect (pending review, not yet approved).
 3. `powershell -ExecutionPolicy Bypass -File tools\run-tests.ps1`. All suites must pass. Fix the cause, not the test.
-4. Commit `data/reviewed/`, `site/data/published/` and any code together, on a branch, with a message stating what changed and which sources support it. Open a pull request; do not push to `main`.
+4. Commit `data/reviewed/`, `tests/fixtures/published/` and any code together, on a branch, with a message stating what changed and which sources support it. Open a pull request; do not push to `main`.
 
 ## Evidence rules for any new real-world record
 

@@ -1,127 +1,93 @@
 # Civic Signal
 
-A transparent, **static** public-interest observatory: sourced public decisions, international agreements and documented conflict histories, tentative game-theory "strategic pattern" lenses, carefully qualified forecasts, a knowledge tree, and a **separate** educational Iterated Prisoner's Dilemma simulator (Game Lab).
+A free scoreboard of how every country treats the others, scored the same way for everyone from thirteen years of news events, with projections that have been tested against the past, and the sources behind every chart. It asks one question: **is the world learning to cooperate?**
 
-It supports scrutiny of public commitments and actions. It cannot guarantee that anyone will not deceive the public, determine intent from a mismatch between words and records, or replace independent reporting and civic judgment.
+It describes what countries did, not why, and is not a verdict on intent or legitimacy. It cannot guarantee that anyone will not deceive the public or replace independent reporting.
 
 ## What the site shows
 
-- **Behaviour layer (home page, "World behaviour", "Organizations"): real data, updated nightly.** Six plain measures of how each country treats others (second chances, breaks the peace, walks the talk, tit-for-tat reflex, steadiness, tone), computed from GDELT's coded news events with the same code for every country; one-year projections that were tested against the past, shown with their error ranges; documented events whose quoted sentence is checked word for word against the retrieved source; and a comparison of how organizations' members treat each other versus outsiders. Everything is machine-derived and says so. See [Method](docs/ARCHITECTURE.md#live-layer).
-- **Evidence library (accountability, agreements, patterns, forecasts, knowledge tree): synthetic demonstration records only.** Every record there is a clearly labeled fixture about fictional states (`.invalid` URLs). Real records require retrieved sources and human review (see [AGENTS.md](AGENTS.md)).
+- **Overview:** the question, three headline numbers, and an animated network of countries (click one for its scores).
+- **World behaviour:** six plain measures per country (second chances, breaks the peace, walks the talk, tit-for-tat reflex, steadiness, tone), a chart in which **every dot opens an explanation**, a tested one-year projection with its error range, a leaderboard of all countries, recent machine-read reports and documented events with word-for-word verified source quotes.
+- **Organizations:** do members of NATO, the EU, BRICS and others treat each other better than they treat outsiders? Associations with intervals, not claims of proof.
+- **Game Lab:** an animated prisoner's dilemma arena: pick two strategies, slide the chance of meeting again, then let seven strategies compete and watch who takes over. Simulation only.
+- **Footer pages:** the ideas behind it (a small tree of seven findings with readings), sources and coverage, method and limits.
+
+Everything on the site is real data produced by the pipelines below. There are no demonstration records on the site.
 
 ## Stack (and why)
 
-Plain JavaScript (ES modules), HTML and CSS. **No Node.js, npm, bundler, TypeScript or framework.**
+Plain JavaScript (ES modules), HTML and CSS. **No Node.js, npm, bundler, TypeScript or framework.** GitHub Pages serves static files; there is no build step, so there is nothing to break or to supply-chain attack. Routing uses the URL hash, so deep links work on any Pages sub-path. All URLs are relative to the module location. Browser code makes no external requests (strict Content-Security-Policy). Validation uses a ~100-line in-repo schema library. Charts, the network and the Game Lab are drawn with SVG and canvas, with no libraries.
 
-- GitHub Pages serves static files; the app needs nothing else. There is no build step, so there is nothing to break or to supply-chain attack.
-- Validation uses a ~100-line in-repo schema library (`site/js/schemas/s.js`) instead of an npm package.
-- Routing uses the URL hash, so deep links work on any Pages sub-path without server rewrites.
-- All URLs are relative to the module location, so project-site base paths (`https://user.github.io/civic-signal/`) work with no configuration. This was checked by serving the site under a sub-path.
-- Logic used by tools (hashing, publish gate) relies only on web-standard APIs (`crypto.subtle`, `fetch`, `URL`) and runs in a browser.
-
-Optional dev conveniences that are **not** project dependencies: a Chrome/Chromium/Edge browser for the test runners and any static file server. The site and its tests are **not a Python project**: there is no Python in `site/`, `tests/` or `tools/`. Only the server-side data pipeline in `research/` uses Python 3 + numpy, and it is never deployed. On Windows the included `tools/*.ps1` scripts use only what ships with PowerShell.
+The site and its tests are **not a Python project**. Only the server-side pipeline in `research/` uses Python 3 (+ numpy for the analysis) and bash; it is never deployed.
 
 ## Layout
 
 ```
 site/                 Deployed to GitHub Pages as-is
-  index.html, css/
-  js/schemas/         Dependency-free validators for every entity (real-world namespace)
-  js/lib/             Browser-safe logic: language lint, citations, staleness, gaps, patterns, forecasts...
-  js/ui/              Router pages, components, data loading (re-validates every record in the browser)
-  js/game/            Game Lab: engine, simulation schemas, UI, local storage (separate namespace)
-  data/published/     Versioned snapshots served to the browser (generated by the publisher)
-data/raw/             Unreviewed ingestion (never deployed; contents git-ignored)
-data/reviewed/        Reviewed store: source registry + synthetic fixtures, review decisions, corrections
-config/               civic-signal.config.json (schedule, jurisdictions, coverage, gap checks)
-tools/pipeline/       Publication gate, provider gate, ingestion, model-workflow validation, corrections
-research/             Server-side data pipeline for the behaviour layer (Python 3 + numpy, bash): GDELT download, aggregation, KPIs, organizations, landmark verification, nightly runner
-data/landmarks/       Landmark events and their verified source excerpts (sidecars record URL, retrieval time, method and sha256)
-tools/serve.ps1       Local static server (PowerShell built-ins), tools/publish.ps1, tools/run-tests.ps1
-tools/publish.html    Maintainer page: builds the snapshot in the browser
-tests/                Browser-run test suites + axe-core accessibility pass
+  index.html, css/, img/
+  js/ui/              Router pages (home, world, organizations, ideas, sources, method), charts (viz.js), network, popup, effects
+  js/game/            Game Lab: engine (strategies, expected-payoff matrix, replicator dynamics), animated UI
+  js/lib, js/schemas/ Browser-safe logic and dependency-free validators (live layer is re-validated in the browser)
+  data/live/          kpis.json, orgs.json, landmarks.json, signals.json: produced by research/, never typed by hand
+  c/, sitemap.xml, robots.txt   Generated by research/seo.py: one static page per country for search engines
+research/             Server-side pipeline: GDELT download, aggregation, KPIs, organizations, landmark verification,
+                      Gemini runs, local article reader, SEO pages, nightly runner (see research/README.md)
+data/landmarks/       Landmark events and their verified source excerpts (sidecars record URL, retrieval time, method, sha256)
+data/gemini/          Saved prompts, the last checked date, and each Gemini answer exactly as pasted
+config/               organizations.json (Wikidata ids), civic-signal.config.json (legacy evidence-library config)
+tools/                serve.ps1, run-tests.ps1/.sh, og.html (social card), publish.* (evidence-library publisher)
+tests/                Browser-run test suites + axe-core accessibility pass; tests/fixtures holds the synthetic test data
 docs/                 Architecture, source policy, deployment
-AGENTS.md             Rules for AI agents that update the data and commit
+AGENTS.md             Rules for AI agents that work in this repository
 ```
+
+The earlier **evidence-library toolchain** (reviewed records, publication gate, human-review approvals, correction records; `data/reviewed/`, `tools/pipeline/`) is kept for future real records. Its only data is synthetic and lives in `tests/fixtures/` for testing. It is not deployed and nothing from it appears on the site.
 
 ## Run locally
 
-ES modules need `http://` (browsers block them on `file://`), so serve the repository root with any static server. On Windows:
+ES modules need `http://`, so serve the repository root with any static server. On Windows:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools\serve.ps1      # http://127.0.0.1:8000/  -> site
+powershell -ExecutionPolicy Bypass -File tools\serve.ps1      # http://127.0.0.1:8000/  -> site (open /site/index.html)
 ```
 
-Other options: VS Code "Live Server", `python -m http.server`, nginx, etc. Then open:
-
-- site: `/site/index.html`
-- tests: `/tests/run.html`, `/tests/app.html` (accessibility)
-- publisher: `/tools/publish.html`
-
-The site fetches its JSON snapshots, so opening `index.html` via `file://` will not work (the page says so).
-
-## Tests
-
-Tests are plain ES modules that run in a browser; the runners load the pages headlessly.
+Tests: `/tests/run.html` (unit and data checks), `/tests/app.html` (every route in a real browser, interactions, axe-core accessibility).
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\run-tests.ps1      # Windows; -Chrome path configurable
 ```
 ```bash
-CHROME=/usr/bin/google-chrome tools/run-tests.sh                   # Linux/macOS (CI); uses any static server found
+CHROME=/usr/bin/google-chrome tools/run-tests.sh                   # Linux/macOS (CI); unverified on Linux
 ```
 
-Verified run (Windows, Chrome headless, PowerShell server): `tests/run.html: RESULT total=208 passed=208 failed=0` and `tests/app.html: RESULT total=92 passed=92 failed=0`. `tools/run-tests.sh` is unverified (no Linux shell was available when it was written).
+Verified run (Windows, Chrome headless): `tests/run.html: RESULT total=221 passed=221 failed=0` and `tests/app.html: RESULT total=96 passed=96 failed=0` (axe-core 4.14.1, WCAG 2.0/2.1 A/AA and best practices, including colour contrast, on every route and on a generated country page). This does not replace manual keyboard and screen-reader testing.
 
-`tests/app.html` loads every route in a real browser and runs the vendored axe-core 4.14.1 (WCAG 2.0/2.1 A/AA + best practices, including colour contrast). It does not replace manual keyboard and screen-reader testing, and no external link checker has been run (fixture URLs are deliberately non-resolvable).
+## How the data is produced
 
-## How AI updates the site and commits
-
-The repository is the database: an AI agent (or a person) edits plain files, runs two commands, and commits. Read [AGENTS.md](AGENTS.md) first.
-
-1. Edit or add records in `data/reviewed/*.js` (plain object literals). AI-authored records must be `reviewStatus: 'pending_review'` with `author.type: 'model'`; they stay in the review queue and are **not** published.
-2. `powershell -ExecutionPolicy Bypass -File tools\publish.ps1` validates everything, applies the gates and rewrites `site/data/published/`. It prints integrity errors and withheld records.
-3. `powershell -ExecutionPolicy Bypass -File tools\run-tests.ps1` must pass.
-4. Commit the changes (`data/reviewed/`, `site/data/published/`) on a branch and open a pull request. A human reviewer approves; approvals are `ReviewDecision` records bound to the record hash.
-
-Without PowerShell, open `tools/publish.html` in a served browser, click **Build snapshot** and download the files into `site/data/published/`.
-
-## What is real and what is not
-
-| Item | State |
-|---|---|
-| Site, schemas, gates, Game Lab, tests | Implemented and tested |
-| Behaviour KPIs, projections, backtests, organization comparison | Implemented; computed from 13 years of GDELT events (4,976 daily files; 24 days GDELT never published are excluded and flagged) |
-| Landmark events (Iran, United States, Israel, E3 case study) | 19 events, each with word-for-word source quotes verified by script against documents retrieved through open interfaces (UN document system API, publisher PDFs, UK Parliament API, Wikipedia revisions, archived copies where a publisher blocks scripts) |
-| Nightly automation | esearch/nightly.sh (cron on a server) pushes validated JSON to the live-data branch; the Pages workflow overlays it, runs the tests and deploys. Not yet scheduled: needs the one-time setup in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
-| Shadow of the future (treaty and review horizons) | Not measured. A proxy from event counts pointed the wrong way and was dropped |
-| All records in the evidence library snapshot | **Synthetic fixtures** about fictional states |
-| UCDP, World Bank, Congress.gov, GDELT, UN Treaty Collection, UNTS, InforMEA, COW, UN Comtrade, SIPRI, ACLED, national portals | **Registry entries only** (`candidate`, all verification fields `not verified`, URLs `null`). Not integrated. Blocked from publishing by the provider gate |
-| Model provider | Interface plus a `NullModelProvider`; none configured |
-| Scheduled collection | Workflow exists but is a documented no-op: no adapter has a verified endpoint |
-
-The owner's source list was treated as leads only. No source documentation or terms were re-opened or verified when this was built.
+1. **Numbers:** `research/nightly.sh` (cron on a server) downloads the latest GDELT event files, recomputes `kpis.json` and `orgs.json`, verifies landmark sources, applies a publication gate (`validate_live.py`) and pushes only `site/data/live/*.json` to the `live-data` branch. The Pages workflow overlays that branch, rebuilds the country pages, runs every test and deploys; a failing test leaves the previous deployment up. One-time setup: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+2. **Reports:** a maintainer asks Gemini for a date range with a saved prompt (`research/gemini/make_prompt.py`) and registers the answer unchanged. Code retrieves each cited page and keeps an item only if its quote occurs word for word. A local Qwen reader (`research/reader/`) can do the same overnight and is optional. See `research/README.md`.
+3. **Search engines:** `research/seo.py` writes one static page per country, `sitemap.xml` and `robots.txt` from the same data.
 
 ## Safety properties (each is tested)
 
-- Fact / interpretation / causal hypothesis / candidate pattern / forecast / watch suggestion / simulation are separate labelled kinds.
-- Facts need a source reference (publisher, title, publication date, URL, retrieval timestamp, short excerpt). Headlines cannot support facts, attribution or forecasts.
-- Language lint blocks accusations, inferred motive, sole causation and partisan calls to action; commitment assessments use scoped wording ("in the sources checked as of ...").
-- Live records publish only with an approved, hash-bound `ReviewDecision` by a human who is not the author; model output can only propose. Editing a record invalidates its approval.
-- Gap checks can only say "no qualifying agreement found in covered sources"; `confirmed_absence` requires an authoritative source.
-- Game Lab code cannot import real-world code and vice versa; simulation records live only in local browser storage.
+- Language lint blocks accusations, inferred motive, sole causation and partisan calls to action in everything the pipelines write.
+- A documented event or report is shown only if its quoted sentence occurs word for word in a document the code retrieved; nothing is promoted by hand.
+- Sources that block automated access are skipped or read from an archive copy with its snapshot date; access controls are never bypassed.
+- Missing data (feed outages) is excluded and flagged, never filled in.
 - The page ships a strict Content-Security-Policy (`connect-src 'self'`); there are no secrets and no external requests in browser code.
+- Game Lab code cannot import real-world code and vice versa; the Game Lab is labelled simulation-only.
 
 ## Deployment (GitHub Pages)
 
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Nothing has been pushed or created remotely.
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Settings > Pages > Source must be **GitHub Actions**.
 
 ## Documents
 
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): data flow, stores, entities
-- [docs/SOURCE_POLICY.md](docs/SOURCE_POLICY.md): source verification checklist and constraints
-- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): repository settings, secrets, approvals
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): data flow and layers
+- [docs/SOURCE_POLICY.md](docs/SOURCE_POLICY.md): sources, access rules, constraints
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): repository settings, nightly job, deploy key
+- [research/README.md](research/README.md) and [research/REPORT.md](research/REPORT.md): pipeline and the research behind the measures
 
 ## License
 
-Code: MIT (see `LICENSE`). Fixture data: CC0 (synthetic, no third-party rights). Any real source data keeps its own license and attribution terms, recorded per provider in the registry. Vendored `tests/vendor/axe.min.js` is MPL-2.0 (`tests/vendor/axe-core.LICENSE`).
+Code: MIT (see `LICENSE`). Test fixtures: CC0 (synthetic, no third-party rights). Data derived from third-party sources keeps its own terms (see Sources and coverage). Vendored `tests/vendor/axe.min.js` is MPL-2.0 (`tests/vendor/axe-core.LICENSE`).

@@ -22,12 +22,12 @@
                        5. coverage manifest + review queue + withheld list
                        6. secret scan (refuses to emit on a hit)
                                     v
-                         site/data/published/*.json   (versioned, committed)
+                         tests/fixtures/published/*.json   (versioned snapshot of the synthetic test records; not deployed)
                                     v
                          static site (GitHub Pages) - re-validates every record on load
 ```
 
-Raw, reviewed and published stores are separate directories. The site only reads `site/data/published/`.
+Raw, reviewed and published stores are separate directories. The site only reads `tests/fixtures/published/`.
 
 ## Namespaces
 

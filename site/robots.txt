@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lightuponcloud.github.io/civic-signal/sitemap.xml

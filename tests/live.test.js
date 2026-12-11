@@ -1,5 +1,5 @@
 import { describe, it, expect } from './harness.js';
-import { fetchJson, clone } from './util.js';
+import { fetchJson, fetchText, clone } from './util.js';
 import { validate } from '../site/js/schemas/s.js';
 import { KpiFile, LandmarkFile, OrgFile, SignalFile } from '../site/js/schemas/live.js';
 import { lintLanguage } from '../site/js/lib/language.js';
@@ -165,4 +165,31 @@ describe('machine-read reports (signals)', () => {
       expect(signals.meta.method).toMatch(/word for word/); expect(signals.meta.method).toMatch(/robots\.txt/);
     });
   }
+});
+describe('search-engine files', () => {
+  it('sitemap lists the home page and one page per country; robots.txt points to it', async () => {
+    const sm = await fetchText('../site/sitemap.xml'); const rb = await fetchText('../site/robots.txt');
+    const urls = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+    expect(urls.length).toBe(kpis.countries.length + 1);
+    expect(urls.every((u) => u.startsWith('https://') && u.endsWith('/'))).toBe(true);
+    expect(rb).toMatch(/Sitemap: https:\/\/.+\/sitemap\.xml/); expect(rb).toMatch(/Allow: \//);
+  });
+  it('the home page has a title, description, canonical link, social card and structured data', async () => {
+    const html = await fetchText('../site/index.html');
+    for (const re of [/<title>[^<]{20,}<\/title>/, /<meta name="description" content="[^"]{80,}/, /<link rel="canonical" href="https:\/\//, /<meta property="og:image" content="https:\/\//, /application\/ld\+json/, /<h1>Is the world learning to cooperate\?<\/h1>/]) expect(re.test(html)).toBe(true);
+    const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]); expect(ld['@graph'].length).toBe(2);
+  });
+  it('every country has a static, crawlable page that states the same numbers as the data and links into the app', async () => {
+    const c = kpis.countries.find((x) => x.code === 'IRN');
+    const page = await fetchText('../site/c/iran/index.html');
+    expect(page).toContain('<link rel="canonical"'); expect(page).toContain('<h1 id="page-title">Iran: how it treats other countries</h1>'); expect(page).toContain('#/world?country=IRN');
+    const sc = c.kpis.second_chances.series.filter((v) => v !== null).at(-1);
+    expect(page).toContain(`Second chances: ${Math.round(sc * 100)}%`);
+    expect(JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@type']).toBe('WebPage');
+    for (const cc of kpis.countries) { expect((await fetch(new URL(`../site/c/${cc.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}/index.html`, import.meta.url))).ok).toBe(true); }
+  });
+  it('no demonstration or fictional entities remain anywhere in the deployed site', async () => {
+    for (const f of ['../site/index.html', '../site/js/ui/pages/home.js', '../site/js/ui/pages/world.js', '../site/js/ui/pages/ideas.js']) expect(/Cestrian|fictional|synthetic|\.invalid/i.test(await fetchText(f))).toBe(false);
+    expect((await fetch(new URL('../site/data/published/manifest.json', import.meta.url))).ok).toBe(false);
+  });
 });

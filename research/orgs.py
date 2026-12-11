@@ -85,7 +85,8 @@ def main():
     d0, d1 = int(day.min()), int(day.max())
     W = (d1 - d0) // 7 + 1
     allc = np.unique(np.concatenate([a, b]))
-    vol = np.zeros(len(allc)); np.add.at(vol, np.searchsorted(allc, a), v[:, 7]); np.add.at(vol, np.searchsorted(allc, b), v[:, 7])
+    allc = allc[~np.isin(allc, list(K.EXCLUDE))]
+    vol = K.volume_by_code(allc, a, b, v)
     top = np.sort(allc[np.argsort(-vol)[:K.M_TOP]])
     code_idx = {str(c): i for i, c in enumerate(top)}
     n, gs, q = K.build_arrays(day, a, b, v, top, d0, W)

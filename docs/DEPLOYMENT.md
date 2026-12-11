@@ -38,7 +38,7 @@ None of the workflows have been run on GitHub. They are written to match the loc
 1. A collector or model writes proposals to `data/raw/` or opens a PR with records `reviewStatus: pending_review`.
 2. A human reviewer who is not the author opens `tools/publish.html`, checks the withheld list, and adds a `ReviewDecision` bound to the record hash (the publisher shows hashes in its report).
 3. CODEOWNERS require review of `data/reviewed/` and `config/`.
-4. The maintainer builds the snapshot, commits `site/data/published/`, and merges. Prior snapshots stay in git history and `snapshots-index.json`.
+4. The maintainer builds the snapshot, commits `tests/fixtures/published/`, and merges. Prior snapshots stay in git history and `snapshots-index.json`.
 
 ## Corrections
 
@@ -55,3 +55,7 @@ The behaviour layer updates itself. After the one-time steps below nothing needs
 4. Schedule it: `17 5 * * * /path/to/civic-signal/research/nightly.sh >> ~/civic-signal-nightly.log 2>&1`.
 
 `nightly.sh` refuses to publish if `research/validate_live.py` fails (stale, inconsistent or malformed data). The `live-data` branch triggers `pages.yml`, which overlays the files, runs the full test suite and deploys; if a test fails the previous deployment stays up. Settings > Pages must be set to **GitHub Actions**.
+
+## Search engines and the site address
+
+`research/seo.py` rebuilds one static page per country, `sitemap.xml` and `robots.txt` from `site/data/live/kpis.json`; the Pages workflow runs it before the tests and the deploy. It takes the site address from the canonical link in `site/index.html` (currently `https://lightuponcloud.github.io/civic-signal/`). If the site moves to another address or a custom domain, set a repository variable `SITE_URL` (Settings > Secrets and variables > Actions > Variables) and every canonical link, social card and sitemap entry follows. After the first deploy, submit `sitemap.xml` in Google Search Console and Bing Webmaster Tools.

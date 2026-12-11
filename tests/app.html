@@ -3,17 +3,18 @@
 <head>
   <meta charset="utf-8" />
   <title>Civic Signal app smoke and accessibility tests</title>
-  <style>body{font:14px/1.5 system-ui,sans-serif;margin:1rem}.ok{color:#060}.fail{color:#a00}iframe{width:1100px;height:700px;border:1px solid #888}</style>
+  <style>body{font:14px/1.5 system-ui,sans-serif;margin:1rem}.ok{color:#060}.fail{color:#a00}iframe{width:1280px;height:900px;border:1px solid #888}</style>
 </head>
 <body>
   <h1>App smoke and accessibility tests</h1>
-  <p>Loads every route of the real site in an iframe and runs axe-core (vendored in <code>tests/vendor</code>, MPL-2.0) against the rendered DOM, in a real browser, including colour-contrast. No Node.js involved.</p>
+  <p>Loads every route of the real site in an iframe, exercises the main interactions and runs axe-core (vendored in <code>tests/vendor</code>, MPL-2.0) against the rendered DOM in a real browser, including colour contrast.</p>
   <pre id="summary">running...</pre>
   <ul id="list"></ul>
   <iframe id="f" title="site under test"></iframe>
   <script src="vendor/axe.min.js"></script>
   <script type="module">
-    const routes = ['/', '/trends', '/organizations', '/accountability', '/agreements', '/patterns', '/forecasts', '/knowledge', '/game-lab', '/sources', '/method'];
+    const routes = ['/', '/world', '/organizations', '/game-lab', '/ideas', '/sources', '/method'];
+    const mainNav = ['/', '/world', '/organizations', '/game-lab'];
     const base = new URL('../site/index.html', location.href).href;
     const frame = document.getElementById('f');
     const results = [];
@@ -24,77 +25,124 @@
       return new Promise((resolve) => {
         frame.onload = async () => {
           const w = frame.contentWindow;
-          for (let i = 0; i < 100; i++) { if (w.__ROUTE_DONE__ === route) break; await wait(50); }
+          for (let i = 0; i < 120; i++) { if (w.__ROUTE_DONE__ === route) break; await wait(50); }
           resolve(w);
         };
         frame.src = `${base}#${route}`;
-        if (frame.contentWindow && frame.contentWindow.location.hash !== `#${route}`) { /* same-document hash navigation handled below */ }
       });
     }
+    const key = (el, k, w) => el.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true }));
 
     for (const route of routes) {
-      // Force a fresh document per route so module state and router start clean.
       frame.src = 'about:blank';
       await wait(50);
       const w = await load(route);
+      await wait(route === '/' ? 600 : 250);
       const doc = w.document;
-      const errs = [];
-      record(`${route}: router finished`, w.__ROUTE_DONE__ === route);
       const main = doc.getElementById('app');
-      record(`${route}: renders content, no error state`, main.querySelector('h1') !== null && !main.querySelector('.state-error'), main.textContent.slice(0, 120));
+      record(`${route}: router finished`, w.__ROUTE_DONE__ === route);
+      record(`${route}: renders content, no error state`, main.querySelector('h1') !== null && !main.querySelector('.state-error'), main.textContent.slice(0, 160));
       record(`${route}: exactly one h1`, doc.querySelectorAll('h1').length === 1);
-      record(`${route}: nav marks the current page`, doc.querySelectorAll('#site-nav [aria-current="page"]').length === 1);
-      record(`${route}: no external resources requested`, [...doc.querySelectorAll('[src],[href]')].every((e) => { const v = e.getAttribute('src') ?? e.getAttribute('href'); return !/^(https?:)?\/\//.test(v) || e.tagName === 'A'; }));
-      if (!['/game-lab', '/method', '/', '/trends', '/organizations'].includes(route)) record(`${route}: shows snapshot strip with data mode`, /Snapshot snap_/.test(main.textContent) && /not live monitoring/.test(main.textContent));
+      record(`${route}: main navigation marks the current page (footer pages are not in the main navigation)`, doc.querySelectorAll('#site-nav [aria-current="page"]').length === (mainNav.includes(route) ? 1 : 0));
+      record(`${route}: no external resources requested`, [...doc.querySelectorAll('[src],[href]')].every((e) => { const v = e.getAttribute('src') ?? e.getAttribute('href'); return !/^(https?:)?\/\//.test(v) || e.tagName === 'A' || (e.tagName === 'LINK' && e.getAttribute('rel') === 'canonical'); }));
+      record(`${route}: only real data on the page: no demonstration, synthetic or fictional content`, !/synthetic|fixture|fictional|demonstration|\.invalid|Cestrian/i.test(doc.body.textContent));
+      record(`${route}: no "updated nightly" promise anywhere`, !/updated nightly/i.test(doc.body.textContent));
+      record(`${route}: unique title and a description`, doc.title.length > 10 && (doc.querySelector('meta[name="description"]')?.content ?? '').length > 60);
+
       if (route === '/') {
-        record('/: billboard states the question and shows three headline numbers', /learning to cooperate/.test(main.querySelector('h1').textContent) && doc.querySelectorAll('.stat-card').length === 3 && [...doc.querySelectorAll('.stat-num')].every((e) => /^\d+%$/.test(e.textContent.trim())));
-        record('/: shows a projection chart with a labelled uncertainty band, the backtest line and the data-gap disclosure', doc.querySelectorAll('svg.kchart').length === 1 && doc.querySelector('.kc-band80') !== null && /Backtest \(/.test(main.textContent) && /Data gaps/.test(main.textContent));
-        record('/: report card has 24 countries and grades by words, not colour alone', doc.querySelectorAll('table.report tbody tr').length === 24 && doc.querySelectorAll('.heat-word').length > 20);
-        record('/: states that the data are machine-coded and not verdicts on intent', /machine-coded media events/.test(main.textContent) && /not verdicts on intent/.test(main.textContent));
+        record('/: hero says what the site is: a question, a plain explanation and two calls to action', /learning to cooperate/.test(main.querySelector('h1').textContent) && /scored the same way/.test(main.textContent) && main.querySelectorAll('.cta-row a.btn').length === 2);
+        record('/: three headline numbers, each a percentage', doc.querySelectorAll('.stat-card').length === 3 && [...doc.querySelectorAll('.stat-num')].every((e) => /^\d+%$/.test(e.textContent.trim())));
+        record('/: animated network of countries with an accessible description', doc.querySelector('.net-wrap canvas')?.getAttribute('aria-label')?.startsWith('Network of') === true);
+        record('/: does not repeat the explorer (no chart, no leaderboard on the overview)', doc.querySelectorAll('svg.kchart').length === 0 && doc.querySelectorAll('table.report').length === 0);
+        record('/: three things to do, each linking to a page', doc.querySelectorAll('.cards .card .btn').length === 3);
+        const cv = doc.querySelector('.net-wrap canvas');
+        cv.focus(); key(cv, 'ArrowRight', w); key(cv, 'Enter', w); await wait(200);
+        const dlg = doc.querySelector('dialog[open]');
+        record('/: choosing a country in the network opens a popup with its scores and a link to its scoreboard', !!dlg && /Warmest ties/.test(dlg.textContent) && !!dlg.querySelector('a[href^="#/world?country="]'));
+        dlg?.querySelector('.pop-close')?.click(); await wait(100);
+        record('/: the popup closes', !doc.querySelector('dialog[open]'));
       }
-      if (route === '/trends') {
-        record('/trends: six measures as tabs, one marked current', doc.querySelectorAll('nav.tabs li').length === 6 && doc.querySelectorAll('nav.tabs [aria-current="page"]').length === 1);
-        record('/trends: explains trust, backtest table and the not-yet-measured shadow of the future', doc.querySelectorAll('table').length >= 1 && /Why trust this/.test(main.textContent) && /Shadow of the future: not measured yet/.test(main.textContent));
+      if (route === '/world') {
+        record('/world: six measures as tabs, one marked current', doc.querySelectorAll('nav.tabs li').length === 6 && doc.querySelectorAll('nav.tabs [aria-current="page"]').length === 1);
+        record('/world: every window is a dot you can click', doc.querySelectorAll('.kc-hit').length >= 50);
+        doc.querySelectorAll('.kc-hit')[20].dispatchEvent(new w.MouseEvent('click', { bubbles: true })); await wait(200);
+        let dlg = doc.querySelector('dialog[open]');
+        record('/world: clicking a dot opens an explanation with the value, its meaning and its definition', !!dlg && !!dlg.querySelector('.pop-num') && /Definition:/.test(dlg.textContent) && /52 weeks ending/.test(dlg.textContent));
+        dlg?.dispatchEvent(new w.Event('cancel')); dlg?.close(); await wait(100);
+        const hits = doc.querySelectorAll('.kc-hit'); hits[hits.length - 1].dispatchEvent(new w.MouseEvent('click', { bubbles: true })); await wait(200);
+        dlg = doc.querySelector('dialog[open]');
+        record('/world: clicking a projected dot explains the model, its range and that it is not a prediction', !!dlg && /not a prediction/.test(dlg.textContent) && /80% chance/.test(dlg.textContent));
+        dlg?.close(); await wait(100);
+        const svgEl = doc.querySelector('svg.kchart'); svgEl.focus(); key(svgEl, 'ArrowLeft', w); key(svgEl, 'Enter', w); await wait(200);
+        record('/world: the chart works from the keyboard (arrow keys, Enter)', !!doc.querySelector('dialog[open]'));
+        doc.querySelector('dialog[open]')?.close(); await wait(100);
+        const rows = () => [...doc.querySelectorAll('table.report tbody tr th')].map((x) => x.textContent);
+        const before = rows()[0];
+        record('/world: leaderboard lists every country', rows().length >= 50);
+        doc.querySelectorAll('table.report .sortbtn')[0].click(); await wait(100);
+        record('/world: clicking a heading re-sorts the leaderboard', rows()[0] !== before);
         const pick = doc.getElementById('country-pick');
-        pick.value = 'IRN'; pick.dispatchEvent(new w.Event('change', { bubbles: true }));
-        await wait(1500);
-        record('/trends: choosing a country shows verified, sourced events with numbered chart ticks', /Documented events involving Iran/.test(doc.getElementById('app').textContent) && doc.querySelectorAll('.ev').length >= 5 && doc.querySelectorAll('.kc-marker').length >= 3);
-        record('/trends: each event offers the source sentence and where and when it was retrieved', /Retrieved 20\d\d-\d\d-\d\d/.test(doc.getElementById('app').textContent) && doc.querySelectorAll('blockquote').length >= 5);
-        record('/trends: shows machine-read reports with the source sentence, labelled as unreviewed', /Recent reports involving Iran/.test(doc.getElementById('app').textContent) && /no person reviewed it/.test(doc.getElementById('app').textContent) && doc.querySelectorAll('#rep-title ~ ul li blockquote').length >= 1);
-        w.location.hash = '#/trends'; await wait(800);
+        pick.value = 'IRN'; pick.dispatchEvent(new w.Event('change', { bubbles: true })); await wait(1500);
+        record('/world: choosing a country shows recent reports and verified, sourced events with numbered ticks', /Recent reports involving Iran/.test(doc.getElementById('app').textContent) && /Documented events involving Iran/.test(doc.getElementById('app').textContent) && doc.querySelectorAll('.ev').length >= 5 && doc.querySelectorAll('.kc-marker').length >= 3);
+        record('/world: reports and events show the source sentence and when it was retrieved', /Retrieved 20\d\d-\d\d-\d\d/.test(doc.getElementById('app').textContent) && doc.querySelectorAll('blockquote').length >= 5 && /no person reviewed it/.test(doc.getElementById('app').textContent));
+        record('/world: says the shadow of the future is not measured yet', /Not measured yet: the shadow of the future/.test(doc.getElementById('app').textContent));
+        w.location.hash = '#/world'; await wait(800);
       }
       if (route === '/organizations') {
         record('/organizations: ranking table, interval chart and the associations-not-proof warning', doc.querySelectorAll('table').length >= 2 && doc.querySelector('svg.kchart') !== null && /not proof that membership caused anything/.test(main.textContent));
+        doc.querySelectorAll('.kc-hit')[10].dispatchEvent(new w.MouseEvent('click', { bubbles: true })); await wait(200);
+        record('/organizations: clicking a dot explains the value and its range', /95% range/.test(doc.querySelector('dialog[open]')?.textContent ?? ''));
+        doc.querySelector('dialog[open]')?.close(); await wait(100);
       }
       if (route === '/game-lab') {
-        record('/game-lab: labelled simulation only', /SIMULATION ONLY/.test(main.textContent) && /not evidence/.test(main.textContent));
-        record('/game-lab: payoff matrix and round table present', main.querySelectorAll('table').length >= 2);
-        const run = doc.getElementById('g-run');
-        const T = doc.getElementById('g-T');
-        T.value = '1'; T.dispatchEvent(new w.Event('input', { bubbles: true }));
-        record('/game-lab: invalid payoff ordering disables the run button and explains why', run.disabled === true && /Not a Prisoner/.test(doc.getElementById('g-problems').textContent));
-        T.value = '5'; T.dispatchEvent(new w.Event('input', { bubbles: true }));
-        record('/game-lab: restoring a valid ordering re-enables it', run.disabled === false);
+        record('/game-lab: labelled simulation only, and explains it is not evidence', /SIMULATION ONLY/.test(main.textContent) && /not evidence about any real country/.test(main.textContent));
+        record('/game-lab: two rows of seven strategies, two sliders, no payoff fields', doc.querySelectorAll('.g-chips').length === 2 && [...doc.querySelectorAll('.g-chips')].every((g) => g.querySelectorAll('button').length === 7) && doc.querySelectorAll('input[type="range"]').length === 2 && doc.querySelectorAll('input[type="number"]').length === 0);
+        record('/game-lab: an animated arena canvas with an accessible description', doc.querySelector('canvas.g-canvas')?.getAttribute('aria-label')?.startsWith('Arena') === true);
+        const res0 = doc.querySelector('.g-result').textContent;
+        [...doc.querySelectorAll('.g-chips')[1].querySelectorAll('button')].find((b) => /Always defect/.test(b.textContent)).click();
+        doc.getElementById('g-speed').value = '10'; doc.getElementById('g-speed').dispatchEvent(new w.Event('change', { bubbles: true }));
+        [...doc.querySelectorAll('.g-stage button')].find((b) => /Play/.test(b.textContent)).click(); await wait(6000);
+        const res1 = doc.querySelector('.g-result').textContent;
+        record('/game-lab: playing a match ends with a plain-language result naming both strategies and their scores', /^After \d+ rounds?: /.test(res1) && /Tit-for-tat \d+/.test(res1) && res1 !== res0, res1);
+        const sh = doc.getElementById('g-shadow'); sh.value = '0'; sh.dispatchEvent(new w.Event('input', { bubbles: true })); await wait(100);
+        record('/game-lab: sliding the chance of meeting again to zero resets the match and updates the readout', /about 1\.0 rounds/.test(doc.querySelector('output[for="g-shadow"]').textContent) && doc.querySelector('.g-result').textContent !== res1);
+        [...doc.querySelectorAll('button')].find((b) => /Run the tournament/.test(b.textContent)).click(); await wait(4500);
+        const paths = doc.querySelectorAll('svg.g-evo path[fill]');
+        const text0 = doc.body.textContent;
+        record('/game-lab: the tournament animates seven strategy areas and names the winner', paths.length === 7 && /After 70 generations/.test(text0) && doc.querySelectorAll('.g-legend li').length === 7);
+        record('/game-lab: with no chance of meeting again, defection wins the tournament', /Always defect holds [4-9]\d%|Always defect holds 100%/.test(text0), text0.match(/Always defect holds \d+%/)?.[0]);
+        sh.value = '95'; sh.dispatchEvent(new w.Event('input', { bubbles: true })); await wait(100);
+        [...doc.querySelectorAll('button')].find((b) => /Run the tournament/.test(b.textContent)).click(); await wait(4500);
+        record('/game-lab: with a long shadow of the future, strategies that cooperate first take over', /Strategies that cooperate first hold [5-9]\d%|Strategies that cooperate first hold 100%/.test(doc.body.textContent), doc.body.textContent.match(/Strategies that cooperate first hold \d+%/)?.[0]);
       }
-      if (route === '/agreements') {
-        const sel = doc.getElementById('f-topic');
-        sel.value = 'trade'; sel.dispatchEvent(new w.Event('change', { bubbles: true }));
-        record('/agreements: filtering by topic narrows results', doc.querySelectorAll('article[id^="agr_"]').length === 1 && /coverage|synthetic|fixture/i.test(main.textContent));
-        sel.value = ''; sel.dispatchEvent(new w.Event('change', { bubbles: true }));
-        record('/agreements: clearing the filter restores all agreements', doc.querySelectorAll('article[id^="agr_"]').length === 6);
-        record('/agreements: shows an explicit coverage-incomplete state', /Coverage incomplete/.test(main.textContent));
+      if (route === '/ideas') {
+        record('/ideas: a question and seven ideas, the first open', doc.querySelectorAll('.idea').length === 7 && doc.querySelectorAll('.idea-head[aria-expanded="true"]').length === 1);
+        doc.querySelectorAll('.idea-head')[1].click(); await wait(100);
+        record('/ideas: opening an idea reveals its plain explanation, where it shows on the site, and a reading', doc.querySelectorAll('.idea-head[aria-expanded="true"]').length === 2 && /Read:/.test(doc.querySelectorAll('.idea')[1].textContent) && !!doc.querySelectorAll('.idea')[1].querySelector('a[href^="#/"]'));
       }
-      if (route === '/forecasts') {
-        record('/forecasts: stale signal is shown as stale', /stale/.test(doc.getElementById('ws_fx_release_notice')?.dataset.status ?? ''));
-        record('/forecasts: overdue forecast is unresolved, not scored', /UNRESOLVED/.test(main.textContent));
+      if (route === '/sources') {
+        record('/sources: coverage, providers, retrieved documents and what is missing', /Coverage at a glance/.test(main.textContent) && /Data providers/.test(main.textContent) && /What is not covered/.test(main.textContent) && doc.querySelectorAll('table').length >= 2);
       }
-      if (route === '/patterns') record('/patterns: shows abstention and a fit indicator that is not a probability', /Abstaining/.test(main.textContent) && /not a probability/.test(main.textContent));
-      if (route === '/accountability') record('/accountability: comparison wording is scoped and disclaims intent', /does not show/.test(main.textContent) && /says nothing about intent/.test(main.textContent));
+      if (route === '/method') {
+        record('/method: explains the measures, projections, reports and limits, and how to report an error', /The measures/.test(main.textContent) && /Projections/.test(main.textContent) && /What this site cannot do/.test(main.textContent) && /Corrections/.test(main.textContent));
+      }
 
       await new Promise((resolve, reject) => { const s = doc.createElement('script'); s.src = new URL('vendor/axe.min.js', location.href).href; s.onload = resolve; s.onerror = () => reject(new Error('axe failed to load')); doc.head.append(s); });
       const r = await w.axe.run(doc, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } });
       const bad = r.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(', ')}`);
       record(`${route}: axe-core finds no violations (${r.passes.length} rules passed)`, bad.length === 0, bad.join(' | '));
+    }
+
+    // a generated country page opens without any JavaScript state and passes the same accessibility checks
+    frame.src = 'about:blank'; await wait(50);
+    await new Promise((resolve) => { frame.onload = resolve; frame.src = new URL('../site/c/iran/index.html', location.href).href; });
+    await wait(200);
+    {
+      const doc = frame.contentDocument, w = frame.contentWindow;
+      record('static country page: one h1, a canonical link, a table of six measures and a link into the interactive view', doc.querySelectorAll('h1').length === 1 && !!doc.querySelector('link[rel="canonical"]') && doc.querySelectorAll('tbody tr').length === 6 && !!doc.querySelector('a[href="../../#/world?country=IRN"]'));
+      await new Promise((resolve, reject) => { const s = doc.createElement('script'); s.src = new URL('vendor/axe.min.js', location.href).href; s.onload = resolve; s.onerror = () => reject(new Error('axe failed to load')); doc.head.append(s); });
+      const r = await w.axe.run(doc, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } });
+      record(`static country page: axe-core finds no violations (${r.passes.length} rules passed)`, r.violations.length === 0, r.violations.map((v) => v.id).join(', '));
     }
 
     const failed = results.filter((r) => !r.ok);

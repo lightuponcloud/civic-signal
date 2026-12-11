@@ -34,6 +34,10 @@ jobs:
           else
             echo "No live-data branch yet; using the data committed on main."
           fi
+      - name: Rebuild the search-engine pages from the data (country pages, sitemap, robots.txt)
+        run: python3 research/seo.py ${SITE_URL:+--site-url "$SITE_URL"}
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
       - run: bash tools/run-tests.sh
         env:
           CHROME: /usr/bin/google-chrome
@@ -59,6 +63,10 @@ jobs:
             git fetch --depth 1 origin live-data
             git checkout FETCH_HEAD -- site/data/live
           fi
+      - name: Rebuild the search-engine pages from the data
+        run: python3 research/seo.py ${SITE_URL:+--site-url "$SITE_URL"}
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

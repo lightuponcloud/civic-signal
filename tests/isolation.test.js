@@ -12,7 +12,7 @@ describe('Game Lab / real-world isolation (static import graph)', () => {
     for (const url of g.keys()) expect(allowed.some((a) => rel(url).startsWith(a))).toBe(true);
   });
   it('evidence modules, schemas, libs and pipeline never import the game module', async () => {
-    const entries = ['../site/js/lib/integrity.js', '../site/js/ui/pages/home.js', '../site/js/ui/pages/accountability.js', '../site/js/ui/pages/agreements.js', '../site/js/ui/pages/patterns.js', '../site/js/ui/pages/forecasts.js', '../site/js/ui/pages/knowledge.js', '../site/js/ui/pages/sources.js', '../tools/pipeline/publish.js', '../data/reviewed/index.js'];
+    const entries = ['../site/js/lib/integrity.js', '../site/js/ui/pages/home.js', '../site/js/ui/pages/trends.js', '../site/js/ui/pages/organizations.js', '../tools/pipeline/publish.js', '../data/reviewed/index.js'];
     const g = await moduleGraph(entries);
     for (const url of g.keys()) expect(rel(url).includes('/game/')).toBe(false);
   });
@@ -59,11 +59,11 @@ describe('browser bundle safety and base-path independence (no build step)', () 
     const html = await fetchText('../site/index.html');
     expect(html).toContain("connect-src 'self'");
     expect(html).toContain("default-src 'self'");
-    for (const m of html.matchAll(/(?:href|src)="([^"]+)"/g)) { const v = m[1]; if (v.startsWith('#')) continue; expect(/^(https?:)?\/\//.test(v) || v.startsWith('/')).toBe(false); }
+    for (const m of html.replace(/<link rel="canonical"[^>]*>/, '').matchAll(/(?:href|src)="([^"]+)"/g)) { const v = m[1]; if (v.startsWith('#')) continue; expect(/^(https?:)?\/\//.test(v) || v.startsWith('/')).toBe(false); }
   });
   it('the data base URL is derived from the module location, so any GitHub Pages sub-path works', async () => {
     const src = await fetchText('../site/js/ui/data.js');
-    expect(src).toContain("new URL('../../data/published/', import.meta.url)");
+    expect(src).toContain("new URL('../../data/live/', import.meta.url)");
     const css = await fetchText('../site/css/styles.css');
     expect(/url\(\s*['"]?\//.test(css)).toBe(false);
   });

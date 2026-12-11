@@ -19,6 +19,7 @@ export const KpiFile = s.object({
   }), { min: 1, max: 20 }),
   world: s.record(kpiBlock),
   countries: s.array(s.object({ code: s.string({ min: 3, max: 3 }), name: s.text(1, 80), eventsLatestYear: s.number({ int: true, min: 0 }), kpis: s.record(kpiBlock) }), { min: 1, max: 200 }),
+  network: s.opt(s.object({ windowEnd: s.date(), nodes: s.array(s.string({ min: 3, max: 3 }), { max: 100 }), edges: s.array(s.object({ a: s.string({ min: 3, max: 3 }), b: s.string({ min: 3, max: 3 }), tone: num, toneYearAgo: num, events: s.number({ int: true, min: 0 }) }), { max: 3000 }) })),
 }, (v, _p, _i, fail) => {
   const n = v.meta.windowEnds.length;
   if (v.meta.windowCoverage.length !== n) fail(['meta', 'windowCoverage'], 'must have one entry per window');

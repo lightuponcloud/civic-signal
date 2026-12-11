@@ -1,75 +1,80 @@
-// App shell: hash router, data loading with honest loading/error states, focus management.
+// App shell: hash router, honest loading and error states, focus management, background effects.
 // Plain ES modules; no build step. All URLs are relative, so any GitHub Pages base path works.
 import { h, clear, $ } from './ui/dom.js';
-import { loadStore, nowDate } from './ui/data.js';
-import { stateBox, snapshotStrip, kindBadge } from './ui/components.js';
+import { stateBox } from './ui/components.js';
+import { startStarfield } from './ui/fx.js';
 
-// [path, label, loader, needsReviewedStore]. Pages with needsReviewedStore=false load their own data (the live KPI layer) or none.
+// [path, label, loader, inMainNav]. Footer pages (ideas, sources, method) are linked from the footer only.
 const ROUTES = [
-  ['/', 'Overview', () => import('./ui/pages/home.js'), false],
-  ['/trends', 'World behaviour', () => import('./ui/pages/trends.js'), false],
-  ['/organizations', 'Organizations', () => import('./ui/pages/organizations.js'), false],
-  ['/accountability', 'Accountability', () => import('./ui/pages/accountability.js'), true],
-  ['/agreements', 'Agreements & Coverage', () => import('./ui/pages/agreements.js'), true],
-  ['/patterns', 'Strategic Patterns', () => import('./ui/pages/patterns.js'), true],
-  ['/forecasts', 'Forecasts & Watch', () => import('./ui/pages/forecasts.js'), true],
-  ['/knowledge', 'Knowledge Tree', () => import('./ui/pages/knowledge.js'), true],
-  ['/game-lab', 'Game Lab (simulation)', () => import('./game/ui.js'), false],
-  ['/sources', 'Sources & Coverage', () => import('./ui/pages/sources.js'), true],
-  ['/method', 'Method & limits', () => import('./ui/pages/method.js'), false],
+  ['/', 'Overview', () => import('./ui/pages/home.js'), true],
+  ['/world', 'World behaviour', () => import('./ui/pages/world.js'), true],
+  ['/organizations', 'Organizations', () => import('./ui/pages/organizations.js'), true],
+  ['/game-lab', 'Game Lab', () => import('./game/ui.js'), true],
+  ['/ideas', 'The ideas behind it', () => import('./ui/pages/ideas.js'), false],
+  ['/sources', 'Sources and coverage', () => import('./ui/pages/sources.js'), false],
+  ['/method', 'Method and limits', () => import('./ui/pages/method.js'), false],
 ];
-
-let storePromise = null;
-const getStore = () => (storePromise ??= loadStore());
+const ALIASES = { '/trends': '/world' };
+const DESCRIPTIONS = {
+  '/': 'A free scoreboard of how every country treats the others: second chances, broken peace, words versus deeds. Thirteen years of news events, the same rules for everyone.',
+  '/world': 'Compare how countries behave: second chances, breaking the peace, words versus deeds, tit-for-tat reflex and steadiness, with tested one-year projections.',
+  '/organizations': 'Do members of NATO, the EU, BRICS and other organizations treat each other better than they treat outsiders? Evidence with ranges, not slogans.',
+  '/game-lab': 'Play the prisoner\u2019s dilemma: watch strategies like tit-for-tat compete, and see how the chance of meeting again decides whether cooperation survives.',
+  '/ideas': 'The ideas behind the scoreboard: the prisoner\u2019s dilemma, tit-for-tat, forgiveness and the shadow of the future, in plain words.',
+  '/sources': 'Where the data comes from, what it covers and what is missing.',
+  '/method': 'How the measures are computed, how projections are tested, and what this site cannot tell you.',
+};
 
 function buildNav(current) {
   const nav = $('#site-nav');
   clear(nav);
-  nav.append(h('ul', null, ROUTES.map(([path, label]) => h('li', { class: path === '/game-lab' ? 'nav-sim' : '' },
-    h('a', { href: `#${path}`, 'aria-current': path === current ? 'page' : false }, path === '/game-lab' ? h('span', { 'aria-hidden': 'true' }, '\u25B2 ') : null, label)))));
+  nav.append(h('ul', null, ROUTES.filter((r) => r[3]).map(([path, label]) => h('li', null, h('a', { href: `#${path}`, 'aria-current': path === current ? 'page' : false }, label)))));
 }
 
 export function parseHash(hash = location.hash) {
   const raw = hash.replace(/^#/, '') || '/';
-  const [path, query = ''] = raw.split('?');
-  return { path, params: Object.fromEntries(new URLSearchParams(query)) };
+  const [p, query = ''] = raw.split('?');
+  return { path: ALIASES[p] ?? p, params: Object.fromEntries(new URLSearchParams(query)) };
 }
 
+function setMeta(path, label) {
+  document.title = path === '/' ? 'Civic Signal: is the world learning to cooperate? A scoreboard of how every country behaves' : `${label} | Civic Signal`;
+  const d = $('meta[name="description"]');
+  if (d && DESCRIPTIONS[path]) d.setAttribute('content', DESCRIPTIONS[path]);
+}
+
+let lastPath = null;
 export async function route() {
   const { path: wanted, params } = parseHash();
   const found = ROUTES.find(([p]) => p === wanted) ?? ROUTES[0];
-  const [path, label, loader, needsData] = found;
+  const [path, label, loader] = found;
   const main = $('#app');
   buildNav(path);
-  document.title = path === '/' ? 'Civic Signal: is the world learning to cooperate?' : `${label} - Civic Signal`;
+  setMeta(path, label);
   clear(main);
   main.setAttribute('aria-busy', 'true');
-  main.append(stateBox('loading', 'Loading...', 'Fetching the published static data.'));
+  main.append(stateBox('loading', 'Loading...', 'Fetching the published data.'));
   try {
     const mod = await loader();
-    let store = null;
-    if (needsData) store = await getStore();
-    const node = await mod.render(store, params);
+    const node = await mod.render(null, params);
     clear(main);
-    if (needsData) {
-      main.append(snapshotStrip(store, nowDate()));
-      if (store.rejected.length) main.append(stateBox('error', `${store.rejected.length} published record(s) failed validation in this browser and were hidden.`, 'See Sources & Coverage for details.'));
-    } else if (path === '/game-lab') {
-      main.append(h('div', { class: 'strip strip-sim' }, kindBadge('simulation'), ' Separate from the evidence modules. Nothing here is a public record, claim or forecast.'));
-    }
     main.append(node);
+    mod.afterRender?.(main);
   } catch (err) {
     clear(main);
-    main.append(stateBox('error', 'This view could not be loaded.', `${err.message}. The site is static: if you are running it locally, serve the "site" folder over HTTP (opening the file directly will not work). If it is deployed, the published data may be unavailable.`));
-    if (needsData) storePromise = null; // allow retry on next navigation
+    main.append(stateBox('error', 'This view could not be loaded.', `${err.message}. The site is static: if you are running it locally, serve the "site" folder over HTTP (opening the file directly will not work).`));
   } finally {
     main.removeAttribute('aria-busy');
   }
   const title = $('#page-title') ?? main;
   title.setAttribute('tabindex', '-1');
-  title.focus({ preventScroll: false });
+  const samePage = path === lastPath;  // changing a filter on the same page keeps the reader where they are
+  title.focus({ preventScroll: samePage });
+  if (!samePage) window.scrollTo({ top: 0 });
+  lastPath = path;
   window.__ROUTE_DONE__ = path;
 }
 
+startStarfield($('#bg-canvas'));
 window.addEventListener('hashchange', route);
 route();

@@ -3,6 +3,7 @@ import { h, table } from '../dom.js';
 import { orgsOnce } from '../data.js';
 import { lineChart, forestPlot } from '../viz.js';
 import { stateBox } from '../components.js';
+import { openPopup } from '../popup.js';
 
 const fmt = (v) => (Number.isFinite(v) ? `${v > 0 ? '+' : ''}${v.toFixed(2)}` : 'n/a');
 
@@ -32,6 +33,10 @@ export async function render(_store, params = {}) {
     desc: `Insider premium over time for ${sel.name}, with a 95% range from resampling member countries. Above zero means members treat each other better than they treat non-members.`,
     obs: { dates: meta.windowEnds, values: sel.premium.series, partial: meta.windowEnds.map(() => false) }, obsBand: { lo: sel.premium.lo95, hi: sel.premium.hi95 },
     yFmt: (v) => fmt(v), yLabel: 'insider premium (friendliness points)',
+    onSelect: ({ index }, opener) => openPopup({ title: sel.name, sub: `52 weeks ending ${meta.windowEnds[index]}`, opener, children: [
+      h('div', { class: 'pop-num' }, fmt(sel.premium.series[index])),
+      h('p', null, `Members of ${sel.name} showed on average ${fmt(sel.premium.series[index])} friendliness points toward each other compared with how they treated non-members (scale -10 hostile to +10 friendly). 95% range: ${fmt(sel.premium.lo95[index])} to ${fmt(sel.premium.hi95[index])}, from resampling the ${sel.premium.membersUsed[index]} member countries.`),
+      h('p', { class: 'muted small' }, 'A positive value means insiders are friendlier to each other than to outsiders. It does not show that membership caused it: countries choose their partners.')] }),
   });
   const acc = sel.accessions;
   const dataRows = meta.windowEnds.map((d, i) => [d, fmt(sel.premium.series[i]), `${fmt(sel.premium.lo95[i])} to ${fmt(sel.premium.hi95[i])}`, String(sel.premium.membersUsed[i])]);

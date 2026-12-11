@@ -92,7 +92,7 @@ describe('gap semantics', () => {
     expect(GAP_WORDING.no_qualifying_agreement_found_in_covered_sources).toBe('No qualifying agreement found in covered sources');
   });
   it('published coverage assessments carry coverage scope, snapshot date and limitations', async () => {
-    const pub = (await fetchJson('../site/data/published/coverageAssessments.json')).records;
+    const pub = (await fetchJson('fixtures/published/coverageAssessments.json')).records;
     expect(pub.length).toBeGreaterThan(4);
     for (const g of pub) {
       expect(g.result === 'confirmed_absence').toBe(false);
