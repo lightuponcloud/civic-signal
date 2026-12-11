@@ -1,5 +1,5 @@
 import { describe, it, expect } from './harness.js';
-import { DEFAULT_PAYOFFS, STRATEGIES, checkPayoffs, defaultScenario, playMatch, summarizeRun, explainRun, tournament, makeRng, expectedMatrix, evolve, runField } from '../site/js/game/engine.js';
+import { DEFAULT_PAYOFFS, STRATEGIES, checkPayoffs, defaultScenario, playMatch, summarizeRun, explainRun, tournament, makeRng, expectedMatrix, evolve, runField, runScenario, SCENARIOS, GENERATIONS, decide } from '../site/js/game/engine.js';
 import { GameRun, GameScenario, SIM_NAMESPACE, SIM_DISCLAIMER } from '../site/js/game/schema.js';
 import { validate } from '../site/js/schemas/s.js';
 
@@ -146,7 +146,7 @@ describe('Game Lab: win-stay lose-shift and population dynamics', () => {
   });
 });
 
-describe('Game Lab: the long contest (runField) and the population contest with newcomers', () => {
+describe('Game Lab: the long contest (runField)', () => {
   const ids = STRATEGIES.map((s) => s.id);
   const ix = (id) => ids.indexOf(id);
   const calm = runField(ids, { rounds: 300, executionNoise: 0, samples: 3 });
@@ -163,35 +163,80 @@ describe('Game Lab: the long contest (runField) and the population contest with 
     expect(Math.abs(one.matrix[0][1] - run.totals.A / 200) < 1e-4).toBe(true);
     expect(Math.abs(one.matrix[1][0] - run.totals.B / 200) < 1e-4).toBe(true);
   });
-  it('reports shares of mutual cooperation and defection that are valid, and a cooperation strip with one value per slice', () => {
+  it('reports valid shares of mutual cooperation and defection, and one cooperation value per slice (never more slices than rounds)', () => {
     for (let i = 0; i < ids.length; i++) for (let j = 0; j < ids.length; j++) { expect(calm.cc[i][j] + calm.dd[i][j] <= 1 + 1e-9).toBe(true); expect(calm.coop[i][j]).toHaveLength(100); }
     expect(calm.cc[ix('tit_for_tat')][ix('generous_tit_for_tat')] > 0.99).toBe(true);
     expect(Math.abs(calm.dd[ix('always_defect')][ix('always_defect')] - 1) < 1e-9).toBe(true);
+    expect(runField(ids, { rounds: 2, samples: 2 }).coop[0][0]).toHaveLength(2);
   });
-  it('mistakes lock grim trigger into feud with itself and tit-for-tat stays out of it much more often', () => {
+  it('accidents lock grim trigger into feud with itself while the apologising strategy stays out of it', () => {
     const noisy = runField(ids, { rounds: 500, executionNoise: 0.03, samples: 6 });
     expect(noisy.dd[ix('grim_trigger')][ix('grim_trigger')] > 0.7).toBe(true);
-    expect(noisy.dd[ix('generous_tit_for_tat')][ix('generous_tit_for_tat')] < noisy.dd[ix('grim_trigger')][ix('grim_trigger')] - 0.3).toBe(true);
+    expect(noisy.dd[ix('contrite_tit_for_tat')][ix('contrite_tit_for_tat')] < 0.3).toBe(true);
   });
-  it('with rare mistakes and a few newcomers, generous tit-for-tat clearly takes over the population and no strategy is ever extinct', () => {
-    const f = runField(ids, { rounds: 1000, executionNoise: 0.02, samples: 12 });
-    const fin = evolve(f.matrix, 120, null, 0.01)[120];
-    const sorted = [...fin].sort((a, b) => b - a);
-    expect(fin[ix('generous_tit_for_tat')]).toBe(sorted[0]);
-    expect(sorted[0] > 1.5 * sorted[1]).toBe(true);
-    expect(Math.min(...fin) > 0).toBe(true);
-    expect(Math.abs(fin.reduce((a, b) => a + b, 0) - 1) < 1e-9).toBe(true);
+});
+
+describe('Game Lab: the new strategies behave as described', () => {
+  const m = (a, b, o = {}) => playMatch(defaultScenario({ strategyA: a, strategyB: b, rounds: 12, ...o }), { now: T });
+  const moves = (run, who) => run.rounds.map((r) => r[`actual${who}`]).join('');
+  it('trust but verify forgives a single hostile act but answers two in a row', () => {
+    expect(decide('tit_for_two_tats', [{ mine: 'C', theirPerceived: 'D' }], {}, Math.random)).toBe('C');
+    expect(decide('tit_for_two_tats', [{ mine: 'C', theirPerceived: 'D' }, { mine: 'C', theirPerceived: 'D' }], {}, Math.random)).toBe('D');
   });
-  it('with no mistakes the strategies that start nice score the same against each other, so none pulls clearly ahead', () => {
-    const f = runField(ids, { rounds: 1000, executionNoise: 0, samples: 12 });
-    const fin = evolve(f.matrix, 120, null, 0.01)[120];
-    const sorted = [...fin].sort((a, b) => b - a);
-    expect(sorted[0] < 1.5 * sorted[1]).toBe(true);
-    expect(fin[ix('always_defect')] < 0.02).toBe(true);
+  it('apologising tit-for-tat accepts the answer to its own unprovoked defection instead of echoing it', () => {
+    // round 1 both cooperated; in round 2 I defected by accident; in round 3 the other side answered
+    const h = [{ mine: 'C', theirPerceived: 'C' }, { mine: 'D', theirPerceived: 'C' }, { mine: 'C', theirPerceived: 'D' }];
+    expect(decide('contrite_tit_for_tat', h, {}, Math.random)).toBe('C');
+    expect(decide('tit_for_tat', h, {}, Math.random)).toBe('D');
+  });
+  it('the prober defects first, cooperates once, and from then on plays tit-for-tat against a retaliator but keeps taking from a pushover', () => {
+    expect(moves(m('prober', 'always_cooperate'), 'A').slice(0, 6)).toBe('DCDCDC');
+    const vsTft = m('prober', 'tit_for_tat');
+    expect(moves(vsTft, 'A').slice(0, 2)).toBe('DC');
+    expect(moves(vsTft, 'B').slice(0, 2)).toBe('CD');
+  });
+});
+
+describe('Game Lab: which strategy wins in which real-world condition', () => {
+  const ids = STRATEGIES.map((s) => s.id);
+  const results = Object.fromEntries(SCENARIOS.map((sc) => [sc.id, runScenario(sc)]));
+  it('every condition names what it changes, a real-world example and why the result happens', () => {
+    expect(SCENARIOS.length >= 6).toBe(true);
+    for (const sc of SCENARIOS) { expect(sc.title.length > 3).toBe(true); expect(sc.example.length > 20).toBe(true); expect(sc.why.length > 20).toBe(true); }
+  });
+  it('population shares always sum to one and stay positive, in every condition', () => {
+    for (const r of Object.values(results)) for (const x of r.hist) { expect(Math.abs(x.reduce((p, q) => p + q, 0) - 1) < 1e-9).toBe(true); expect(x.every((v) => v > 0)).toBe(true); }
+  });
+  it('different conditions are won by different strategies, as listed in SCENARIOS', () => {
+    for (const sc of SCENARIOS) {
+      const r = results[sc.id], fin = r.hist[GENERATIONS];
+      if (sc.expected.strategy) expect(ids[r.champion]).toBe(sc.expected.strategy);
+      if (sc.expected.family) { const top = Object.entries(r.families).sort((a, b) => b[1] - a[1])[0]; expect(top[0]).toBe(sc.expected.family); expect(top[1] > 0.5).toBe(true); }
+      if (sc.expected.aggressorsGone) expect((r.families.aggressor ?? 0) < 0.05).toBe(true);
+      expect(fin[r.champion] > 0.15).toBe(true);
+    }
+    const winners = new Set(SCENARIOS.filter((s) => s.expected.strategy).map((s) => s.expected.strategy));
+    expect(winners.size >= 4).toBe(true);
+  });
+  it('with no second meeting Always defect takes everything, and a referee that bites makes the aggressors disappear', () => {
+    expect(results.no_future.hist[GENERATIONS][ids.indexOf('always_defect')] > 0.9).toBe(true);
+    expect(results.referee.families.aggressor < 0.05).toBe(true);
+  });
+  it('the invented strategies earn their place: apologising wins with accidents, trust-but-verify with bad intelligence', () => {
+    expect(ids[results.accidents.champion]).toBe('contrite_tit_for_tat');
+    expect(ids[results.intel.champion]).toBe('tit_for_two_tats');
+    expect(results.accidents.hist[GENERATIONS][ids.indexOf('contrite_tit_for_tat')] > 1.3 * results.accidents.hist[GENERATIONS][ids.indexOf('tit_for_tat')]).toBe(true);
+  });
+  it('in a calm, long world the strategies that start nice and answer in kind take over together and the aggressors fade', () => {
+    expect(results.stable.families.reciprocator > 0.8).toBe(true);
+    expect(results.stable.families.aggressor < 0.05).toBe(true);
   });
   it('describes win-stay, lose-shift as it behaves: cooperate when both made the same move', () => {
     const d = STRATEGIES.find((s) => s.id === 'win_stay_lose_shift').description;
     expect(d).toContain('same move');
     expect(d).toContain('differed');
+  });
+  it('every strategy has what the page needs: short name, one-line blurb, family, colour and icon', () => {
+    for (const s of STRATEGIES) { expect(s.short.length > 2 && s.blurb.length > 10).toBe(true); expect(['reciprocator', 'pushover', 'aggressor', 'erratic'].includes(s.family)).toBe(true); expect(/^#[0-9a-f]{6}$/i.test(s.color)).toBe(true); expect(s.icon.length > 10).toBe(true); }
   });
 });

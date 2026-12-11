@@ -136,3 +136,50 @@ export function forestPlot({ id, title, desc, rows, fmt = (v) => v.toFixed(2), x
   });
   return root;
 }
+
+/**
+ * Several measures on one chart, all on the same percentage scale: one coloured line per measure, its tested projection dashed beyond "now"
+ * (with the 80% range as a light band) and a direct label at the end of each line, so nothing needs a legend.
+ * series: [{ id, label, color, values: (number|null)[], proj: { dates, value[], lo80[], hi80[] } | null }]   dates: ISO[] aligned with values
+ */
+export function multiLineChart({ id, title, desc, dates, series, width = 900, height = 380 }) {
+  const ml = 48, mr = 150, mt = 26, mb = 36;
+  const xs = dates.map(dayNumber);
+  const lastObs = xs[xs.length - 1];
+  const projX = series.flatMap((s) => (s.proj ? s.proj.dates.map(dayNumber) : []));
+  const x0 = xs[0], x1 = Math.max(lastObs, ...projX);
+  const all = series.flatMap((s) => [...s.values, ...(s.proj ? s.proj.hi80 : [])]).filter(Number.isFinite);
+  const { hi, ticks } = niceTicks(0, Math.max(...all) * 1.05, 5);
+  const sx = (d) => ml + ((d - x0) / (x1 - x0 || 1)) * (width - ml - mr), sy = (v) => height - mb - (v / hi) * (height - mt - mb);
+  const pts = (dArr, vArr) => dArr.map((d, i) => (Number.isFinite(vArr[i]) ? `${sx(d).toFixed(1)},${sy(vArr[i]).toFixed(1)}` : null)).filter(Boolean).join(' ');
+  const root = svg('svg', { viewBox: `0 0 ${width} ${height}`, role: 'img', class: 'kchart mlchart', 'aria-labelledby': `${id}-t ${id}-d` }, svg('title', { id: `${id}-t` }, title), svg('desc', { id: `${id}-d` }, desc));
+  for (const t of ticks.filter((v) => v <= hi + 1e-9)) {
+    root.append(svg('line', { x1: ml, x2: width - mr, y1: sy(t).toFixed(1), y2: sy(t).toFixed(1), class: t === 0 ? 'kc-grid kc-zero' : 'kc-grid' }), svg('text', { x: ml - 8, y: (sy(t) + 4).toFixed(1), class: 'kc-label', 'text-anchor': 'end' }, `${Math.round(t * 100)}%`));
+  }
+  for (const t of yearTicks(x0, x1)) {
+    if ((+t.label) % 2 === 0 || x1 - x0 < 2000) root.append(svg('line', { x1: sx(t.x).toFixed(1), x2: sx(t.x).toFixed(1), y1: mt, y2: height - mb, class: 'kc-vgrid' }), svg('text', { x: sx(t.x).toFixed(1), y: height - mb + 18, class: 'kc-label', 'text-anchor': 'middle' }, t.label));
+  }
+  const nowX = sx(lastObs).toFixed(1);
+  root.append(svg('line', { x1: nowX, x2: nowX, y1: mt, y2: height - mb, class: 'kc-now' }), svg('text', { x: nowX, y: mt - 10, class: 'kc-label', 'text-anchor': 'middle' }, 'now \u2192 projection'));
+  const ends = [];
+  for (const s of series) {
+    if (s.proj) {
+      const top = s.proj.dates.map((d, i) => `${sx(dayNumber(d)).toFixed(1)},${sy(s.proj.hi80[i]).toFixed(1)}`);
+      const bot = s.proj.dates.map((d, i) => `${sx(dayNumber(d)).toFixed(1)},${sy(s.proj.lo80[i]).toFixed(1)}`).reverse();
+      const last = `${nowX},${sy(s.values[s.values.length - 1]).toFixed(1)}`;
+      root.append(svg('polygon', { points: [last, ...top, ...bot, last].join(' '), fill: s.color, 'fill-opacity': '0.16' }));
+      root.append(svg('polyline', { points: `${last} ${pts(s.proj.dates.map(dayNumber), s.proj.value)}`, fill: 'none', stroke: s.color, 'stroke-width': 2.6, 'stroke-dasharray': '7 5', 'stroke-linecap': 'round' }));
+    }
+    root.append(svg('polyline', { points: pts(xs, s.values), fill: 'none', stroke: s.color, 'stroke-width': 3.2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+    const endV = s.proj ? s.proj.value[s.proj.value.length - 1] : s.values[s.values.length - 1];
+    ends.push({ s, y: sy(endV) });
+  }
+  // end labels, nudged apart so they never overlap
+  ends.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 34) ends[i].y = ends[i - 1].y + 34;
+  for (const e of ends) {
+    root.append(svg('circle', { cx: nowX, cy: sy(e.s.values[e.s.values.length - 1]).toFixed(1), r: 4.5, fill: e.s.color, stroke: '#04070d', 'stroke-width': 1.5 }),
+      svg('text', { x: width - mr + 10, y: (e.y - 2).toFixed(1), class: 'ml-end', fill: e.s.color }, e.s.label), svg('text', { x: width - mr + 10, y: (e.y + 14).toFixed(1), class: 'kc-label' }, e.s.endNote ?? ''));
+  }
+  return root;
+}

@@ -5,13 +5,16 @@ import { SIM_NAMESPACE, ENGINE_VERSION, SIM_DISCLAIMER } from './schema.js';
 export const DEFAULT_PAYOFFS = Object.freeze({ T: 5, R: 3, P: 1, S: 0 });
 
 export const STRATEGIES = [
-  { namespace: SIM_NAMESPACE, id: 'always_cooperate', label: 'Always cooperate', description: 'Plays "cooperate" every round regardless of what the other player does.', simplification: 'A fixed rule used for teaching; not a description of any real actor.' },
-  { namespace: SIM_NAMESPACE, id: 'always_defect', label: 'Always defect', description: 'Plays "defect" every round. "Defect" is a model action label, not a moral judgment.', simplification: 'A fixed rule used for teaching; not a description of any real actor.' },
-  { namespace: SIM_NAMESPACE, id: 'tit_for_tat', label: 'Tit-for-tat', description: 'Cooperates first, then repeats what it believes the other player did last round.', simplification: 'Reciprocity reduced to one rule. Real decisions involve many more factors.' },
-  { namespace: SIM_NAMESPACE, id: 'generous_tit_for_tat', label: 'Generous tit-for-tat', description: 'Like tit-for-tat, but after a perceived defection it still cooperates with a set "generosity" probability.', simplification: 'Forgiveness modelled as a single probability.' },
-  { namespace: SIM_NAMESPACE, id: 'grim_trigger', label: 'Grim trigger', description: 'Cooperates until it perceives one defection, then defects for the rest of the run (permanent retaliation).', simplification: 'An extreme retaliation rule used to illustrate the shadow of the future.' },
-  { namespace: SIM_NAMESPACE, id: 'win_stay_lose_shift', label: 'Win-stay, lose-shift', description: 'Cooperates when both players made the same move last round (both cooperated, or both defected) and defects when they differed: it repeats a move that paid well and switches after one that did not.', simplification: 'A one-rule learner (also called Pavlov); a teaching model, not a description of any real actor.' },
-  { namespace: SIM_NAMESPACE, id: 'random', label: 'Random / noisy', description: 'Cooperates with a fixed probability each round, independent of history.', simplification: 'Randomness stands in for unmodelled behaviour; it is not a claim that real actors behave randomly.' },
+  { namespace: SIM_NAMESPACE, id: 'always_cooperate', short: 'Always cooperate', blurb: 'Always plays nice, whatever happens.', family: 'pushover', color: '#5ce1ff', icon: 'M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 11c0 5.5-7 10-7 10z', label: 'Always cooperate', description: 'Plays "cooperate" every round regardless of what the other player does.', simplification: 'A fixed rule used for teaching; not a description of any real actor.' },
+  { namespace: SIM_NAMESPACE, id: 'always_defect', short: 'Always defect', blurb: 'Always takes the quick win.', family: 'aggressor', color: '#ff6fb1', icon: 'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z', label: 'Always defect', description: 'Plays "defect" every round. "Defect" is a model action label, not a moral judgment.', simplification: 'A fixed rule used for teaching; not a description of any real actor.' },
+  { namespace: SIM_NAMESPACE, id: 'tit_for_tat', short: 'Tit-for-tat', blurb: 'Starts nice, then copies the other side.', family: 'reciprocator', color: '#ffc861', icon: 'M4 9h13M13 5l4 4-4 4M20 15H7M11 11l-4 4 4 4', label: 'Tit-for-tat', description: 'Cooperates first, then repeats what it believes the other player did last round.', simplification: 'Reciprocity reduced to one rule. Real decisions involve many more factors.' },
+  { namespace: SIM_NAMESPACE, id: 'generous_tit_for_tat', short: 'Generous tit-for-tat', blurb: 'Like tit-for-tat, but sometimes forgives.', family: 'reciprocator', color: '#7cf2b0', icon: 'M4 8h12M12 4l4 4-4 4M20 14H8M12 10l-4 4 4 4M19 4v3M17.5 5.5h3', label: 'Generous tit-for-tat', description: 'Like tit-for-tat, but after a perceived defection it still cooperates with a set "generosity" probability.', simplification: 'Forgiveness modelled as a single probability.' },
+  { namespace: SIM_NAMESPACE, id: 'grim_trigger', short: 'Grim trigger', blurb: 'Nice until betrayed once, then never again.', family: 'reciprocator', color: '#b9a3ff', icon: 'M6 11V8a6 6 0 0 1 12 0v3M5 11h14v10H5zM12 15v3', label: 'Grim trigger', description: 'Cooperates until it perceives one defection, then defects for the rest of the run (permanent retaliation).', simplification: 'An extreme retaliation rule used to illustrate the shadow of the future.' },
+  { namespace: SIM_NAMESPACE, id: 'win_stay_lose_shift', short: 'Win-stay, lose-shift', blurb: 'Keeps a move that paid, switches after one that did not.', family: 'reciprocator', color: '#ff9d5c', icon: 'M20 8a8 8 0 0 0-14-3M4 4v4h4M4 16a8 8 0 0 0 14 3M20 20v-4h-4', label: 'Win-stay, lose-shift', description: 'Cooperates when both players made the same move last round (both cooperated, or both defected) and defects when they differed: it repeats a move that paid well and switches after one that did not.', simplification: 'A one-rule learner (also called Pavlov); a teaching model, not a description of any real actor.' },
+  { namespace: SIM_NAMESPACE, id: 'contrite_tit_for_tat', short: 'Apologising tit-for-tat', blurb: 'Copies the other side, but apologises for its own slips.', family: 'reciprocator', color: '#c6f26b', icon: 'M4 20c6 0 12-4 16-14-8 1-14 5-16 14zM8 16l6-6', label: 'Apologising tit-for-tat', description: 'Like tit-for-tat, but when it was the one that defected without being provoked, it cooperates next round and accepts the answer instead of answering it, so one slip does not start an endless echo of revenge.', simplification: 'Apology and de-escalation reduced to one rule (after Boyd, 1989). Real apologies are costly and can be doubted.' },
+  { namespace: SIM_NAMESPACE, id: 'tit_for_two_tats', short: 'Trust but verify', blurb: 'Waits for a second hostile act before answering.', family: 'reciprocator', color: '#6f8cff', icon: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z', label: 'Trust but verify', description: 'Cooperates unless the other side defected in each of the last two rounds: it needs the evidence repeated before it retaliates (tit-for-two-tats).', simplification: 'Verification reduced to waiting one extra round. Real verification costs time and can be fooled.' },
+  { namespace: SIM_NAMESPACE, id: 'prober', short: 'Tests the limits', blurb: 'Pushes to see how far it can go, then adapts.', family: 'aggressor', color: '#ff5f5f', icon: 'M12 3v4M12 17v4M3 12h4M17 12h4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', label: 'Tests the limits', description: 'Defects first, cooperates once, then looks at the answer: if the other side ever defected after the first round it plays tit-for-tat from then on, otherwise it keeps defecting every other round (probing and salami tactics).', simplification: 'Probing reduced to a fixed script, a teaching model for testing red lines; not a description of any real actor.' },
+  { namespace: SIM_NAMESPACE, id: 'random', short: 'Random', blurb: 'Flips a coin every round.', family: 'erratic', color: '#c9d3e0', icon: 'M5 5h14v14H5zM9 9h.01M15 15h.01M9 15h.01M15 9h.01M12 12h.01', label: 'Random / noisy', description: 'Cooperates with a fixed probability each round, independent of history.', simplification: 'Randomness stands in for unmodelled behaviour; it is not a claim that real actors behave randomly.' },
 ];
 
 export function checkPayoffs({ T, R, P, S }) {
@@ -50,6 +53,21 @@ export function decide(strategyId, history, params, rng) {
       return rng() < params.generosity ? 'C' : 'D';
     case 'grim_trigger': return history.some((h) => h.theirPerceived === 'D') ? 'D' : 'C';
     case 'win_stay_lose_shift': return !last ? 'C' : last.mine === last.theirPerceived ? 'C' : 'D';
+    case 'contrite_tit_for_tat': {
+      if (!last) return 'C';
+      const prev = history[history.length - 2];
+      // my last defection came out of the blue (the other side had been cooperating) and the other side answered it: take the answer, then cooperate
+      if (last.theirPerceived === 'D' && prev && prev.mine === 'D' && prev.theirPerceived === 'C') return 'C';
+      return last.theirPerceived;
+    }
+    case 'tit_for_two_tats': { const n = history.length; return n >= 2 && history[n - 1].theirPerceived === 'D' && history[n - 2].theirPerceived === 'D' ? 'D' : 'C'; }
+    case 'prober': {
+      const n = history.length;
+      if (n === 0) return 'D';
+      if (n === 1) return 'C';
+      for (let i = 1; i < n; i++) if (history[i].theirPerceived === 'D') return last.theirPerceived;   // answered the probe: tit-for-tat from now on
+      return n % 2 === 0 ? 'D' : 'C';
+    }
     case 'random': return rng() < params.randomCooperateProbability ? 'C' : 'D';
     default: throw new Error(`Unknown strategy: ${strategyId}`);
   }
@@ -173,12 +191,13 @@ export function expectedMatrix(strategyIds, { continuationProbability = 0.9, exe
 // Returns the share of every strategy at every generation (generation 0 is the starting population).
 // `mutation` (default 0) is the share of each generation that re-picks a strategy at random (newcomers, experiments): it stops any strategy from
 // disappearing for good, so a strategy that was wiped out can come back and a population that has become too trusting can be exploited again.
-export function evolve(matrix, generations = 80, start = null, mutation = 0) {
+export function evolve(matrix, generations = 80, start = null, mutation = 0, assortment = 0) {
   const n = matrix.length;
   let x = start ? [...start] : Array.from({ length: n }, () => 1 / n);
   const history = [x];
+  const lowest = Math.min(...matrix.flat()), offset = lowest < 0.1 ? 0.1 - lowest : 0;   // penalties can make scores negative: shift so every fitness stays positive
   for (let g = 0; g < generations; g++) {
-    const fit = matrix.map((row) => row.reduce((acc, v, j) => acc + v * x[j], 0));
+    const fit = matrix.map((row, i) => offset + (1 - assortment) * row.reduce((acc, v, j) => acc + v * x[j], 0) + assortment * row[i]);
     const mean = fit.reduce((acc, f, i) => acc + f * x[i], 0);
     x = x.map((xi, i) => (mean > 0 ? (xi * fit[i]) / mean : xi));
     const s = x.reduce((a, b) => a + b, 0);
@@ -196,9 +215,10 @@ export function evolve(matrix, generations = 80, start = null, mutation = 0) {
 //   cc[i][j], dd[i][j]                share of all rounds in which both cooperated / both defected
 //   matrix[i][j]                      average score per round of i against j over the whole match
 //   byRound[i]  Float32Array(rounds): average score per round of i, against the whole field, up to and including each round
-export function runField(strategyIds, { rounds = 1000, executionNoise = 0, samples = 12, seed = 1, bins = 100 } = {}) {
+export function runField(strategyIds, { rounds = 1000, executionNoise = 0, perceptionError = 0, enforcement = null, payoffs = null, samples = 12, seed = 1, bins = 100 } = {}) {
   const n = strategyIds.length;
-  const base = defaultScenario({ rounds, executionNoise, continuationProbability: null });
+  bins = Math.min(bins, rounds);
+  const base = defaultScenario({ rounds, executionNoise, perceptionError, continuationProbability: null, ...(enforcement ? { enforcement } : {}), ...(payoffs ? { payoffs } : {}) });
   const grid = (len) => Array.from({ length: n }, () => Array.from({ length: n }, () => new Float32Array(len)));
   const cum = grid(rounds), coop = grid(bins);
   const cc = Array.from({ length: n }, () => new Float64Array(n)), dd = Array.from({ length: n }, () => new Float64Array(n));
@@ -223,4 +243,45 @@ export function runField(strategyIds, { rounds = 1000, executionNoise = 0, sampl
   const matrix = cum.map((row) => row.map((c) => c[rounds - 1] / rounds));
   const byRound = cum.map((row) => { const out = new Float32Array(rounds); for (let r = 0; r < rounds; r++) { let s = 0; for (let j = 0; j < n; j++) s += row[j][r]; out[r] = s / n / (r + 1); } return out; });
   return { ids: [...strategyIds], rounds, samples, executionNoise, bins, cum, coop, cc, dd, matrix, byRound };
+}
+
+// ---- real-world conditions ----
+// Each scenario changes one thing about the world and asks the same question: which strategy takes over a population of all of them?
+// `rounds` is how long each pair of players meets, `executionNoise` the share of moves that go wrong by accident, `perceptionError` the share of
+// moves the other side misreads, `enforcement` a referee that penalises a detected defection, `assortment` how much more often players meet their own kind.
+// `expected` is what the simulation shows today (tests keep it honest): the winning strategy id, or `family` when a whole family wins together.
+export const SCENARIOS = [
+  { id: 'stable', title: 'Long and stable', icon: 'M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4', rounds: 1000, expected: { family: 'reciprocator' },
+    example: 'Neighbours and trade partners who deal with each other every week for years.',
+    why: 'Everyone who starts nice and answers hostility holds its ground, so the nice, firm strategies take over together. Pushovers and aggressors fade.' },
+  { id: 'no_future', title: 'No second meeting', icon: 'M12 3v18M5 8l7-5 7 5M7 21h10', rounds: 2, expected: { strategy: 'always_defect' },
+    example: 'A last summit, an outgoing leader, a treaty about to expire, a one-off crisis.',
+    why: 'With no tomorrow in which to punish a betrayal, the quick win pays: Always defect takes over almost everything.' },
+  { id: 'referee', title: 'No second meeting, but a referee', icon: 'M12 3v18M4 7h16M6 7l-3 7a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z', rounds: 2, enforcement: { detectionProbability: 0.9, penalty: 4 }, expected: { family: 'reciprocator', aggressorsGone: true },
+    example: 'Sanctions, a court or an arbitration panel that reliably penalises a breach.',
+    why: 'When a breach reliably costs more than it gains, defecting stops paying even in a one-off meeting, and the aggressors disappear.' },
+  { id: 'accidents', title: 'Accidents and incidents', icon: 'M3 14h7l2-8 2 8h7', rounds: 1000, executionNoise: 0.05, expected: { strategy: 'contrite_tit_for_tat' },
+    example: 'A stray missile, a border incident, an official\u2019s slip that the other side answers in kind.',
+    why: 'Strategies that answer every slight in kind get locked into feuds. The one that apologises for its own slips, and then accepts the answer, climbs out.' },
+  { id: 'intel', title: 'Bad intelligence', icon: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM9 9l6 6M15 9l-6 6', rounds: 1000, perceptionError: 0.05, expected: { strategy: 'tit_for_two_tats' },
+    example: 'A rumour, a mistranslated statement, disinformation: the other side did not do it, but you believe it did.',
+    why: 'Waiting for a second sign before answering keeps a false alarm from starting a spiral, so Trust but verify takes over.' },
+  { id: 'courts_fog', title: 'Strong courts, foggy world', icon: 'M4 20h16M6 20V10M12 20V10M18 20V10M3 10l9-6 9 6', rounds: 1000, executionNoise: 0.05, enforcement: { detectionProbability: 0.9, penalty: 4 }, expected: { strategy: 'always_cooperate' },
+    example: 'A rules-based order whose panels judge breaches, so that no one has to retaliate for themselves.',
+    why: 'When a referee punishes real breaches, retaliating on your own only creates echoes, and the trusting strategies come out ahead.' },
+  { id: 'alliance', title: 'A tight alliance, foggy world', icon: 'M8 12a4 4 0 1 0 0-.01M16 12a4 4 0 1 0 0-.01', rounds: 1000, executionNoise: 0.05, assortment: 0.4, expected: { strategy: 'win_stay_lose_shift' },
+    example: 'A bloc whose members deal mostly with each other, with the occasional misunderstanding.',
+    why: 'Inside a group that mostly meets its own kind, the strategy that repairs a mistake fastest takes over: Win-stay, lose-shift is back on track two rounds after a slip.' },
+];
+export const GENERATIONS = 120, NEWCOMERS = 0.01;
+
+// Plays one scenario: a long round-robin of every strategy against every strategy, then the population contest on top of the scores.
+export function runScenario(sc, strategyIds = STRATEGIES.map((s) => s.id), { samples = 24, generations = GENERATIONS, newcomers = NEWCOMERS } = {}) {
+  const field = runField(strategyIds, { rounds: sc.rounds ?? 1000, executionNoise: sc.executionNoise ?? 0, perceptionError: sc.perceptionError ?? 0, enforcement: sc.enforcement ?? null, samples });
+  const hist = evolve(field.matrix, generations, null, newcomers, sc.assortment ?? 0);
+  const fin = hist[generations];
+  const order = fin.map((_, i) => i).sort((a, b) => fin[b] - fin[a]);
+  const families = {};
+  strategyIds.forEach((id, i) => { const f = STRATEGIES.find((s) => s.id === id)?.family ?? 'other'; families[f] = (families[f] ?? 0) + fin[i]; });
+  return { field, hist, order, champion: order[0], clear: fin[order[0]] >= 1.3 * fin[order[1]], families };
 }

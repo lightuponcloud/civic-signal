@@ -9,13 +9,13 @@ const ROWS = 12;
 const W = 240, RH = 26, PAD = 10;
 const lerp = (a, b, t) => a + (b - a) * t;
 const ease = (x) => 1 - Math.pow(1 - x, 3);
-const WORD = { good: 'getting better', warn: 'getting worse', neutral: 'about the same' };
-const GLYPH = { good: '\u25B2', warn: '\u25BC', neutral: '=' };
 
 export function mountDeeds(box, { measures, countries, defs, onSelect }) {
   let timer = 0, active = measures[0].id;
   const tabs = h('div', { class: 'dd-tabs', role: 'group', 'aria-label': 'Measure shown on the scoreboard' },
     measures.map((m) => h('button', { type: 'button', class: 'dd-tab', 'data-id': m.id, 'aria-pressed': String(m.id === active), onclick: () => { active = m.id; draw(); } }, m.label)));
+  const explain = h('p', { class: 'dd-explain' });
+  const cols = h('div', { class: 'dd-cols', 'aria-hidden': 'true' }, h('span', null, 'Country'), h('span', null, 'a year ago \u2192 now \u2192 a year ahead'), h('span', null, 'Now'), h('span', null, 'vs a year ago'));
   const rowsHost = h('ol', { class: 'dd-rows' });
   const caption = h('p', { class: 'dd-caption' });
   const key = h('div', { class: 'dd-key', 'aria-hidden': 'true' },
@@ -23,7 +23,7 @@ export function mountDeeds(box, { measures, countries, defs, onSelect }) {
     h('span', null, svg('svg', { viewBox: '0 0 14 14', width: 14, height: 14 }, svg('circle', { cx: 7, cy: 7, r: 5, class: 'dd-now' })), 'now (last 52 weeks)'),
     h('span', null, svg('svg', { viewBox: '0 0 14 14', width: 14, height: 14 }, svg('path', { d: 'M7 1l5 6-5 6-5-6z', class: 'dd-proj' })), 'a year ahead, with its tested range'));
   const say = h('div', { class: 'visually-hidden', 'aria-live': 'polite' });
-  box.append(h('div', { class: 'dd-head' }, h('p', { class: 'dd-title' }, 'Deeds scoreboard'), tabs), rowsHost, key, caption, say);
+  box.append(h('div', { class: 'dd-head' }, h('p', { class: 'dd-title' }, 'Deeds scoreboard'), tabs), explain, cols, rowsHost, key, caption, say);
 
   const pool = countries.filter((c) => measures.every((m) => lastFinite(c.kpis[m.id].series) && Number.isFinite(c.kpis[m.id].projection?.['4']?.value)))
     .sort((a, b) => b.eventsLatestYear - a.eventsLatestYear).slice(0, ROWS);
@@ -48,10 +48,13 @@ export function mountDeeds(box, { measures, countries, defs, onSelect }) {
       const now = svg('circle', { cy: RH / 2, r: 5.5, class: 'dd-now' });
       const px = sx(d.p.value), proj = svg('path', { d: `M${px.toFixed(1)} ${RH / 2 - 6}l5 6-5 6-5-6z`, class: 'dd-proj' });
       const sv = svg('svg', { class: 'dd-svg', viewBox: `0 0 ${W} ${RH}`, 'aria-hidden': 'true', focusable: 'false' }, track, band, link, prev, now, proj);
-      const label = `${d.c.name}: ${m.label} ${formatKpi(m.id, d.now)} now, ${formatKpi(m.id, d.prev)} a year ago; model one year ahead ${formatKpi(m.id, d.p.value)} (80% range ${formatKpi(m.id, d.p.lo80)} to ${formatKpi(m.id, d.p.hi80)}), ${WORD[d.v.tone]}. Press for details.`;
+      const pts = Math.round((d.now - d.prev) * 100);
+      const changeText = `${pts > 0 ? '+' : pts < 0 ? '\u2212' : ''}${Math.abs(pts)} ${Math.abs(pts) === 1 ? 'pt' : 'pts'}`;
+      const meaning = d.v.tone === 'good' ? 'moved the good way by more than the usual year-to-year wobble' : d.v.tone === 'warn' ? 'moved the wrong way by more than the usual year-to-year wobble' : 'changed less than the usual year-to-year wobble';
+      const label = `${d.c.name}: ${m.label} ${formatKpi(m.id, d.now)} now, ${formatKpi(m.id, d.prev)} a year ago (${changeText}, ${meaning}); model one year ahead ${formatKpi(m.id, d.p.value)} (80% range ${formatKpi(m.id, d.p.lo80)} to ${formatKpi(m.id, d.p.hi80)}). Press for details.`;
       const li = h('li', null, h('button', { type: 'button', class: 'dd-row', onclick: (e) => onSelect?.(d.c.code, e.currentTarget) },
         h('span', { class: 'dd-name' }, d.c.name), sv, h('span', { class: 'dd-val' }, formatKpi(m.id, d.now)),
-        h('span', { class: `dd-trend tone-${d.v.tone}` }, h('span', { 'aria-hidden': 'true' }, `${GLYPH[d.v.tone]} `), WORD[d.v.tone]), h('span', { class: 'visually-hidden' }, `. ${label}`)));
+        h('span', { class: `dd-trend tone-${d.v.tone}` }, h('span', { 'aria-hidden': 'true' }, `${pts > 0 ? '\u25B2' : pts < 0 ? '\u25BC' : '\u25B6'} `), changeText), h('span', { class: 'visually-hidden' }, `. ${label}`)));
       return { d, now, link, band, proj, sx, li };
     });
     rowsHost.replaceChildren(...els.map((e) => e.li));
@@ -64,7 +67,8 @@ export function mountDeeds(box, { measures, countries, defs, onSelect }) {
       }
     };
     const best = data[0], worst = data[data.length - 1];
-    caption.textContent = `${m.line} Sorted best to worst over the last 52 weeks; ${ROWS} most-covered countries. Press a row for the country.`;
+    explain.replaceChildren(h('strong', null, `${m.label}: `), `${m.line} `, h('span', { class: 'dd-good' }, def.direction === 'lower_better' ? 'Lower is better.' : 'Higher is better.'), m.theory ? ` Game theory: ${m.theory}` : '');
+    caption.textContent = `The ${ROWS} most-covered countries, best first, over the last 52 weeks. Change is in percentage points: green moved the good way by more than the usual year-to-year wobble, amber the wrong way, grey less than the wobble. Press a row for the country.`;
     say.textContent = `${m.label}: best of the ${ROWS} most-covered countries is ${best.c.name} at ${formatKpi(m.id, best.now)}, lowest is ${worst.c.name} at ${formatKpi(m.id, worst.now)}.`;
     if (prefersReducedMotion()) { frame(1); return; }
     const t0 = performance.now();
