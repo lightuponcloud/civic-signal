@@ -34,7 +34,7 @@ export function mountDeeds(box, { measures, countries, defs, onSelect }) {
     tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === active)));
     const data = pool.map((c) => {
       const blk = c.kpis[m.id], now = lastFinite(blk.series).value, prev = previous(blk.series, 4)?.value ?? now, p = blk.projection['4'];
-      const v = trendVerdict(p.value - now, q80, def.direction);
+      const v = trendVerdict(now - prev, q80, def.direction);   // the colour describes the change shown in the column: this year against last year
       return { c, now, prev, p, v };
     }).sort((a, b) => (def.direction === 'lower_better' ? a.now - b.now : b.now - a.now));
     const all = data.flatMap((d) => [d.now, d.prev, d.p.lo80, d.p.hi80]);

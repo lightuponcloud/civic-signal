@@ -2,7 +2,6 @@
 // Plain ES modules; no build step. All URLs are relative, so any GitHub Pages base path works.
 import { h, clear, $ } from './ui/dom.js';
 import { stateBox } from './ui/components.js';
-import { startStarfield } from './ui/fx.js';
 
 // The Game Lab page (simulation code, loaded from ./game/ui.js) with the real-countries section mounted into its slot. The two modules never import
 // each other: only this router composes them, so simulation output and real-world data stay separate (tests/isolation.test.js).
@@ -91,6 +90,5 @@ export async function route() {
   window.__ROUTE_DONE__ = path;
 }
 
-startStarfield($('#bg-canvas'));
 window.addEventListener('hashchange', route);
 route();

@@ -100,7 +100,7 @@ def country_page(c, kpis, meta, peers, site_url, slug):
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}" />
 <link rel="canonical" href="{esc(url)}" />
-<meta name="robots" content="index,follow,max-image-preview:large" /><meta name="theme-color" content="#04070d" />
+<meta name="robots" content="index,follow,max-image-preview:large" /><meta name="theme-color" content="#09120b" />
 <meta property="og:type" content="website" /><meta property="og:site_name" content="Civic Signal" /><meta property="og:title" content="{esc(name)}: how it treats other countries" /><meta property="og:description" content="{esc(desc)}" /><meta property="og:url" content="{esc(url)}" /><meta property="og:image" content="{esc(site_url)}img/og.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'" />

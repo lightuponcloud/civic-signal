@@ -1,11 +1,11 @@
-/* Ideas page: a vertical tree with a glowing spine. */
+/* Ideas page: a vertical tree with a plain contour-line spine. */
 .idea-root { text-align: left; }
 .idea-tree { list-style: none; margin: 1.2rem 0; padding: 0 0 0 2.2rem; position: relative; display: grid; gap: .8rem; }
-.idea-tree::before { content: ""; position: absolute; left: .85rem; top: -.6rem; bottom: .6rem; width: 2px; background: linear-gradient(var(--accent), var(--magenta)); box-shadow: 0 0 12px var(--accent); border-radius: 2px; }
+.idea-tree::before { content: ""; position: absolute; left: .85rem; top: -.6rem; bottom: .6rem; width: 2px; background: var(--line-strong); border-radius: 1px; }
 .idea { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
-.idea::before { content: ""; position: absolute; left: -1.7rem; top: 1.65rem; width: 1.2rem; height: 2px; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.idea::before { content: ""; position: absolute; left: -1.7rem; top: 1.65rem; width: 1.2rem; height: 2px; background: var(--line-strong); }
 .idea-head { width: 100%; display: grid; grid-template-columns: 2.4rem 1fr auto; grid-template-areas: "num title caret" "num tag caret"; align-items: center; column-gap: .8rem; text-align: left; background: none; border: 0; border-radius: var(--radius); padding: .8rem 1rem; cursor: pointer; min-height: 3.6rem; }
-.idea-head:hover { background: rgba(92, 225, 255, .07); }
+.idea-head:hover { background: rgba(184, 220, 182, .07); }
 .idea-num { grid-area: num; width: 2.2rem; height: 2.2rem; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--accent); color: var(--accent); font-family: var(--mono); font-weight: 700; }
 .idea-title { grid-area: title; font-size: 1.15rem; font-weight: 700; } .idea-tag { grid-area: tag; color: var(--muted); font-size: .9rem; }
 .idea-caret { grid-area: caret; width: .7rem; height: .7rem; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(45deg); transition: transform .2s; }

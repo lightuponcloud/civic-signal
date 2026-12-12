@@ -52,7 +52,7 @@ export async function render() {
 
   const rows = rowsData.map((r) => {
     const root = svg('svg', { class: 'rc-svg', viewBox: `0 0 ${W} ${SVG_H}`, 'aria-hidden': 'false', role: 'group', 'aria-label': `${r.name}: friendliness band, second-chances line and ${r.evs.length} documented events` });
-    r.tone.forEach((v, i) => { if (Number.isFinite(v)) root.append(svg('rect', { x: (sx(ends[i]) - cellW / 2).toFixed(1), y: 0, width: cellW.toFixed(1), height: BAND_H, fill: v >= 0 ? '#5ce1ff' : '#ff6fb1', 'fill-opacity': (0.15 + 0.85 * Math.min(1, Math.abs(v) / 1.2)).toFixed(2) })); });
+    r.tone.forEach((v, i) => { if (Number.isFinite(v)) root.append(svg('rect', { x: (sx(ends[i]) - cellW / 2).toFixed(1), y: 0, width: cellW.toFixed(1), height: BAND_H, fill: v >= 0 ? '#b8dcb6' : '#e6a08a', 'fill-opacity': (0.15 + 0.85 * Math.min(1, Math.abs(v) / 1.2)).toFixed(2) })); });
     for (const y of years) root.append(svg('line', { x1: sx(Math.floor(Date.UTC(y, 0, 1) / 86400000)).toFixed(1), x2: sx(Math.floor(Date.UTC(y, 0, 1) / 86400000)).toFixed(1), y1: BAND_H + 2, y2: LINE_TOP + LINE_H, class: 'rc-year' }));
     root.append(svg('polyline', { points: r.sc.map((v, i) => (Number.isFinite(v) ? `${sx(ends[i]).toFixed(1)},${sy(v).toFixed(1)}` : null)).filter(Boolean).join(' '), class: 'rc-line', fill: 'none' }));
     // events: nearby ones share one badge

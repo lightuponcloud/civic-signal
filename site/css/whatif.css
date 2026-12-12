@@ -7,14 +7,14 @@
 .wi-cols, .wi-row { display: grid; grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr) 4.8rem minmax(0, 1fr) 4.8rem; align-items: center; gap: .6rem; }
 .wi-cols { font-family: var(--mono); font-size: .72rem; color: var(--muted); margin-bottom: .3rem; } .wi-cspan { grid-column: span 2; }
 .wi-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: .2rem; }
-.wi-row { padding: .25rem .4rem; border-radius: 10px; font-size: .95rem; } .wi-row.is-base { background: rgba(234, 242, 252, .07); border: 1px solid var(--line-strong); }
+.wi-row { padding: .25rem .4rem; border-radius: var(--radius); font-size: .95rem; } .wi-row.is-base { background: rgba(242, 246, 240, .07); border: 1px solid var(--line-strong); }
 .wi-rlabel { display: flex; align-items: center; gap: .5rem; line-height: 1.2; }
-.wi-dot { width: .8rem; height: .8rem; border-radius: 50%; flex: none; } .wi-c-white { background: #eaf2fc; } .wi-c-green { background: #7cf2b0; } .wi-c-amber { background: #ffc861; } .wi-c-pink { background: #ff6fb1; }
-.wi-rbar { width: 100%; height: auto; display: block; } .wi-track { fill: rgba(110, 190, 255, .12); }
-.wi-whisker { stroke: #fff; stroke-width: 1.6; } .wi-base { stroke: #eaf2fc; stroke-width: 1.4; stroke-dasharray: 2 2; }
+.wi-dot { width: .8rem; height: .8rem; border-radius: 50%; flex: none; } .wi-c-white { background: #f2f6f0; } .wi-c-green { background: #b8dcb6; } .wi-c-amber { background: #e3c072; } .wi-c-pink { background: #e6a08a; }
+.wi-rbar { width: 100%; height: auto; display: block; } .wi-track { fill: rgba(184, 220, 182, .12); }
+.wi-whisker { stroke: var(--text); stroke-width: 1.6; } .wi-base { stroke: var(--text); stroke-width: 1.4; stroke-dasharray: 2 2; }
 .wi-rnum { font-family: var(--mono); font-weight: 700; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; line-height: 1.15; }
 .wi-delta { font-size: .78rem; }
-.k-whisk { background: #fff; height: .15rem !important; } .k-basel { background: repeating-linear-gradient(90deg, #eaf2fc 0 3px, transparent 3px 6px); height: .15rem !important; }
+.k-whisk { background: var(--text); height: .15rem !important; } .k-basel { background: repeating-linear-gradient(90deg, #f2f6f0 0 3px, transparent 3px 6px); height: .15rem !important; }
 .wi-lines { width: 100%; height: auto; } .wi-end { font-size: 13px; font-weight: 700; }
 .wi-how summary { font-weight: 600; }
 @media (max-width: 52rem) {
