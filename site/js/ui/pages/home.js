@@ -8,13 +8,13 @@ import { openPopup } from '../popup.js';
 import { lastFinite, previous, formatKpi, trendVerdict, grade, projectionSeries } from '../../lib/kpis.js';
 
 const HERO = [
-  { id: 'second_chances', label: 'Second chances', color: '#b8dcb6', line: 'After a week of conflict between two countries, how often the next week brought cooperation again.',
+  { id: 'second_chances', label: 'Second chances', color: '#7cf2b0', line: 'After a week of conflict between two countries, how often the next week brought cooperation again.',
     theory: 'forgiveness. Rivals that never forgive lock themselves into feuds.', good: 'Higher is better: conflicts do not get stuck.',
     says: (v) => `After a week of conflict, the next week brought cooperation again ${Math.round(v * 100)}% of the time.` },
-  { id: 'breaks_peace', label: 'Breaks the peace', color: '#e6a08a', line: 'After a week of cooperation, how often one of the two turned hostile the very next week.',
+  { id: 'breaks_peace', label: 'Breaks the peace', color: '#ff6fb1', line: 'After a week of cooperation, how often one of the two turned hostile the very next week.',
     theory: 'niceness. The strategies that win are never the first to turn hostile.', good: 'Lower is better: peace holds.',
     says: (v) => `After a week of cooperation, one side turned hostile the next week ${Math.round(v * 100)}% of the time.` },
-  { id: 'walk_the_talk', label: 'Walks the talk', color: '#9cc3db', line: 'Of all cooperative acts, the share that were deeds (aid, trade, deals) rather than words.',
+  { id: 'walk_the_talk', label: 'Walks the talk', color: '#5ce1ff', line: 'Of all cooperative acts, the share that were deeds (aid, trade, deals) rather than words.',
     theory: 'costly signals. Words are cheap, so only deeds build trust.', good: 'Higher is better: promises are followed by action.',
     says: (v) => `${Math.round(v * 100)}% of cooperative acts were deeds (aid, trade, deals); the rest were words.` },
 ];let net = null;

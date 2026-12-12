@@ -10,7 +10,7 @@ import { STRATEGIES, SCENARIOS, GENERATIONS, NEWCOMERS, DEFAULT_PAYOFFS, runScen
 const reduced = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 const IDS = STRATEGIES.map((s) => s.id);
 const SHORT = Object.fromEntries(STRATEGIES.map((s) => [s.id, s.short ?? s.label]));
-const COLORS = STRATEGIES.map((s) => s.color ?? '#aebfac');
+const COLORS = STRATEGIES.map((s) => s.color ?? '#a9bbd0');
 const FAMILY = { reciprocator: 'Reciprocators', pushover: 'Pushovers', aggressor: 'Aggressors', erratic: 'Erratic players' };
 const svgIcon = (d, cls) => svg('svg', { class: cls, viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }, svg('path', { d }));
 const icon = (id) => svgIcon(STRATEGIES.find((s) => s.id === id)?.icon ?? 'M5 5h14v14H5z', 'g-icon');

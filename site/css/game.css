@@ -11,11 +11,11 @@
 
 /* who takes over */
 .g-evo-grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(16rem, 1fr); gap: 1rem 1.4rem; align-items: center; }
-.g-evo { width: 100%; height: auto; background: var(--bg2); border: 1px solid var(--line); border-radius: var(--radius); display: block; }
+.g-evo { width: 100%; height: auto; background: var(--ch-bg); border: 1px solid var(--line); border-radius: var(--radius); display: block; }
 .g-line { fill: none; stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; opacity: .95; }
 .g-line.is-win { stroke-width: 5; }
 .g-evo.is-final .g-line:not(.is-win) { opacity: .5; }
-.g-dot { stroke: var(--bg); stroke-width: 1.5; } .g-dot.is-win { r: 7; stroke: var(--text); stroke-width: 2; }
+.g-dot { stroke: var(--ch-bg); stroke-width: 1.5; } .g-dot.is-win { r: 7; stroke: var(--text); stroke-width: 2; }
 .g-cursor { stroke: rgba(242, 246, 240, .35); stroke-dasharray: 3 5; }
 .g-rank { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
 .g-rank li { display: grid; grid-template-columns: 2.7rem minmax(0, 11.5rem) minmax(3rem, 1fr) 3rem; align-items: center; gap: .5rem; padding: .25rem .4rem; border-radius: var(--radius); font-size: .92rem; border: 1px solid transparent; }
@@ -35,16 +35,16 @@
 .rc-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: .15rem; }
 .rc-row { padding: .2rem .4rem; border-radius: var(--radius); border-top: 1px solid var(--line); }
 .rc-name { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; }
-.rc-svg { width: 100%; height: auto; display: block; overflow: visible; } .rc-axis { width: 100%; height: auto; display: block; }
-.rc-line { stroke: var(--text); stroke-width: 1.8; stroke-linejoin: round; } .rc-year { stroke: rgba(184, 220, 182, .18); stroke-dasharray: 2 3; stroke-width: 1; }
-.rc-tick { stroke: rgba(227, 192, 114, .6); stroke-width: 1; stroke-dasharray: 2 2; }
-.rc-hit { fill: transparent; cursor: pointer; } .rc-dot { fill: var(--amber); stroke: var(--bg); stroke-width: 1.5; cursor: pointer; }
+.rc-svg { background: var(--ch-bg); border-radius: 4px; width: 100%; height: auto; display: block; overflow: visible; } .rc-axis { width: 100%; height: auto; display: block; }
+.rc-line { stroke: var(--ch-text); stroke-width: 1.8; stroke-linejoin: round; } .rc-year { stroke: rgba(110, 190, 255, .18); stroke-dasharray: 2 3; stroke-width: 1; }
+.rc-tick { stroke: rgba(255, 200, 97, .6); stroke-width: 1; stroke-dasharray: 2 2; }
+.rc-hit { fill: transparent; cursor: pointer; } .rc-dot { fill: var(--ch-amber); stroke: var(--ch-bg); stroke-width: 1.5; cursor: pointer; }
 .rc-n { fill: #09120b; font-size: 8px; font-weight: 800; pointer-events: none; }
 .rc-badge:hover .rc-dot, .rc-badge:focus .rc-dot { stroke: var(--text); stroke-width: 2; } .rc-badge:focus { outline: none; } .rc-badge:focus .rc-hit { stroke: var(--text); stroke-width: 2; }
 .rc-now { text-align: right; font-family: var(--mono); display: flex; flex-direction: column; line-height: 1.2; } .rc-pts { font-size: .75rem; color: var(--muted); }
 .g-key { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; font-family: var(--mono); font-size: .74rem; color: var(--muted); margin: .5rem 0 0; }
 .g-key i { display: inline-block; width: .9rem; height: .5rem; border-radius: 2px; vertical-align: middle; margin-right: .35rem; }
-.k-coop { background: var(--accent); } .k-defect { background: var(--magenta); } .k-mixed { background: linear-gradient(90deg, rgba(184, 220, 182, .3), rgba(230, 160, 138, .3)); } .k-line { background: var(--text); height: .2rem !important; } .k-evdot { background: var(--amber); width: .6rem !important; height: .6rem !important; border-radius: 50% !important; }
+.k-coop { background: var(--ch-cyan); } .k-defect { background: var(--ch-mag); } .k-mixed { background: linear-gradient(90deg, rgba(92, 225, 255, .3), rgba(255, 111, 177, .3)); } .k-line { background: var(--text); height: .2rem !important; } .k-evdot { background: var(--amber); width: .6rem !important; height: .6rem !important; border-radius: 50% !important; }
 
 /* submit a strategy */
 .g-steps { margin: 0 0 .8rem; padding-left: 1.3rem; display: grid; gap: .3rem; } .g-steps li::marker { color: var(--accent); font-weight: 700; }

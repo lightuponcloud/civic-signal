@@ -7,7 +7,7 @@ import { stateBox } from '../components.js';
 import { measuredVec, simulate, modelCheck, lowData } from '../../lib/whatif.js';
 
 const WEEKS = 52;
-const STATE_COLORS = ['#b8dcb6', '#e3c072', '#bdb3db', '#e6a08a'];     // both cooperating, only A, only B, both in conflict
+const STATE_COLORS = ['#5ce1ff', '#ffc861', '#b9a3ff', '#ff6fb1'];     // both cooperating, only A, only B, both in conflict
 const f1 = (x) => (Math.round(x * 10) / 10).toFixed(1).replace(/\.0$/, '');
 const pct = (x) => `${Math.round(x * 100)}%`;
 const swapState = (s) => [0, 2, 1, 3][s];
@@ -68,13 +68,13 @@ export async function render(_s, params = {}) {
     const calib = orient(pair, pair.recent ? 'recent' : 'all', A) ?? orient(pair, 'all', A);
     const o = { sideA: calib.sideA, sideB: calib.sideB, start: calib.last.state, weeks: WEEKS, runs: 1500, seed: 11 };
     const SC = [
-      { id: 'base', label: 'Nothing changes', sa: 'measured', sb: 'measured', color: '#f2f6f0', base: true },
-      { id: 'a_forgive', label: `${nm(A)} forgives more`, sa: 'generous_tit_for_tat', sb: 'measured', color: '#b8dcb6' },
-      { id: 'b_forgive', label: `${nm(B)} forgives more`, sa: 'measured', sb: 'generous_tit_for_tat', color: '#b8dcb6' },
-      { id: 'both_forgive', label: 'Both forgive more', sa: 'generous_tit_for_tat', sb: 'generous_tit_for_tat', color: '#b8dcb6', line: true },
-      { id: 'both_tft', label: 'Both answer in kind', sa: 'tit_for_tat', sb: 'tit_for_tat', color: '#e3c072', line: true },
-      { id: 'a_hostile', label: `${nm(A)} turns hostile`, sa: 'always_defect', sb: 'measured', color: '#e6a08a', line: true },
-      { id: 'b_hostile', label: `${nm(B)} turns hostile`, sa: 'measured', sb: 'always_defect', color: '#e6a08a' },
+      { id: 'base', label: 'Nothing changes', sa: 'measured', sb: 'measured', color: '#eaf2fc', base: true },
+      { id: 'a_forgive', label: `${nm(A)} forgives more`, sa: 'generous_tit_for_tat', sb: 'measured', color: '#7cf2b0' },
+      { id: 'b_forgive', label: `${nm(B)} forgives more`, sa: 'measured', sb: 'generous_tit_for_tat', color: '#7cf2b0' },
+      { id: 'both_forgive', label: 'Both forgive more', sa: 'generous_tit_for_tat', sb: 'generous_tit_for_tat', color: '#7cf2b0', line: true },
+      { id: 'both_tft', label: 'Both answer in kind', sa: 'tit_for_tat', sb: 'tit_for_tat', color: '#ffc861', line: true },
+      { id: 'a_hostile', label: `${nm(A)} turns hostile`, sa: 'always_defect', sb: 'measured', color: '#ff6fb1', line: true },
+      { id: 'b_hostile', label: `${nm(B)} turns hostile`, sa: 'measured', sb: 'always_defect', color: '#ff6fb1' },
     ].map((s) => ({ ...s, res: simulate({ ...o, stratA: s.sa, stratB: s.sb }) }));
     const base = SC[0].res, by = Object.fromEntries(SC.map((s) => [s.id, s]));
     const mc = modelCheck(calib);
@@ -95,9 +95,9 @@ export async function render(_s, params = {}) {
       const cf = s.res.states[3], cp = s.res.states[0];
       const delta = (v, b, goodWhenLower) => { const d = v - b; if (s.base || Math.abs(d) < 1) return null; const good = goodWhenLower ? d < 0 : d > 0; return h('span', { class: `wi-delta tone-${good ? 'good' : 'warn'}` }, `${d > 0 ? '+' : '\u2212'}${f1(Math.abs(d))}`); };
       return h('li', { class: `wi-row${s.base ? ' is-base' : ''}` },
-        h('span', { class: 'wi-rlabel' }, h('i', { class: `wi-dot wi-c-${{ '#f2f6f0': 'white', '#b8dcb6': 'green', '#e3c072': 'amber', '#e6a08a': 'pink' }[s.color]}` }), s.label),
-        rowBar(cf.mean, cf.lo, cf.hi, base.states[3].mean, '#e6a08a', WEEKS), h('span', { class: 'wi-rnum' }, f1(cf.mean), delta(cf.mean, base.states[3].mean, true)),
-        rowBar(cp.mean, cp.lo, cp.hi, base.states[0].mean, '#b8dcb6', WEEKS), h('span', { class: 'wi-rnum' }, f1(cp.mean), delta(cp.mean, base.states[0].mean, false)),
+        h('span', { class: 'wi-rlabel' }, h('i', { class: `wi-dot wi-c-${{ '#eaf2fc': 'white', '#7cf2b0': 'green', '#ffc861': 'amber', '#ff6fb1': 'pink' }[s.color]}` }), s.label),
+        rowBar(cf.mean, cf.lo, cf.hi, base.states[3].mean, '#ff6fb1', WEEKS), h('span', { class: 'wi-rnum' }, f1(cf.mean), delta(cf.mean, base.states[3].mean, true)),
+        rowBar(cp.mean, cp.lo, cp.hi, base.states[0].mean, '#5ce1ff', WEEKS), h('span', { class: 'wi-rnum' }, f1(cp.mean), delta(cp.mean, base.states[0].mean, false)),
         h('span', { class: 'visually-hidden' }, `${s.label}: ${f1(cf.mean)} weeks of mutual conflict (80% range ${f1(cf.lo)} to ${f1(cf.hi)}), ${f1(cp.mean)} weeks of mutual cooperation (80% range ${f1(cp.lo)} to ${f1(cp.hi)}).`));
     });
     

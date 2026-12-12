@@ -166,7 +166,7 @@ export function multiLineChart({ id, title, desc, dates, series, width = 900, he
   ends.sort((a, b) => a.y - b.y);
   for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 34) ends[i].y = ends[i - 1].y + 34;
   for (const e of ends) {
-    root.append(svg('circle', { cx: nowX, cy: sy(e.s.values[e.s.values.length - 1]).toFixed(1), r: 4.5, fill: e.s.color, stroke: '#09120b', 'stroke-width': 1.5 }),
+    root.append(svg('circle', { cx: nowX, cy: sy(e.s.values[e.s.values.length - 1]).toFixed(1), r: 4.5, fill: e.s.color, stroke: '#04070d', 'stroke-width': 1.5 }),
       svg('text', { x: width - mr + 10, y: (e.y - 2).toFixed(1), class: 'ml-end', fill: e.s.color }, e.s.label), svg('text', { x: width - mr + 10, y: (e.y + 14).toFixed(1), class: 'kc-label' }, e.s.endNote ?? ''));
   }
   return root;
